@@ -23,6 +23,22 @@ residual risks are listed explicitly.
 - Fonts self-hosted at build (no third-party runtime requests). Images: AVIF/WebP via `next/image`.
 - Supply chain: `@types/node` moved inside the 7-day cooldown; attested `undici-types` (ADR 0008).
 
+## CP-2 — verified controls
+
+- Least privilege in practice: migrations run only in the one-shot `migrate` container as the
+  schema owner; `commerce_app` has DML only, no `TRUNCATE`, no DDL, no access to
+  `alembic_version` (integration-tested).
+- Append-only audit log, stock ledger and order history: triggers block even the owner; the app
+  role has no `UPDATE`/`DELETE` grant (integration-tested). Order items are immutable snapshots.
+- Four-eyes refunds enforced by the database; money and stock can never go negative.
+- Server-side prices only: carts store no prices; order totals must balance (`CHECK`).
+- Customisation JSON is schema-validated (strict, `extra="forbid"`); text rules use fixed
+  character sets (no admin-supplied regex). Redirect, banner and canonical URLs are restricted
+  to same-site paths or `https://` by `CHECK` (no `javascript:`/`data:` open redirects).
+- Secrets: only SHA-256 hashes of refresh and guest tokens are stored; TOTP secrets are
+  encrypted at the application layer (key management in CP-3).
+- Fixed a CP-0 logging bug: ISO timestamps were being masked as phone numbers.
+
 ## Open risks (owner checkpoint)
 
 | Risk                                                                                                             | Mitigation                                    | CP      |
@@ -35,4 +51,7 @@ residual risks are listed explicitly.
 | Dev ports bound on 127.0.0.1                                                                                     | prod override removes them; Cloudflare Tunnel | CP-11   |
 | 500s raised by unhandled exceptions skip the API security-header middleware (Starlette's outer error middleware) | body is generic; edge adds headers            | CP-11   |
 | ESLint 9 is end-of-life                                                                                          | track plugin support for ESLint 10            | each CP |
+| Demo GST rates/HSN codes are illustrative; tax rules need confirmation with a tax adviser                        | admin-editable tax settings                   | CP-9    |
+| `pg_trgm`/full-text search needs a superuser extension step on existing databases                                | add to init script + one-off ops step         | CP-5    |
+| Product media and mockup images are not seeded (no media pipeline yet)                                           | R2 upload pipeline                            | CP-4    |
 | Backups/restore not yet scripted                                                                                 | encrypted pg backups + restore drill          | CP-12   |

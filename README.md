@@ -31,6 +31,13 @@ docker compose up --build -d --wait
 | API docs (non-deployed envs only) | http://127.0.0.1:8000/docs         |
 | API readiness                     | http://127.0.0.1:8000/health/ready |
 
+Migrations run automatically (the one-shot `migrate` service) before the API starts. Load the
+demo catalog (development/staging only):
+
+```sh
+docker compose exec api python -m commerce_api.seed
+```
+
 Postgres and Redis sit on an internal-only network and are not reachable from the host.
 For native development see [docs/runbooks/local-development.md](docs/runbooks/local-development.md).
 

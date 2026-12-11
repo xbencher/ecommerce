@@ -1,3 +1,9 @@
+import json
+import re
+
+import pytest
+import structlog
+
 from commerce_api.logging import configure_logging, redact_pii
 
 
@@ -32,3 +38,11 @@ def test_non_string_values_pass_through() -> None:
 def test_configure_logging_is_idempotent() -> None:
     configure_logging("DEBUG")
     configure_logging("INFO")
+
+
+def test_timestamps_survive_redaction(capsys: pytest.CaptureFixture[str]) -> None:
+    configure_logging("INFO")
+    structlog.get_logger("t").info("tick", phone="+91 98765 43210")
+    line = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
+    assert re.fullmatch(r"\d{4}-\d{2}-\d{2}T[\d:.]+Z", line["timestamp"])
+    assert line["phone"] == "[REDACTED]"

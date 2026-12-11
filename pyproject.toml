@@ -36,9 +36,13 @@ ignore = [
     "COM812",  # conflicts with ruff format
     "CPY001",  # no per-file copyright header
 ]
+# "×" is the correct typography for dimensions in customer-facing copy (55 × 55 cm).
+allowed-confusables = ["×"]
 
 [tool.ruff.lint.per-file-ignores]
 "**/tests/**" = ["S101", "PLR2004", "INP001"]
+# Alembic revisions are generated DDL: one statement per table/index is expected.
+"**/migrations/versions/*.py" = ["PLR0915"]
 
 [tool.ruff.lint.flake8-bandit]
 check-typed-exception = true
@@ -77,7 +81,8 @@ filterwarnings = ["error"]
 
 [tool.coverage.run]
 branch = true
-source = ["commerce_api", "commerce_worker"]
+# Directories, not package names: Alembic loads revisions under synthetic module names.
+source = ["apps/api/src", "apps/worker/src"]
 
 [tool.coverage.report]
 fail_under = 85

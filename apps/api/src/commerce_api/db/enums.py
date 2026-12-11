@@ -1,0 +1,136 @@
+from enum import StrEnum
+
+
+class UserKind(StrEnum):
+    CUSTOMER = "customer"
+    STAFF = "staff"
+
+
+class AttributeKind(StrEnum):
+    SELECT = "select"
+    MULTISELECT = "multiselect"
+    TEXT = "text"
+    NUMBER = "number"
+    BOOLEAN = "boolean"
+    COLOR = "color"
+
+
+class ProductStatus(StrEnum):
+    DRAFT = "draft"
+    SCHEDULED = "scheduled"
+    PUBLISHED = "published"
+    ARCHIVED = "archived"
+
+
+class MediaKind(StrEnum):
+    IMAGE = "image"
+    VIDEO = "video"
+
+
+class MaterialUnit(StrEnum):
+    METER = "meter"
+    SQUARE_METER = "square_meter"
+    GRAM = "gram"
+    PIECE = "piece"
+
+
+class CustomizationKind(StrEnum):
+    COLOR = "color"
+    MATERIAL = "material"
+    IMAGE = "image"
+    TEXT = "text"
+    FONT = "font"
+
+
+class StockMovementReason(StrEnum):
+    RECEIPT = "receipt"
+    SALE = "sale"
+    RETURN = "return"
+    ADJUSTMENT = "adjustment"
+    RESERVATION = "reservation"
+    RELEASE = "release"
+    PRODUCTION = "production"
+    DAMAGE = "damage"
+
+
+class CartStatus(StrEnum):
+    ACTIVE = "active"
+    CONVERTED = "converted"
+    ABANDONED = "abandoned"
+
+
+class DiscountType(StrEnum):
+    PERCENTAGE = "percentage"
+    FIXED_AMOUNT = "fixed_amount"
+    FREE_SHIPPING = "free_shipping"
+
+
+class OrderStatus(StrEnum):
+    PENDING_PAYMENT = "pending_payment"
+    PAID = "paid"
+    DESIGN_REVIEW = "design_review"
+    IN_PRODUCTION = "in_production"
+    QUALITY_CHECK = "quality_check"
+    SHIPPED = "shipped"
+    DELIVERED = "delivered"
+    CANCELLED = "cancelled"
+    RETURNED = "returned"
+    REFUNDED = "refunded"
+
+
+class PaymentProvider(StrEnum):
+    RAZORPAY = "razorpay"
+    STRIPE = "stripe"
+
+
+class PaymentStatus(StrEnum):
+    CREATED = "created"
+    AUTHORIZED = "authorized"
+    CAPTURED = "captured"
+    FAILED = "failed"
+    REFUNDED = "refunded"
+    PARTIALLY_REFUNDED = "partially_refunded"
+
+
+class RefundStatus(StrEnum):
+    REQUESTED = "requested"
+    APPROVED = "approved"
+    REJECTED = "rejected"
+    PROCESSING = "processing"
+    SUCCEEDED = "succeeded"
+    FAILED = "failed"
+
+
+class ReviewStatus(StrEnum):
+    PENDING = "pending"
+    APPROVED = "approved"
+    REJECTED = "rejected"
+
+
+class PublishStatus(StrEnum):
+    DRAFT = "draft"
+    PUBLISHED = "published"
+
+
+class BannerPlacement(StrEnum):
+    HOME_HERO = "home_hero"
+    ANNOUNCEMENT_BAR = "announcement_bar"
+    CATEGORY_HEADER = "category_header"
+    EDITORIAL = "editorial"
+
+
+class Theme(StrEnum):
+    IVORY = "ivory"
+    NOIR = "noir"
+
+
+class SeoEntityType(StrEnum):
+    HOME = "home"
+    PRODUCT = "product"
+    CATEGORY = "category"
+    CMS_PAGE = "cms_page"
+
+
+class ActorType(StrEnum):
+    USER = "user"
+    SYSTEM = "system"

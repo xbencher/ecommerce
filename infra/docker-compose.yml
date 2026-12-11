@@ -75,12 +75,30 @@ services:
       resources:
         limits: { cpus: "1", memory: 512m }
 
-  api:
+  # One-shot: applies migrations as the schema owner, then exits. Only this container ever
+  # holds the migrator credentials; the API starts after it succeeds.
+  migrate:
     <<: *hardened
-    build:
+    restart: "no"
+    build: &api-build
       context: ..
       dockerfile: infra/docker/python.Dockerfile
       target: api
+    command: ["python", "-m", "commerce_api.db.migrate", "upgrade"]
+    environment:
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+      MIGRATOR_DATABASE_URL: postgresql+asyncpg://commerce_migrator:${POSTGRES_MIGRATOR_PASSWORD}@postgres:5432/${POSTGRES_DB}
+    tmpfs: [/tmp]
+    networks: [backend]
+    depends_on:
+      postgres: { condition: service_healthy }
+    deploy:
+      resources:
+        limits: { cpus: "1", memory: 256m }
+
+  api:
+    <<: *hardened
+    build: *api-build
     environment:
       ENVIRONMENT: ${ENVIRONMENT:-development}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
@@ -96,6 +114,7 @@ services:
     depends_on:
       postgres: { condition: service_healthy }
       redis: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
     healthcheck:
       test:
         [

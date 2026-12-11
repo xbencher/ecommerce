@@ -51,7 +51,7 @@ jobs:
     services:
       postgres:
         image: postgres:18-alpine@sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58
-        env: { POSTGRES_DB: commerce, POSTGRES_USER: ci, POSTGRES_PASSWORD: ci-only-password }
+        env: { POSTGRES_DB: commerce_test, POSTGRES_USER: ci, POSTGRES_PASSWORD: ci-only-password }
         ports: ["5432:5432"]
         options: --health-cmd "pg_isready -U ci" --health-interval 5s --health-retries 20
       redis:
@@ -59,7 +59,9 @@ jobs:
         ports: ["6379:6379"]
         options: --health-cmd "redis-cli ping" --health-interval 5s --health-retries 20
     env:
-      TEST_DATABASE_URL: postgresql+asyncpg://ci:ci-only-password@127.0.0.1:5432/commerce
+      # Same role split as production: tests run as the app role, migrations as the migrator.
+      TEST_DATABASE_URL: postgresql+asyncpg://commerce_app:ci-app-password@127.0.0.1:5432/commerce_test
+      TEST_MIGRATOR_DATABASE_URL: postgresql+asyncpg://commerce_migrator:ci-migrator-password@127.0.0.1:5432/commerce_test
       TEST_REDIS_URL: redis://127.0.0.1:6379/1
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -67,6 +69,15 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with: { version: "${{ env.UV_VERSION }}", enable-cache: true }
       - run: uv sync --all-packages
+      - name: Create least-privilege Postgres roles (same script as production)
+        run: sh infra/postgres/init/01-roles.sh
+        env:
+          PGHOST: 127.0.0.1
+          PGPASSWORD: ci-only-password
+          POSTGRES_USER: ci
+          POSTGRES_DB: commerce_test
+          POSTGRES_MIGRATOR_PASSWORD: ci-migrator-password
+          POSTGRES_APP_PASSWORD: ci-app-password
       - run: uv run ruff check apps
       - run: uv run ruff format --check apps
       - run: uv run mypy
