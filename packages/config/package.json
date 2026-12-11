@@ -24,7 +24,7 @@
   },
   "devDependencies": {
     "@types/eslint-plugin-jsx-a11y": "6.10.1",
-    "@types/node": "22.20.8",
+    "@types/node": "22.20.7",
     "eslint": "9.39.5",
     "jiti": "2.7.0",
     "typescript": "5.9.3"

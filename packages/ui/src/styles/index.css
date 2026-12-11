@@ -1,0 +1,182 @@
+/*
+ * @repo/ui stylesheet: Tailwind v4 + brand tokens + base styles.
+ * Apps import this once from their global stylesheet.
+ */
+@import "tailwindcss";
+@import "./tokens.css";
+
+/* Scan the design-system sources for class names wherever this file is imported from. */
+@source "..";
+
+@custom-variant noir (&:where([data-theme="noir"], [data-theme="noir"] *));
+
+@utility label-caps {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 500;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+@keyframes ui-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    text-size-adjust: 100%;
+  }
+
+  html,
+  [data-theme] {
+    background-color: var(--surface);
+    color: var(--fg);
+    font-family: var(--font-sans);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  a {
+    color: var(--link);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background-color: var(--color-champagne);
+    color: var(--color-onyx);
+  }
+
+  /* Open modal dialogs lock page scroll without JavaScript. */
+  html:has(dialog[open]:modal) {
+    overflow: hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after,
+    ::backdrop {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* Native <dialog> for Dialog and Drawer: focus trap, Escape and focus return come from the browser. */
+  .ui-modal {
+    max-width: 100vw;
+    max-height: 100dvh;
+    padding: 0;
+    border: 1px solid var(--border-subtle);
+    background-color: var(--surface-raised);
+    color: var(--fg);
+    opacity: 0;
+    transition:
+      opacity var(--duration-base) var(--ease-luxe),
+      transform var(--duration-slow) var(--ease-luxe),
+      overlay var(--duration-base) allow-discrete,
+      display var(--duration-base) allow-discrete;
+  }
+
+  .ui-modal[open] {
+    opacity: 1;
+    transform: none;
+  }
+
+  .ui-modal::backdrop {
+    background-color: color-mix(in srgb, var(--color-onyx) 55%, transparent);
+    opacity: 0;
+    transition:
+      opacity var(--duration-base) var(--ease-luxe),
+      overlay var(--duration-base) allow-discrete,
+      display var(--duration-base) allow-discrete;
+  }
+
+  .ui-modal[open]::backdrop {
+    opacity: 1;
+  }
+
+  .ui-modal[data-placement="center"] {
+    width: min(36rem, calc(100vw - 2rem));
+    margin: auto;
+    transform: translateY(0.5rem);
+  }
+
+  .ui-modal[data-placement="right"],
+  .ui-modal[data-placement="left"] {
+    width: min(28rem, 100vw);
+    height: 100dvh;
+    margin-block: 0;
+  }
+
+  .ui-modal[data-placement="right"] {
+    margin-inline: auto 0;
+    transform: translateX(100%);
+  }
+
+  .ui-modal[data-placement="left"] {
+    margin-inline: 0 auto;
+    transform: translateX(-100%);
+  }
+
+  .ui-modal[data-placement="bottom"] {
+    width: 100vw;
+    max-height: 85dvh;
+    margin: auto 0 0;
+    transform: translateY(100%);
+  }
+
+  .ui-modal[open][data-placement] {
+    transform: none;
+  }
+
+  @starting-style {
+    .ui-modal[open] {
+      opacity: 0;
+    }
+
+    .ui-modal[open][data-placement="center"] {
+      transform: translateY(0.5rem);
+    }
+
+    .ui-modal[open][data-placement="right"] {
+      transform: translateX(100%);
+    }
+
+    .ui-modal[open][data-placement="left"] {
+      transform: translateX(-100%);
+    }
+
+    .ui-modal[open][data-placement="bottom"] {
+      transform: translateY(100%);
+    }
+
+    .ui-modal[open]::backdrop {
+      opacity: 0;
+    }
+  }
+}

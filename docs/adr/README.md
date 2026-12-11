@@ -8,3 +8,5 @@
 | [0004](0004-container-and-network-topology.md)   | Container hardening and network topology                           | Accepted |
 | [0005](0005-data-store-least-privilege.md)       | Postgres roles and Redis ACL                                       | Accepted |
 | [0006](0006-dast-gate-exceptions.md)             | ZAP gate exceptions (CSP until CP-11, storefront COEP)             | Accepted |
+| [0007](0007-design-system.md)                    | Design system: tokens, themes, contrast gate, native primitives    | Accepted |
+| [0008](0008-undici-types-override.md)            | `@types/node` 22.20.7 + attested `undici-types` override           | Accepted |

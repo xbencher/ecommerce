@@ -9,6 +9,7 @@ Monorepo for the storefront, admin portal, API and background worker.
 | `apps/api`            | FastAPI service (`commerce_api`)                                       |
 | `apps/worker`         | arq background worker (`commerce_worker`)                              |
 | `packages/api-client` | OpenAPI-generated types + typed `openapi-fetch` client                 |
+| `packages/ui`         | Design system: tokens, Ivory/Noir themes, Tailwind v4, components      |
 | `packages/config`     | Shared strict `tsconfig` and ESLint flat configs                       |
 | `infra/`              | Dockerfiles, Compose (base / dev / prod), Postgres + Redis bootstrap   |
 | `docs/`               | ADRs, runbooks, security status                                        |
@@ -25,6 +26,7 @@ docker compose up --build -d --wait
 | Service                           | URL                                |
 | --------------------------------- | ---------------------------------- |
 | Storefront                        | http://127.0.0.1:3000              |
+| Styleguide (tokens, components)   | http://127.0.0.1:3000/styleguide   |
 | Admin                             | http://127.0.0.1:3001              |
 | API docs (non-deployed envs only) | http://127.0.0.1:8000/docs         |
 | API readiness                     | http://127.0.0.1:8000/health/ready |
@@ -38,6 +40,7 @@ For native development see [docs/runbooks/local-development.md](docs/runbooks/lo
 pnpm check                          # prettier, eslint, tsc, vitest
 uv run ruff check apps && uv run mypy && uv run pytest --cov
 pnpm gen:api                        # regenerate the typed API client after API changes
+pnpm --filter @repo/ui gen:tokens   # regenerate tokens.css after editing packages/ui/src/tokens.ts
 uv run pre-commit install           # run the same gates on every commit
 ```
 

@@ -16,3 +16,8 @@ blockExoticSubdeps: true
 trustPolicy: no-downgrade
 # No dependency may run install scripts unless listed here.
 onlyBuiltDependencies: []
+
+# Transitive pins (tighten only; see ADR 0002). @types/node 22.x asks for undici-types ~6.21.0,
+# whose release has no provenance and fails trustPolicy; 6.29.1 is in the same major and attested.
+overrides:
+  undici-types: 6.29.1

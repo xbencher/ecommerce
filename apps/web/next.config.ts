@@ -23,7 +23,8 @@ const config: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   typedRoutes: true,
-  transpilePackages: ["@repo/api-client"],
+  transpilePackages: ["@repo/api-client", "@repo/ui"],
+  images: { formats: ["image/avif", "image/webp"] },
   headers: () => Promise.resolve([{ source: "/:path*", headers: securityHeaders }]),
 };
 
