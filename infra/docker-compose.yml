@@ -15,7 +15,6 @@ x-hardened: &hardened
 
 x-node-app: &node-app
   <<: *hardened
-  networks: [edge]
   depends_on:
     api: { condition: service_healthy }
 
@@ -107,7 +106,12 @@ services:
       REDIS_URL: redis://app:${REDIS_PASSWORD}@redis:6379/0
       CORS_ALLOWED_ORIGINS: ${SITE_URL:?set SITE_URL in .env},${ADMIN_URL:?set ADMIN_URL in .env}
       WEB_CONCURRENCY: ${API_WORKERS:-2}
-      FORWARDED_ALLOW_IPS: ${FORWARDED_ALLOW_IPS:-127.0.0.1}
+      # Only the two BFFs may tell the API who the end user is (X-Forwarded-For).
+      FORWARDED_ALLOW_IPS: 172.31.250.10,172.31.250.11
+      TOTP_ENCRYPTION_KEY: ${TOTP_ENCRYPTION_KEY:?set TOTP_ENCRYPTION_KEY in .env}
+      TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:?set TURNSTILE_SECRET_KEY in .env}
+      PASSWORD_BREACH_CHECK: ${PASSWORD_BREACH_CHECK:-true}
+      ADMIN_IP_ALLOWLIST: ${ADMIN_IP_ALLOWLIST:-}
     tmpfs: [/tmp]
     networks: [backend, edge]
     ports: ["127.0.0.1:8000:8000"]
@@ -164,11 +168,15 @@ services:
         APP: web
         BRAND_NAME: ${BRAND_NAME}
         SITE_URL: ${SITE_URL}
+        TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:?set TURNSTILE_SITE_KEY in .env}
     environment:
       BRAND_NAME: ${BRAND_NAME}
       SITE_URL: ${SITE_URL}
       API_INTERNAL_URL: http://api:8000
+      TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY}
       PORT: "3000"
+    networks:
+      edge: { ipv4_address: 172.31.250.10 }
     tmpfs:
       - /app/apps/web/.next/cache:uid=65532,gid=65532,mode=0700
     ports: ["127.0.0.1:3000:3000"]
@@ -197,11 +205,15 @@ services:
         APP: admin
         BRAND_NAME: ${BRAND_NAME}
         ADMIN_URL: ${ADMIN_URL}
+        TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:?set TURNSTILE_SITE_KEY in .env}
     environment:
       BRAND_NAME: ${BRAND_NAME}
       ADMIN_URL: ${ADMIN_URL}
       API_INTERNAL_URL: http://api:8000
+      TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY}
       PORT: "3001"
+    networks:
+      edge: { ipv4_address: 172.31.250.11 }
     tmpfs:
       - /app/apps/admin/.next/cache:uid=65532,gid=65532,mode=0700
     ports: ["127.0.0.1:3001:3001"]
@@ -225,7 +237,10 @@ networks:
   # No route to the outside world: only api/worker can reach Postgres and Redis.
   backend:
     internal: true
-  edge: {}
+  # Fixed addresses: the API trusts forwarded client IPs from web/admin only.
+  edge:
+    ipam:
+      config: [{ subnet: 172.31.250.0/24 }]
 
 volumes:
   pgdata: {}

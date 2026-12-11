@@ -11,7 +11,7 @@ from commerce_api.middleware import SECURITY_HEADERS
 from commerce_api.openapi_export import main as export_main
 from commerce_api.openapi_export import render_openapi
 from commerce_api.resources import Resources
-from tests.conftest import make_settings
+from tests.conftest import PRODUCTION_ENV, make_settings
 
 
 def test_liveness_and_security_headers() -> None:
@@ -25,18 +25,14 @@ def test_liveness_and_security_headers() -> None:
 
 
 def test_hsts_enabled_in_production() -> None:
-    settings = make_settings(
-        ENVIRONMENT="production", CORS_ALLOWED_ORIGINS="https://shop.example.com"
-    )
+    settings = make_settings(**PRODUCTION_ENV)
     with TestClient(create_app(settings)) as client:
         response = client.get("/health/live")
     assert response.headers["Strict-Transport-Security"].startswith("max-age=63072000")
 
 
 def test_docs_hidden_in_production() -> None:
-    settings = make_settings(
-        ENVIRONMENT="production", CORS_ALLOWED_ORIGINS="https://shop.example.com"
-    )
+    settings = make_settings(**PRODUCTION_ENV)
     with TestClient(create_app(settings)) as client:
         assert client.get("/openapi.json").status_code == 404
         assert client.get("/docs").status_code == 404
@@ -135,7 +131,12 @@ def test_openapi_export_is_deterministic(tmp_path: Path) -> None:
     rendered = render_openapi()
     assert rendered == render_openapi()
     schema = json.loads(rendered)
-    assert set(schema["paths"]) == {"/health/live", "/health/ready"}
+    assert {"/health/live", "/health/ready", "/auth/login", "/admin/auth/login"} <= set(
+        schema["paths"]
+    )
+    # The committed contract the TypeScript client is generated from must not drift.
+    committed = Path(__file__).parents[3] / "packages/api-client/openapi.json"
+    assert committed.read_text(encoding="utf-8") == rendered
 
     target = tmp_path / "openapi.json"
     assert export_main([str(target)]) == 0

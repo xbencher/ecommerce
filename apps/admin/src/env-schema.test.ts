@@ -7,6 +7,7 @@ const valid = {
   BRAND_NAME: "Maison Example",
   ADMIN_URL: "https://admin.example.com",
   API_INTERNAL_URL: "http://api:8000",
+  TURNSTILE_SITE_KEY: "0x4AAAAAAAreal-site-key",
 } as const;
 
 describe("parseServerEnv", () => {
@@ -34,5 +35,18 @@ describe("parseServerEnv", () => {
     expect(parseServerEnv({ ...valid, ADMIN_URL: "http://localhost:3001" }).ADMIN_URL).toBe(
       "http://localhost:3001",
     );
+  });
+
+  it("refuses Cloudflare's test Turnstile key on a public production site", () => {
+    expect(() =>
+      parseServerEnv({ ...valid, TURNSTILE_SITE_KEY: "1x00000000000000000000AA" }),
+    ).toThrow(/TURNSTILE_SITE_KEY/);
+    expect(
+      parseServerEnv({
+        ...valid,
+        ADMIN_URL: "http://localhost:3001",
+        TURNSTILE_SITE_KEY: "1x00000000000000000000AA",
+      }).TURNSTILE_SITE_KEY,
+    ).toBe("1x00000000000000000000AA");
   });
 });

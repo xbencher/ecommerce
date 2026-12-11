@@ -6,6 +6,8 @@ import { z } from "zod";
  * value aborts the process instead of running half-configured.
  */
 const httpUrl = z.url({ protocol: /^https?$/, hostname: z.regexes.hostname });
+// Cloudflare's documented test site keys: always pass, always block, or force a challenge.
+const turnstileTestKey = /^[123]x0{20}AA$/;
 
 export const serverEnvSchema = z
   .object({
@@ -13,6 +15,7 @@ export const serverEnvSchema = z
     BRAND_NAME: z.string().trim().min(1).max(80),
     ADMIN_URL: httpUrl,
     API_INTERNAL_URL: httpUrl,
+    TURNSTILE_SITE_KEY: z.string().regex(/^[0-9A-Za-z_-]{10,100}$/),
   })
   .superRefine((env, ctx) => {
     const isLocal = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/?$/.test(env.ADMIN_URL);
@@ -21,6 +24,17 @@ export const serverEnvSchema = z
         code: "custom",
         path: ["ADMIN_URL"],
         message: "must use https in production",
+      });
+    }
+    if (
+      env.NODE_ENV === "production" &&
+      !isLocal &&
+      turnstileTestKey.test(env.TURNSTILE_SITE_KEY)
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["TURNSTILE_SITE_KEY"],
+        message: "is a Cloudflare test key; use the real site key in production",
       });
     }
   });

@@ -81,6 +81,9 @@ filterwarnings = ["error"]
 
 [tool.coverage.run]
 branch = true
+# SQLAlchemy's asyncio layer switches greenlets; without this, lines after a DB await are
+# executed but not recorded.
+concurrency = ["greenlet", "thread"]
 # Directories, not package names: Alembic loads revisions under synthetic module names.
 source = ["apps/api/src", "apps/worker/src"]
 

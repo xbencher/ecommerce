@@ -2,10 +2,10 @@ import uuid
 from datetime import datetime
 
 from sqlalchemy import ForeignKey, Index, String, func
-from sqlalchemy.dialects.postgresql import INET, JSONB
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
-from commerce_api.db.base import Base, UUIDPrimaryKey, str_enum
+from commerce_api.db.base import Base, InetString, UUIDPrimaryKey, str_enum
 from commerce_api.db.enums import ActorType
 from commerce_api.domain.json import JsonObject
 
@@ -34,6 +34,6 @@ class AuditLog(UUIDPrimaryKey, Base):
     # PII is redacted before it is written (CP-3).
     before: Mapped[JsonObject | None] = mapped_column(JSONB)
     after: Mapped[JsonObject | None] = mapped_column(JSONB)
-    ip_address: Mapped[str | None] = mapped_column(INET)
+    ip_address: Mapped[str | None] = mapped_column(InetString)
     user_agent: Mapped[str | None] = mapped_column(String(512))
     request_id: Mapped[str | None] = mapped_column(String(64))

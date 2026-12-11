@@ -12,6 +12,7 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/web/package.json apps/web/
 COPY apps/admin/package.json apps/admin/
 COPY packages/api-client/package.json packages/api-client/
+COPY packages/auth/package.json packages/auth/
 COPY packages/config/package.json packages/config/
 COPY packages/ui/package.json packages/ui/
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
@@ -24,8 +25,11 @@ ARG BRAND_NAME
 ARG SITE_URL=http://localhost:3000
 ARG ADMIN_URL=http://localhost:3001
 ARG API_INTERNAL_URL=http://api:8000
+# Turnstile site keys are public by design (they are rendered into the page).
+ARG TURNSTILE_SITE_KEY
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 \
-    BRAND_NAME=${BRAND_NAME} SITE_URL=${SITE_URL} ADMIN_URL=${ADMIN_URL} API_INTERNAL_URL=${API_INTERNAL_URL}
+    BRAND_NAME=${BRAND_NAME} SITE_URL=${SITE_URL} ADMIN_URL=${ADMIN_URL} API_INTERNAL_URL=${API_INTERNAL_URL} \
+    TURNSTILE_SITE_KEY=${TURNSTILE_SITE_KEY}
 COPY . .
 RUN test -n "${APP}" && pnpm --filter "@repo/${APP}" build
 

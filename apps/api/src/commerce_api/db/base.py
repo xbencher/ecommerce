@@ -1,10 +1,12 @@
 import enum
 import uuid
 from datetime import datetime
-from typing import ClassVar
+from typing import ClassVar, override
 
-from sqlalchemy import CheckConstraint, DateTime, Enum, MetaData, func, text
+from sqlalchemy import CheckConstraint, DateTime, Dialect, Enum, MetaData, func, text
+from sqlalchemy.dialects.postgresql import INET
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+from sqlalchemy.types import TypeDecorator
 
 from commerce_api.db.ids import uuid7
 
@@ -27,6 +29,22 @@ class Base(DeclarativeBase):
     metadata = MetaData(naming_convention=NAMING_CONVENTION)
     # Every datetime column is TIMESTAMPTZ.
     type_annotation_map: ClassVar[dict[type, DateTime]] = {datetime: DateTime(timezone=True)}
+
+
+class InetString(TypeDecorator[str]):
+    """Postgres INET (validated and compact in the database) surfaced as a plain string, so the
+    Python type matches the `str` annotation instead of an ipaddress object."""
+
+    impl = INET
+    cache_ok = True
+
+    @override
+    def process_bind_param(self, value: str | None, dialect: Dialect) -> str | None:
+        return value
+
+    @override
+    def process_result_value(self, value: object | None, dialect: Dialect) -> str | None:
+        return None if value is None else str(value)
 
 
 class UUIDPrimaryKey:

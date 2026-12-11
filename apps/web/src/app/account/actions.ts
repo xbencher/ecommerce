@@ -1,0 +1,182 @@
+"use server";
+
+import {
+  accessToken,
+  endSession,
+  failed,
+  field,
+  pendingLogin,
+  reach,
+  rejected,
+  requestContext,
+  serverApi,
+  setPendingLogin,
+  STALE_FORM,
+  startSession,
+  TURNSTILE_FIELD,
+  verifyCsrf,
+} from "@repo/auth";
+import type { FormState } from "@repo/auth/forms";
+import { qrPath, type QrData } from "@repo/auth/qr";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { z } from "zod";
+
+import { authConfig } from "@/lib/auth";
+
+const email = z.string().trim().min(3).max(254);
+const password = z.string().min(1).max(256);
+const turnstile = z.string().min(1).max(2048);
+const code = z.string().regex(/^\d{6}$/);
+
+async function api(withToken = false): Promise<ReturnType<typeof serverApi>> {
+  const token = withToken ? await accessToken(authConfig) : undefined;
+  if (withToken && token === undefined) redirect("/account/login");
+  return serverApi(authConfig, await requestContext(), token);
+}
+
+export async function login(previous: FormState, form: FormData): Promise<FormState> {
+  if (!(await verifyCsrf(authConfig, form))) return rejected(previous, STALE_FORM);
+  const input = z.object({ email, password, turnstile }).safeParse({
+    email: field(form, "email"),
+    password: field(form, "password"),
+    turnstile: field(form, TURNSTILE_FIELD),
+  });
+  if (!input.success) {
+    return rejected(previous, "Enter your email and password, and complete the check.");
+  }
+  const result = await reach(
+    (await api()).POST("/auth/login", {
+      body: {
+        email: input.data.email,
+        password: input.data.password,
+        turnstile_token: input.data.turnstile,
+      },
+    }),
+  );
+  const data = result?.data;
+  if (data === undefined) return failed(previous, result?.error);
+  if (data.status === "totp_required") {
+    await setPendingLogin(authConfig, data.pending_token);
+    redirect("/account/login/two-factor");
+  }
+  if (data.status !== "authenticated") return failed(previous, undefined);
+  await startSession(authConfig, data.tokens);
+  redirect("/account");
+}
+
+export async function completeTwoFactor(previous: FormState, form: FormData): Promise<FormState> {
+  if (!(await verifyCsrf(authConfig, form))) return rejected(previous, STALE_FORM);
+  const pending = await pendingLogin(authConfig);
+  if (pending === undefined) return rejected(previous, "Your sign-in expired. Please start again.");
+  const input = code.safeParse(field(form, "code"));
+  if (!input.success) return rejected(previous, "Enter the 6-digit code from your app.");
+  const result = await reach(
+    (await api()).POST("/auth/login/totp", {
+      body: { pending_token: pending, code: input.data },
+    }),
+  );
+  if (result?.data === undefined) return failed(previous, result?.error);
+  await startSession(authConfig, result.data.tokens);
+  redirect("/account");
+}
+
+export async function signup(previous: FormState, form: FormData): Promise<FormState> {
+  if (!(await verifyCsrf(authConfig, form))) return rejected(previous, STALE_FORM);
+  const input = z
+    .object({ full_name: z.string().trim().min(1).max(120), email, password, turnstile })
+    .safeParse({
+      full_name: field(form, "full_name"),
+      email: field(form, "email"),
+      password: field(form, "password"),
+      turnstile: field(form, TURNSTILE_FIELD),
+    });
+  if (!input.success) return rejected(previous, "Fill in every field and complete the check.");
+  const result = await reach(
+    (await api()).POST("/auth/signup", {
+      body: {
+        full_name: input.data.full_name,
+        email: input.data.email,
+        password: input.data.password,
+        turnstile_token: input.data.turnstile,
+      },
+    }),
+  );
+  if (result?.data === undefined) return failed(previous, result?.error);
+  redirect("/account/login?created=1");
+}
+
+export async function signOut(form: FormData): Promise<void> {
+  if (await verifyCsrf(authConfig, form)) await endSession(authConfig);
+  redirect("/");
+}
+
+export async function changePassword(previous: FormState, form: FormData): Promise<FormState> {
+  if (!(await verifyCsrf(authConfig, form))) return rejected(previous, STALE_FORM);
+  const input = z
+    .object({ current: password, next: password })
+    .safeParse({ current: field(form, "current_password"), next: field(form, "new_password") });
+  if (!input.success) return rejected(previous, "Enter your current and new password.");
+  const result = await reach(
+    (await api(true)).POST("/auth/password", {
+      body: { current_password: input.data.current, new_password: input.data.next },
+    }),
+  );
+  if (result?.data === undefined) return failed(previous, result?.error);
+  await startSession(authConfig, result.data);
+  return {
+    attempt: previous.attempt + 1,
+    notice: "Password changed. Every other device has been signed out.",
+  };
+}
+
+export interface TotpSetupState extends FormState {
+  readonly qr?: QrData;
+  readonly secret?: string;
+}
+
+export async function beginTotpSetup(
+  previous: TotpSetupState,
+  form: FormData,
+): Promise<TotpSetupState> {
+  if (!(await verifyCsrf(authConfig, form))) return rejected(previous, STALE_FORM);
+  const input = password.safeParse(field(form, "password"));
+  if (!input.success) return rejected(previous, "Enter your password to continue.");
+  const result = await reach(
+    (await api(true)).POST("/auth/totp/setup", { body: { password: input.data } }),
+  );
+  if (result?.data === undefined) return failed(previous, result?.error);
+  return {
+    attempt: previous.attempt + 1,
+    qr: qrPath(result.data.otpauth_uri),
+    secret: result.data.secret,
+  };
+}
+
+export async function enableTotp(previous: FormState, form: FormData): Promise<FormState> {
+  if (!(await verifyCsrf(authConfig, form))) return rejected(previous, STALE_FORM);
+  const input = code.safeParse(field(form, "code"));
+  if (!input.success) return rejected(previous, "Enter the 6-digit code from your app.");
+  const result = await reach(
+    (await api(true)).POST("/auth/totp/enable", { body: { code: input.data } }),
+  );
+  if (result?.response.ok !== true) return failed(previous, result?.error);
+  revalidatePath("/account/security");
+  return { attempt: previous.attempt + 1, notice: "Two-step verification is on." };
+}
+
+export async function disableTotp(previous: FormState, form: FormData): Promise<FormState> {
+  if (!(await verifyCsrf(authConfig, form))) return rejected(previous, STALE_FORM);
+  const input = z
+    .object({ password, code })
+    .safeParse({ password: field(form, "password"), code: field(form, "code") });
+  if (!input.success) return rejected(previous, "Enter your password and a current code.");
+  const result = await reach(
+    (await api(true)).POST("/auth/totp/disable", {
+      body: { password: input.data.password, code: input.data.code },
+    }),
+  );
+  if (result?.response.ok !== true) return failed(previous, result?.error);
+  revalidatePath("/account/security");
+  return { attempt: previous.attempt + 1, notice: "Two-step verification is off." };
+}

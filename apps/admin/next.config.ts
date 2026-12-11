@@ -25,7 +25,7 @@ const config: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   typedRoutes: true,
-  transpilePackages: ["@repo/api-client", "@repo/ui"],
+  transpilePackages: ["@repo/api-client", "@repo/auth", "@repo/ui"],
   images: { formats: ["image/avif", "image/webp"] },
   headers: () =>
     Promise.resolve([

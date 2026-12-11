@@ -2,16 +2,11 @@ import os
 import subprocess
 import sys
 
-from tests.conftest import BASE_ENV
+from tests.conftest import BASE_ENV, PRODUCTION_ENV
 
 
 def test_seed_refuses_production() -> None:
-    env = {
-        **os.environ,
-        **BASE_ENV,
-        "ENVIRONMENT": "production",
-        "CORS_ALLOWED_ORIGINS": "https://shop.example.com",
-    }
+    env = {**os.environ, **BASE_ENV, **PRODUCTION_ENV}
     result = subprocess.run(
         [sys.executable, "-m", "commerce_api.seed"],
         env=env,

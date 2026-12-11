@@ -1,3 +1,4 @@
+import ipaddress
 from functools import lru_cache
 from typing import Annotated, Literal, Self
 
@@ -12,10 +13,16 @@ from pydantic import (
 )
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
+from commerce_api.auth.turnstile import TEST_SECRETS as TURNSTILE_TEST_SECRETS
+
 Environment = Literal["development", "test", "ci", "staging", "production"]
 LogLevel = Literal["DEBUG", "INFO", "WARNING", "ERROR"]
 
 _DEPLOYED: frozenset[Environment] = frozenset({"staging", "production"})
+
+_AES_256_KEY_HEX_LENGTH = 64
+
+IPNetwork = ipaddress.IPv4Network | ipaddress.IPv6Network
 
 
 def _split_origins(value: object) -> object:
@@ -44,6 +51,15 @@ class Settings(BaseSettings):
         tuple[AnyHttpUrl, ...], NoDecode, BeforeValidator(_split_origins), Field(min_length=1)
     ]
     LOG_LEVEL: LogLevel = "INFO"
+    # AES-256-GCM key (64 hex chars) encrypting TOTP secrets at rest.
+    TOTP_ENCRYPTION_KEY: SecretStr
+    TURNSTILE_SECRET_KEY: SecretStr
+    # k-anonymity check against Have I Been Pwned on signup and password change.
+    PASSWORD_BREACH_CHECK: bool = True
+    # Optional CIDR allowlist for the admin API, on top of Cloudflare Access. Empty = off.
+    ADMIN_IP_ALLOWLIST: Annotated[
+        tuple[IPNetwork, ...], NoDecode, BeforeValidator(_split_origins)
+    ] = ()
 
     @model_validator(mode="after")
     def _validate_urls(self) -> Self:
@@ -52,7 +68,17 @@ class Settings(BaseSettings):
             msg = "DATABASE_URL must use the postgresql+asyncpg scheme"
             raise ValueError(msg)
         RedisDsn(self.REDIS_URL.get_secret_value())
+        key = self.TOTP_ENCRYPTION_KEY.get_secret_value()
+        if len(key) != _AES_256_KEY_HEX_LENGTH or not all(c in "0123456789abcdef" for c in key):
+            msg = "TOTP_ENCRYPTION_KEY must be 64 lowercase hex characters (256 bits)"
+            raise ValueError(msg)
         if self.ENVIRONMENT in _DEPLOYED:
+            if self.TURNSTILE_SECRET_KEY.get_secret_value() in TURNSTILE_TEST_SECRETS:
+                msg = "TURNSTILE_SECRET_KEY is a Cloudflare test key; use a real secret"
+                raise ValueError(msg)
+            if not self.PASSWORD_BREACH_CHECK:
+                msg = "PASSWORD_BREACH_CHECK cannot be disabled outside local environments"
+                raise ValueError(msg)
             insecure = [str(o) for o in self.CORS_ALLOWED_ORIGINS if o.scheme != "https"]
             if insecure:
                 msg = "CORS_ALLOWED_ORIGINS must be https outside local environments"
@@ -63,6 +89,10 @@ class Settings(BaseSettings):
     def expose_api_docs(self) -> bool:
         """Interactive docs and the OpenAPI document are never served from deployed envs."""
         return self.ENVIRONMENT not in _DEPLOYED
+
+    @property
+    def totp_key(self) -> bytes:
+        return bytes.fromhex(self.TOTP_ENCRYPTION_KEY.get_secret_value())
 
     @property
     def cors_origins(self) -> list[str]:

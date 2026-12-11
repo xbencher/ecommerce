@@ -1,4 +1,5 @@
 import importlib
+import os
 from collections.abc import Iterator
 
 import pytest
@@ -48,8 +49,6 @@ async def test_heartbeat_requires_redis_in_context() -> None:
 
 
 async def test_heartbeat_writes_ttl_key(monkeypatch: pytest.MonkeyPatch) -> None:
-    import os  # noqa: PLC0415
-
     url = os.environ.get("TEST_REDIS_URL")
     if not url:
         pytest.skip("TEST_REDIS_URL not set: integration test needs a live Redis")

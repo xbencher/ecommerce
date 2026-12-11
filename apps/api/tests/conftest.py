@@ -11,6 +11,18 @@ BASE_ENV: dict[str, str] = {
     "DATABASE_URL": "postgresql+asyncpg://app:secret@127.0.0.1:1/commerce",
     "REDIS_URL": "redis://app:secret@127.0.0.1:1/0",
     "CORS_ALLOWED_ORIGINS": "http://localhost:3000,http://localhost:3001",
+    "TOTP_ENCRYPTION_KEY": "0" * 64,
+    "TURNSTILE_SECRET_KEY": "1x0000000000000000000000000000000AA",
+    "PASSWORD_BREACH_CHECK": "false",
+}
+
+
+# Overrides that make BASE_ENV valid for a deployed environment.
+PRODUCTION_ENV: dict[str, str] = {
+    "ENVIRONMENT": "production",
+    "CORS_ALLOWED_ORIGINS": "https://shop.example.com",
+    "TURNSTILE_SECRET_KEY": "0x4AAAAAAA-production-secret",
+    "PASSWORD_BREACH_CHECK": "true",
 }
 
 

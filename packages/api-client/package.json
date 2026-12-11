@@ -7,7 +7,7 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "generate": "openapi-typescript openapi.json --output src/schema.ts --immutable --alphabetize && prettier --write src/schema.ts --log-level warn",
+    "generate": "openapi-typescript openapi.json --output src/schema.ts --alphabetize && prettier --write src/schema.ts --log-level warn",
     "lint": "eslint . --max-warnings=0",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run"

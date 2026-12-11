@@ -11,3 +11,4 @@
 | [0007](0007-design-system.md)                    | Design system: tokens, themes, contrast gate, native primitives     | Accepted |
 | [0008](0008-undici-types-override.md)            | `@types/node` 22.20.7 + attested `undici-types` override            | Accepted |
 | [0009](0009-data-model.md)                       | Data model: UUIDv7, money, DB-enforced guarantees, migrations, seed | Accepted |
+| [0010](0010-authentication-and-sessions.md)      | Auth: BFF cookies, opaque rotating tokens, TOTP, CSRF, rate limits  | Accepted |

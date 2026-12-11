@@ -11,18 +11,18 @@ from sqlalchemy import (
     String,
     text,
 )
-from sqlalchemy.dialects.postgresql import INET
 from sqlalchemy.orm import Mapped, mapped_column
 
 from commerce_api.db.base import (
     Base,
     CreatedAt,
+    InetString,
     SoftDelete,
     Timestamps,
     UUIDPrimaryKey,
     str_enum,
 )
-from commerce_api.db.enums import UserKind
+from commerce_api.db.enums import AuthRealm, UserKind
 
 
 class User(UUIDPrimaryKey, Timestamps, SoftDelete, Base):
@@ -53,6 +53,8 @@ class User(UUIDPrimaryKey, Timestamps, SoftDelete, Base):
     failed_login_count: Mapped[int] = mapped_column(Integer, server_default=text("0"))
     locked_until: Mapped[datetime | None]
     last_login_at: Mapped[datetime | None]
+    # Sessions issued before this instant are invalid (password change / reset).
+    password_changed_at: Mapped[datetime | None]
 
 
 class Permission(UUIDPrimaryKey, CreatedAt, Base):
@@ -115,10 +117,11 @@ class Session(UUIDPrimaryKey, CreatedAt, Base):
     user_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("users.id", ondelete="CASCADE"), index=True
     )
+    realm: Mapped[AuthRealm] = mapped_column(str_enum(AuthRealm, "auth_realm"))
     family_id: Mapped[uuid.UUID] = mapped_column(index=True)
     refresh_token_hash: Mapped[bytes] = mapped_column(LargeBinary, unique=True)
     user_agent: Mapped[str | None] = mapped_column(String(512))
-    ip_address: Mapped[str | None] = mapped_column(INET)
+    ip_address: Mapped[str | None] = mapped_column(InetString)
     last_used_at: Mapped[datetime | None]
     expires_at: Mapped[datetime]
     revoked_at: Mapped[datetime | None]

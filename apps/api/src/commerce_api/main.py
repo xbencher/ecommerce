@@ -1,10 +1,12 @@
 from collections.abc import AsyncIterator, Callable
 from contextlib import AbstractAsyncContextManager, asynccontextmanager
 
+import httpx2
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from commerce_api import health
+from commerce_api.auth import routes_admin, routes_customer
 from commerce_api.errors import register_error_handlers
 from commerce_api.logging import configure_logging
 from commerce_api.middleware import RequestContextMiddleware
@@ -28,14 +30,20 @@ def build_app(*, expose_docs: bool, lifespan: Lifespan | None = None) -> FastAPI
         openapi_url="/openapi.json" if expose_docs else None,
     )
     app.include_router(health.router)
+    app.include_router(routes_customer.router)
+    app.include_router(routes_admin.router)
     register_error_handlers(app)
     return app
 
 
-def create_app(settings: Settings) -> FastAPI:
+def create_app(
+    settings: Settings, *, http_transport: httpx2.AsyncBaseTransport | None = None
+) -> FastAPI:
+    """`http_transport` replaces the network for outbound calls (tests only)."""
+
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        resources = open_resources(settings)
+        resources = open_resources(settings, http_transport=http_transport)
         app.state.resources = resources
         try:
             yield

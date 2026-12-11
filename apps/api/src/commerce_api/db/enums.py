@@ -1,6 +1,13 @@
 from enum import StrEnum
 
 
+class AuthRealm(StrEnum):
+    """Which application a session belongs to. Admin sessions always passed TOTP."""
+
+    CUSTOMER = "customer"
+    ADMIN = "admin"
+
+
 class UserKind(StrEnum):
     CUSTOMER = "customer"
     STAFF = "staff"

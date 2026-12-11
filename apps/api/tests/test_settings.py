@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from tests.conftest import make_settings
+from tests.conftest import PRODUCTION_ENV, make_settings
 
 
 def test_valid_settings_parse_origins() -> None:
@@ -36,10 +36,30 @@ def test_production_requires_https_origins() -> None:
 
 
 def test_production_hides_api_docs() -> None:
-    settings = make_settings(
-        ENVIRONMENT="production", CORS_ALLOWED_ORIGINS="https://shop.example.com"
-    )
+    settings = make_settings(**PRODUCTION_ENV)
     assert settings.expose_api_docs is False
+
+
+def test_production_rejects_turnstile_test_keys_and_disabled_breach_check() -> None:
+    with pytest.raises(ValidationError, match="Cloudflare test key"):
+        make_settings(
+            **{**PRODUCTION_ENV, "TURNSTILE_SECRET_KEY": "1x0000000000000000000000000000000AA"}
+        )
+    with pytest.raises(ValidationError, match="PASSWORD_BREACH_CHECK"):
+        make_settings(**{**PRODUCTION_ENV, "PASSWORD_BREACH_CHECK": "false"})
+
+
+@pytest.mark.parametrize("key", ["", "0" * 63, "G" * 64, "A" * 64])
+def test_totp_key_must_be_256_bit_hex(key: str) -> None:
+    with pytest.raises(ValidationError, match="TOTP_ENCRYPTION_KEY"):
+        make_settings(TOTP_ENCRYPTION_KEY=key)
+
+
+def test_admin_ip_allowlist_parses_cidrs() -> None:
+    settings = make_settings(ADMIN_IP_ALLOWLIST="10.0.0.0/8, 2001:db8::/32")
+    assert [str(n) for n in settings.ADMIN_IP_ALLOWLIST] == ["10.0.0.0/8", "2001:db8::/32"]
+    with pytest.raises(ValidationError):
+        make_settings(ADMIN_IP_ALLOWLIST="not-an-ip")
 
 
 def test_rejects_unknown_environment() -> None:

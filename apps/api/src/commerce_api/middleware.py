@@ -43,6 +43,8 @@ class RequestContextMiddleware:
             return
 
         request_id = _incoming_request_id(scope)
+        # Dependencies bind more (user_id); start and finish every request with a clean slate.
+        structlog.contextvars.clear_contextvars()
         structlog.contextvars.bind_contextvars(request_id=request_id)
         started = time.perf_counter()
         status_code = 500
@@ -71,4 +73,4 @@ class RequestContextMiddleware:
                 status=status_code,
                 duration_ms=round((time.perf_counter() - started) * 1000, 2),
             )
-            structlog.contextvars.unbind_contextvars("request_id")
+            structlog.contextvars.clear_contextvars()
