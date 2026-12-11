@@ -1,0 +1,38 @@
+# Production overrides:
+#   docker compose -f infra/docker-compose.yml -f infra/docker-compose.prod.yml --env-file /etc/<brand>/env up -d
+# Secrets come from the host secret store rendered into that env file (mode 0600, root-owned),
+# never from the repository. Public traffic reaches web/admin/api only through the Cloudflare
+# Tunnel connector added in CP-11; no host ports are published.
+services:
+  postgres:
+    restart: always
+    deploy:
+      resources:
+        limits: { cpus: "4", memory: 4g }
+  redis:
+    restart: always
+    deploy:
+      resources:
+        limits: { cpus: "2", memory: 1g }
+  api:
+    restart: always
+    ports: !reset []
+    environment:
+      ENVIRONMENT: production
+      WEB_CONCURRENCY: ${API_WORKERS:-4}
+    deploy:
+      resources:
+        limits: { cpus: "4", memory: 2g }
+  worker:
+    restart: always
+    environment:
+      ENVIRONMENT: production
+  web:
+    restart: always
+    ports: !reset []
+    deploy:
+      resources:
+        limits: { cpus: "2", memory: 1g }
+  admin:
+    restart: always
+    ports: !reset []

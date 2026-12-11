@@ -1,0 +1,13 @@
+pnpm-lock.yaml
+uv.lock
+**/.next/
+**/node_modules/
+**/.turbo/
+packages/api-client/openapi.json
+packages/api-client/src/schema.ts
+apps/api/
+apps/worker/
+.venv/
+.schemathesis/
+.hypothesis/
+reports/

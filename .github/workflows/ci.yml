@@ -1,0 +1,169 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UV_VERSION: "0.13.12"
+  UV_FROZEN: "1"
+  NEXT_TELEMETRY_DISABLED: "1"
+  # Scanner images pinned by digest.
+  SEMGREP_IMAGE: semgrep/semgrep@sha256:6b9720fe4840fd9469f9189ce61a8cfa5ff6200c786e7ef5a822c3ec58f880c8
+  GITLEAKS_IMAGE: zricethezav/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+  TRIVY_IMAGE: aquasec/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+  ZAP_IMAGE: ghcr.io/zaproxy/zaproxy@sha256:d0fa70b1d435b883ed66ab97f8b50a5406dc75e9fbaeef80a8884293c8f9437c
+
+jobs:
+  node:
+    name: TypeScript — format, lint, typecheck, test, build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: pnpm/action-setup@9bbca1e9dc2902adb87e8780fe5c98796985a62d # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - name: Production build (also validates build-time env)
+        run: pnpm build
+        env:
+          BRAND_NAME: "[BRAND_NAME]"
+          SITE_URL: http://localhost:3000
+          ADMIN_URL: http://localhost:3001
+          API_INTERNAL_URL: http://localhost:8000
+
+  python:
+    name: Python — ruff, mypy --strict, pytest (≥85% coverage)
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:18-alpine@sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58
+        env: { POSTGRES_DB: commerce, POSTGRES_USER: ci, POSTGRES_PASSWORD: ci-only-password }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U ci" --health-interval 5s --health-retries 20
+      redis:
+        image: redis:8-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
+        ports: ["6379:6379"]
+        options: --health-cmd "redis-cli ping" --health-interval 5s --health-retries 20
+    env:
+      TEST_DATABASE_URL: postgresql+asyncpg://ci:ci-only-password@127.0.0.1:5432/commerce
+      TEST_REDIS_URL: redis://127.0.0.1:6379/1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with: { version: "${{ env.UV_VERSION }}", enable-cache: true }
+      - run: uv sync --all-packages
+      - run: uv run ruff check apps
+      - run: uv run ruff format --check apps
+      - run: uv run mypy
+      - run: uv run pytest --cov --cov-report=term --cov-report=xml
+
+  contract:
+    name: OpenAPI → TypeScript client is up to date
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: pnpm/action-setup@9bbca1e9dc2902adb87e8780fe5c98796985a62d # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with: { version: "${{ env.UV_VERSION }}", enable-cache: true }
+      - run: pnpm install --frozen-lockfile && uv sync --all-packages
+      - run: pnpm gen:api
+      - name: Fail if generated files changed
+        run: git diff --exit-code -- packages/api-client
+
+  dependency-audit:
+    name: pnpm audit + pip-audit
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: pnpm/action-setup@9bbca1e9dc2902adb87e8780fe5c98796985a62d # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version-file: .nvmrc }
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with: { version: "${{ env.UV_VERSION }}" }
+      - run: pnpm audit --audit-level low
+      - run: |
+          uv export --all-packages --no-emit-workspace --format requirements-txt -o requirements-audit.txt
+          uvx --from pip-audit==2.10.1 pip-audit -r requirements-audit.txt --require-hashes --disable-pip --strict
+
+  sast:
+    name: Semgrep + gitleaks
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false, fetch-depth: 0 }
+      - name: Semgrep
+        run: >
+          docker run --rm -v "$PWD:/src" -w /src "$SEMGREP_IMAGE" semgrep scan --metrics=off --error
+          --config p/default --config p/owasp-top-ten --config p/python --config p/typescript
+          --config p/react --config p/nextjs --config p/dockerfile --config p/docker-compose --config p/secrets
+      - name: gitleaks (full history)
+        run: docker run --rm -v "$PWD:/repo" "$GITLEAKS_IMAGE" git /repo --redact --no-banner --exit-code 1
+
+  images:
+    name: Build images + Trivy
+    runs-on: ubuntu-24.04
+    needs: [node, python]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - run: sh infra/scripts/init-env.sh && docker compose build
+      - name: Trivy — image vulnerabilities and secrets (HIGH/CRITICAL with a fix)
+        run: |
+          for img in web admin api worker; do
+            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock "$TRIVY_IMAGE" image \
+              --scanners vuln,secret --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 \
+              "luxury-ecommerce-$img"
+          done
+      - name: Trivy — Dockerfile / compose misconfiguration
+        run: docker run --rm -v "$PWD:/src:ro" "$TRIVY_IMAGE" config --severity HIGH,CRITICAL --exit-code 1 /src
+
+  dast:
+    name: ZAP baseline + Schemathesis (against the composed stack)
+    runs-on: ubuntu-24.04
+    needs: [images]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with: { version: "${{ env.UV_VERSION }}" }
+      - name: Start stack
+        run: |
+          sh infra/scripts/init-env.sh
+          sed -i 's/^ENVIRONMENT=.*/ENVIRONMENT=ci/' .env
+          docker compose up --build -d --wait --wait-timeout 300
+      - name: ZAP baseline (web + admin)
+        run: |
+          mkdir -p reports && chmod 777 reports
+          for target in web:3000 admin:3001; do
+            docker run --rm --network luxury-ecommerce_edge -v "$PWD/reports:/zap/wrk:rw" \
+              -v "$PWD/.zap:/zap/conf:ro" "$ZAP_IMAGE" zap-baseline.py -t "http://$target" \
+              -c "/zap/conf/${target%%:*}.conf" -r "zap-${target%%:*}.html" -J "zap-${target%%:*}.json"
+          done
+      - name: Schemathesis (OpenAPI fuzzing)
+        run: >
+          uvx --from schemathesis==4.34.4 schemathesis run http://127.0.0.1:8000/openapi.json
+          --checks all --max-examples 50 --report junit --report-dir reports
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: dast-reports, path: reports/, retention-days: 14 }
+      - if: failure()
+        run: docker compose logs --no-color | tail -200

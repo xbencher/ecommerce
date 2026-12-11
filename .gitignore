@@ -1,0 +1,32 @@
+# deps
+node_modules/
+.venv/
+# build
+.next/
+.turbo/
+dist/
+out/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+__pycache__/
+*.py[cod]
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+coverage.xml
+# env & secrets — never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+# os/editor
+.DS_Store
+.idea/
+# scan reports
+reports/
+next.config.compiled.js
+.schemathesis/
+.hypothesis/

@@ -1,0 +1,18 @@
+packages:
+  - "apps/web"
+  - "apps/admin"
+  - "packages/*"
+
+# Supply-chain hardening
+engineStrict: true
+strictPeerDependencies: true
+autoInstallPeers: false
+saveExact: true
+# Ignore versions published < 7 days ago (most malicious releases are pulled within days).
+minimumReleaseAge: 10080
+# Transitive deps may only come from the registry, never git/tarball URLs.
+blockExoticSubdeps: true
+# Refuse updates whose publish provenance/trust level is weaker than an earlier version's.
+trustPolicy: no-downgrade
+# No dependency may run install scripts unless listed here.
+onlyBuiltDependencies: []

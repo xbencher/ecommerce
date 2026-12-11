@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig/base.json",
+  "compilerOptions": { "types": ["node"] },
+  "include": ["eslint/**/*.ts", "eslint.config.ts"]
+}

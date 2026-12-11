@@ -1,0 +1,10 @@
+# Architecture Decision Records
+
+| #                                                | Decision                                                           | Status   |
+| ------------------------------------------------ | ------------------------------------------------------------------ | -------- |
+| [0001](0001-toolchain-versions.md)               | Toolchain versions (TS 5.9, ESLint 9, redis-py 5, uvicorn workers) | Accepted |
+| [0002](0002-supply-chain-cooldown.md)            | 7-day release cooldown, pinned digests and SHAs                    | Accepted |
+| [0003](0003-configuration-and-env-validation.md) | Configuration, `BRAND_NAME`, env validation at boot                | Accepted |
+| [0004](0004-container-and-network-topology.md)   | Container hardening and network topology                           | Accepted |
+| [0005](0005-data-store-least-privilege.md)       | Postgres roles and Redis ACL                                       | Accepted |
+| [0006](0006-dast-gate-exceptions.md)             | ZAP gate exceptions (CSP until CP-11, storefront COEP)             | Accepted |

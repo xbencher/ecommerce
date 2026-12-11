@@ -1,0 +1,213 @@
+name: luxury-ecommerce
+
+# Base stack (development defaults). From the repo root: `docker compose up --build`
+# (root compose.yaml includes this file). Production: see infra/docker-compose.prod.yml.
+
+x-hardened: &hardened
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  init: true
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "5" }
+
+x-node-app: &node-app
+  <<: *hardened
+  networks: [edge]
+  depends_on:
+    api: { condition: service_healthy }
+
+services:
+  postgres:
+    <<: *hardened
+    image: postgres:18-alpine@sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58
+    user: "70:70"
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB in .env}
+      POSTGRES_USER: ${POSTGRES_SUPERUSER:?set POSTGRES_SUPERUSER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_SUPERUSER_PASSWORD:?set POSTGRES_SUPERUSER_PASSWORD in .env}
+      POSTGRES_MIGRATOR_PASSWORD: ${POSTGRES_MIGRATOR_PASSWORD:?set POSTGRES_MIGRATOR_PASSWORD in .env}
+      POSTGRES_APP_PASSWORD: ${POSTGRES_APP_PASSWORD:?set POSTGRES_APP_PASSWORD in .env}
+      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256 --data-checksums"
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    tmpfs:
+      - /var/run/postgresql:uid=70,gid=70,mode=0775
+      - /tmp:uid=70,gid=70,mode=1777
+    networks: [backend]
+    shm_size: 256m
+    healthcheck:
+      test: ["CMD-SHELL", 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+    deploy:
+      resources:
+        limits: { cpus: "2", memory: 1g }
+
+  redis:
+    <<: *hardened
+    image: redis:8-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
+    user: "999:1000"
+    entrypoint: ["/bin/sh", "/usr/local/etc/redis/entrypoint.sh"]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?set REDIS_PASSWORD in .env}
+    volumes:
+      - redisdata:/data
+      - ./redis/entrypoint.sh:/usr/local/etc/redis/entrypoint.sh:ro
+    tmpfs:
+      - /tmp:uid=999,gid=1000,mode=0700
+    networks: [backend]
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          'REDISCLI_AUTH="$$REDIS_PASSWORD" redis-cli --no-auth-warning --user app ping | grep -q PONG',
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    deploy:
+      resources:
+        limits: { cpus: "1", memory: 512m }
+
+  api:
+    <<: *hardened
+    build:
+      context: ..
+      dockerfile: infra/docker/python.Dockerfile
+      target: api
+    environment:
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      BRAND_NAME: ${BRAND_NAME:?set BRAND_NAME in .env}
+      DATABASE_URL: postgresql+asyncpg://commerce_app:${POSTGRES_APP_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      REDIS_URL: redis://app:${REDIS_PASSWORD}@redis:6379/0
+      CORS_ALLOWED_ORIGINS: ${SITE_URL:?set SITE_URL in .env},${ADMIN_URL:?set ADMIN_URL in .env}
+      WEB_CONCURRENCY: ${API_WORKERS:-2}
+      FORWARDED_ALLOW_IPS: ${FORWARDED_ALLOW_IPS:-127.0.0.1}
+    tmpfs: [/tmp]
+    networks: [backend, edge]
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import sys,urllib.request as u; sys.exit(0 if u.urlopen('http://127.0.0.1:8000/health/ready', timeout=3).status == 200 else 1)",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 15s
+    deploy:
+      resources:
+        limits: { cpus: "2", memory: 768m }
+
+  worker:
+    <<: *hardened
+    build:
+      context: ..
+      dockerfile: infra/docker/python.Dockerfile
+      target: worker
+    environment:
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      REDIS_URL: redis://app:${REDIS_PASSWORD}@redis:6379/0
+    tmpfs: [/tmp]
+    networks: [backend]
+    depends_on:
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "arq", "--check", "commerce_worker.main.WorkerSettings"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    deploy:
+      resources:
+        limits: { cpus: "1", memory: 512m }
+
+  web:
+    <<: *node-app
+    build:
+      context: ..
+      dockerfile: infra/docker/node.Dockerfile
+      args:
+        APP: web
+        BRAND_NAME: ${BRAND_NAME}
+        SITE_URL: ${SITE_URL}
+    environment:
+      BRAND_NAME: ${BRAND_NAME}
+      SITE_URL: ${SITE_URL}
+      API_INTERNAL_URL: http://api:8000
+      PORT: "3000"
+    tmpfs:
+      - /app/apps/web/.next/cache:uid=65532,gid=65532,mode=0700
+    ports: ["127.0.0.1:3000:3000"]
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "/nodejs/bin/node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 15s
+    deploy:
+      resources:
+        limits: { cpus: "1", memory: 512m }
+
+  admin:
+    <<: *node-app
+    build:
+      context: ..
+      dockerfile: infra/docker/node.Dockerfile
+      args:
+        APP: admin
+        BRAND_NAME: ${BRAND_NAME}
+        ADMIN_URL: ${ADMIN_URL}
+    environment:
+      BRAND_NAME: ${BRAND_NAME}
+      ADMIN_URL: ${ADMIN_URL}
+      API_INTERNAL_URL: http://api:8000
+      PORT: "3001"
+    tmpfs:
+      - /app/apps/admin/.next/cache:uid=65532,gid=65532,mode=0700
+    ports: ["127.0.0.1:3001:3001"]
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "/nodejs/bin/node",
+          "-e",
+          "fetch('http://127.0.0.1:3001/api/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 15s
+    deploy:
+      resources:
+        limits: { cpus: "1", memory: 512m }
+
+networks:
+  # No route to the outside world: only api/worker can reach Postgres and Redis.
+  backend:
+    internal: true
+  edge: {}
+
+volumes:
+  pgdata: {}
+  redisdata: {}

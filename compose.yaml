@@ -1,0 +1,6 @@
+name: luxury-ecommerce
+
+# `docker compose up --build` from the repo root runs the full local stack.
+include:
+  - path: infra/docker-compose.yml
+    env_file: .env

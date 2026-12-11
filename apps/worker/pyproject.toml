@@ -1,0 +1,18 @@
+[project]
+name = "commerce-worker"
+version = "0.0.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "commerce-api",
+    "arq==0.28.0",
+]
+
+[tool.uv.sources]
+commerce-api = { workspace = true }
+
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/commerce_worker"]

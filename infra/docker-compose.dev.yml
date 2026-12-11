@@ -1,0 +1,13 @@
+# Optional: expose Postgres and Redis on loopback for native `pnpm dev` / `uv run` and
+# integration tests. Never use in deployed environments.
+#   docker compose -f infra/docker-compose.yml -f infra/docker-compose.dev.yml --env-file .env up -d postgres redis
+services:
+  postgres:
+    networks: [backend, devports]
+    ports: ["127.0.0.1:5432:5432"]
+  redis:
+    networks: [backend, devports]
+    ports: ["127.0.0.1:6379:6379"]
+
+networks:
+  devports: {}
