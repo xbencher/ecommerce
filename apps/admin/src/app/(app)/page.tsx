@@ -6,7 +6,7 @@ import { env } from "@/env";
 import { authConfig } from "@/lib/auth";
 import { currentAdmin, type AdminSession } from "@/lib/current-admin";
 
-import { revokeSession, signOut } from "./session-actions.ts";
+import { revokeSession, signOut } from "../session-actions.ts";
 
 const when = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short" });
 
@@ -20,7 +20,7 @@ export default async function AdminHomePage(): Promise<ReactNode> {
   const { profile, sessions } = await currentAdmin();
   const csrf = await csrfToken(authConfig);
   return (
-    <main id="main" className="mx-auto flex max-w-5xl flex-col gap-12 px-6 py-16">
+    <main id="main" className="mx-auto flex w-full max-w-5xl flex-col gap-12 px-6 py-16">
       <header className="flex flex-wrap items-end justify-between gap-6">
         <div className="flex flex-col gap-2">
           <p className="label-caps text-fg-muted">{env.BRAND_NAME} Admin</p>
@@ -40,8 +40,8 @@ export default async function AdminHomePage(): Promise<ReactNode> {
           Your access
         </h2>
         <p className="text-fg-muted">
-          {profile.permissions.length} permissions from your roles. Modules appear here as they
-          ship.
+          {profile.permissions.length} permissions from your roles. The sections above show what you
+          can open.
         </p>
         <ul className="flex flex-wrap gap-2">
           {profile.permissions.map((permission) => (

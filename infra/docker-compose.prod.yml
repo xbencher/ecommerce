@@ -14,6 +14,10 @@ services:
     deploy:
       resources:
         limits: { cpus: "2", memory: 1g }
+  # Images live in Cloudflare R2 (S3_ENDPOINT_URL etc. in the env file); the local stand-in
+  # only starts if this profile is requested, which production never does.
+  media:
+    profiles: [local-media]
   migrate:
     environment:
       ENVIRONMENT: production

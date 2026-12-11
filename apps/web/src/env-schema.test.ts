@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { parseServerEnv } from "./env-schema.ts";
+import { parseRuntimeSecrets, parseServerEnv } from "./env-schema.ts";
 
 const valid = {
   NODE_ENV: "production",
@@ -8,7 +8,7 @@ const valid = {
   SITE_URL: "https://shop.example.com",
   API_INTERNAL_URL: "http://api:8000",
   TURNSTILE_SITE_KEY: "0x4AAAAAAAreal-site-key",
-} as const;
+};
 
 describe("parseServerEnv", () => {
   it("accepts a complete production configuration", () => {
@@ -48,5 +48,21 @@ describe("parseServerEnv", () => {
         TURNSTILE_SITE_KEY: "1x00000000000000000000AA",
       }).TURNSTILE_SITE_KEY,
     ).toBe("1x00000000000000000000AA");
+  });
+});
+
+describe("parseRuntimeSecrets", () => {
+  it("accepts a long revalidation secret", () => {
+    const secret = "r".repeat(40);
+    expect(parseRuntimeSecrets({ REVALIDATE_SECRET: secret }).REVALIDATE_SECRET).toBe(secret);
+  });
+
+  it("requires a long revalidation secret", () => {
+    expect(() => parseRuntimeSecrets({ REVALIDATE_SECRET: "short" })).toThrow(/REVALIDATE_SECRET/);
+  });
+
+  it("is not needed by the build-time configuration", () => {
+    expect(() => parseServerEnv(valid)).not.toThrow();
+    expect(() => parseRuntimeSecrets({})).toThrow(/REVALIDATE_SECRET/);
   });
 });

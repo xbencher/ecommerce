@@ -5,7 +5,7 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "env": ["BRAND_NAME", "SITE_URL", "ADMIN_URL", "API_INTERNAL_URL"],
+      "env": ["BRAND_NAME", "SITE_URL", "ADMIN_URL", "API_INTERNAL_URL", "TURNSTILE_SITE_KEY"],
       "outputs": [".next/**", "!.next/cache/**"]
     },
     "lint": { "dependsOn": ["^build"] },

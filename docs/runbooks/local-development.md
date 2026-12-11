@@ -64,6 +64,23 @@ docker compose exec api python -m commerce_api.auth.bootstrap --email you@exampl
 The password is prompted for without echo. Locally, Turnstile uses Cloudflare's always-pass
 test keys from `.env.example`; the API and both apps refuse them in staging and production.
 
+## Catalog media and storefront revalidation
+
+Locally the `media` service (SeaweedFS) stands in for Cloudflare R2: same S3 API, same access
+model (the API writes with its own key; everyone else can only read). It is published on
+`127.0.0.1:8333` only, so uploaded images load in the browser at
+`http://localhost:8333/catalog-media/…`. It never starts with the production overlay.
+
+- Bucket and keys come from `.env` (`S3_*`, `MEDIA_PUBLIC_BASE_URL`); `infra/scripts/init-env.sh`
+  generates the secrets.
+- `docker compose logs worker | grep revalidat` shows each catalog change reaching the
+  storefront (`worker.revalidated`), or why it did not (`worker.revalidate_rejected`: check that
+  `REVALIDATE_SECRET` is the same for `worker` and `web`).
+- Wipe local media: `docker compose down media && docker volume rm luxury-ecommerce_mediadata`.
+
+The integration tests use an in-memory store, not SeaweedFS, so they need only Postgres and
+Redis.
+
 ## Integration tests against live services
 
 The database tests **reset** their target, so it must be a dedicated database whose name ends

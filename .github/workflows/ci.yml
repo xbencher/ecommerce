@@ -44,6 +44,8 @@ jobs:
           SITE_URL: http://localhost:3000
           ADMIN_URL: http://localhost:3001
           API_INTERNAL_URL: http://localhost:8000
+          # Public key (Cloudflare's documented always-pass test key); no secrets at build time.
+          TURNSTILE_SITE_KEY: 1x00000000000000000000AA
 
   python:
     name: Python — ruff, mypy --strict, pytest (≥85% coverage)

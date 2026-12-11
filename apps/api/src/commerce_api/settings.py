@@ -61,6 +61,16 @@ class Settings(BaseSettings):
         tuple[IPNetwork, ...], NoDecode, BeforeValidator(_split_origins)
     ] = ()
 
+    # Object storage (Cloudflare R2 in production; any S3-compatible server locally).
+    S3_ENDPOINT_URL: AnyHttpUrl
+    S3_REGION: Annotated[str, Field(min_length=1, max_length=32)] = "auto"
+    S3_ACCESS_KEY_ID: SecretStr
+    S3_SECRET_ACCESS_KEY: SecretStr
+    # Public bucket for curated catalog media (customer uploads use a private bucket, CP-6).
+    MEDIA_BUCKET: Annotated[str, Field(pattern=r"^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$")]
+    # Where that bucket is served from (R2 custom domain behind the Cloudflare CDN).
+    MEDIA_PUBLIC_BASE_URL: AnyHttpUrl
+
     @model_validator(mode="after")
     def _validate_urls(self) -> Self:
         db = PostgresDsn(self.DATABASE_URL.get_secret_value())
@@ -79,6 +89,9 @@ class Settings(BaseSettings):
             if not self.PASSWORD_BREACH_CHECK:
                 msg = "PASSWORD_BREACH_CHECK cannot be disabled outside local environments"
                 raise ValueError(msg)
+            if self.MEDIA_PUBLIC_BASE_URL.scheme != "https":
+                msg = "MEDIA_PUBLIC_BASE_URL must be https outside local environments"
+                raise ValueError(msg)
             insecure = [str(o) for o in self.CORS_ALLOWED_ORIGINS if o.scheme != "https"]
             if insecure:
                 msg = "CORS_ALLOWED_ORIGINS must be https outside local environments"
@@ -93,6 +106,10 @@ class Settings(BaseSettings):
     @property
     def totp_key(self) -> bytes:
         return bytes.fromhex(self.TOTP_ENCRYPTION_KEY.get_secret_value())
+
+    @property
+    def media_base_url(self) -> str:
+        return str(self.MEDIA_PUBLIC_BASE_URL).rstrip("/")
 
     @property
     def cors_origins(self) -> list[str]:

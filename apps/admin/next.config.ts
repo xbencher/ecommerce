@@ -27,6 +27,14 @@ const config: NextConfig = {
   typedRoutes: true,
   transpilePackages: ["@repo/api-client", "@repo/auth", "@repo/ui"],
   images: { formats: ["image/avif", "image/webp"] },
+  experimental: {
+    // forbidden() renders app/forbidden.tsx when a page needs a permission the admin lacks.
+    authInterrupts: true,
+    // Image uploads (15 MB max, enforced again by the API) pass through the session proxy
+    // and a Server Action.
+    proxyClientMaxBodySize: "16mb",
+    serverActions: { bodySizeLimit: "16mb" },
+  },
   headers: () =>
     Promise.resolve([
       { source: "/:path*", headers: securityHeaders },

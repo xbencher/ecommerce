@@ -3,8 +3,8 @@ from dataclasses import dataclass
 from typing import Annotated
 
 import httpx2
+from arq.connections import ArqRedis
 from fastapi import Depends, Request
-from redis.asyncio import Redis
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
     AsyncSession,
@@ -12,6 +12,7 @@ from sqlalchemy.ext.asyncio import (
     create_async_engine,
 )
 
+from commerce_api.media.storage import ObjectStorage, s3_storage
 from commerce_api.settings import Settings
 
 # Outbound calls (Turnstile, breach check) must never hold a request hostage.
@@ -25,12 +26,17 @@ class Resources:
     settings: Settings
     engine: AsyncEngine
     sessions: async_sessionmaker[AsyncSession]
-    redis: Redis
+    # ArqRedis is a Redis client that can also enqueue background jobs.
+    redis: ArqRedis
     http: httpx2.AsyncClient
+    storage: ObjectStorage
 
 
 def open_resources(
-    settings: Settings, *, http_transport: httpx2.AsyncBaseTransport | None = None
+    settings: Settings,
+    *,
+    http_transport: httpx2.AsyncBaseTransport | None = None,
+    storage: ObjectStorage | None = None,
 ) -> Resources:
     engine = create_async_engine(
         settings.DATABASE_URL.get_secret_value(),
@@ -40,7 +46,7 @@ def open_resources(
         pool_recycle=1800,
         connect_args={"server_settings": {"application_name": "commerce-api"}, "timeout": 5},
     )
-    redis = Redis.from_url(
+    redis = ArqRedis.from_url(
         settings.REDIS_URL.get_secret_value(),
         socket_connect_timeout=2,
         socket_timeout=2,
@@ -58,6 +64,7 @@ def open_resources(
         sessions=async_sessionmaker(engine, expire_on_commit=False),
         redis=redis,
         http=http,
+        storage=storage or s3_storage(settings),
     )
 
 

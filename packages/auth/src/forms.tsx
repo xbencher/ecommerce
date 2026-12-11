@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 
 import { CSRF_FIELD } from "./csrf-field.ts";
 
+export { CSRF_FIELD };
+
 /** Result of an auth Server Action, consumed with `useActionState`. */
 export interface FormState {
   /** Increments on every submission so the Turnstile widget issues a fresh token. */

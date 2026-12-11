@@ -5,11 +5,13 @@ import { Dialog, Drawer } from "./modal.tsx";
 import {
   Badge,
   Button,
+  Checkbox,
   Input,
   ProductCard,
   Select,
   Skeleton,
   SwatchGroup,
+  Textarea,
   buttonClassName,
 } from "../index.ts";
 
@@ -151,5 +153,23 @@ describe("Dialog and Drawer", () => {
     expect(
       renderToStaticMarkup(<Drawer open={false} onClose={noop} title="Bag" side="left" />),
     ).toContain('data-placement="left"');
+  });
+});
+
+describe("Textarea", () => {
+  it("links its label and announces errors", () => {
+    const html = renderToStaticMarkup(<Textarea label="Description" error="Too long" />);
+    const id = /<textarea[^>]* id="([^"]+)"/.exec(html)?.[1];
+    expect(html).toContain(`for="${id ?? ""}"`);
+    expect(html).toContain('aria-invalid="true"');
+    expect(html).toContain(`aria-describedby="${id ?? ""}-error"`);
+  });
+});
+
+describe("Checkbox", () => {
+  it("wraps the box in its label and links the hint", () => {
+    const html = renderToStaticMarkup(<Checkbox label="Required" hint="Must be set to publish" />);
+    expect(html).toMatch(/<label[^>]*><input[^>]*type="checkbox"/);
+    expect(html).toMatch(/aria-describedby="[^"]+-hint"/);
   });
 });

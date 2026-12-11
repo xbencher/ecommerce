@@ -57,22 +57,63 @@ residual risks are listed explicitly.
 - Client IP trusted only from the BFF containers' fixed addresses.
 - All flows covered by integration tests against live Postgres and Redis.
 
+## CP-4 — verified controls
+
+- Every catalog endpoint has Pydantic in/out models, a `require_permission` dependency
+  (`categories:*`, `attributes:*`, `products:*`, `media:*`, `seo:manage`) and a rate-limit
+  category. Price changes additionally need `pricing:update`. Every change is audited in the same
+  transaction.
+- Optimistic concurrency (`expected_updated_at`, 409) on every update.
+- Image uploads:
+  - the body is streamed with a 15 MB cap;
+  - the format is identified from magic bytes;
+  - images over 40 MP are refused before decoding;
+  - every image is re-encoded, which strips metadata;
+  - the server picks the storage key;
+  - processing runs at most two at a time.
+- Bucket:
+  - only the API can write, and anonymous access is read-only;
+  - anonymous PUT, LIST and DELETE and wrong keys were checked against SeaweedFS and refused.
+- Markdown is rendered with raw HTML off, then cleaned by the nh3 allowlist (`https` and `mailto`
+  links only, `rel="noopener noreferrer nofollow"`).
+- Revalidation webhook:
+  - HMAC-SHA256 over the timestamp and the body;
+  - ±300 s window;
+  - 16 KiB body cap;
+  - strict tag schema;
+  - one generic 401.
+
+  It was smoke-tested in the stack: unsigned, wrong-secret and stale requests got 401, a valid
+  request got 200, and an oversized one got 413.
+
+- The secret is validated at server boot and is never needed at build time.
+- Drafts, future scheduled products and products in hidden category branches never appear in
+  public reads, because visibility is decided at read time.
+- Slug changes and deletes leave 301 redirects, and chains are flattened.
+- Admin catalog pages:
+  - every route requires a session and a permission (no session → `/login`, missing permission
+    → 403 page);
+  - every Server Action checks CSRF and validates its input with Zod before calling the API.
+
 ## Open risks (owner checkpoint)
 
-| Risk                                                                                                             | Mitigation                                    | CP      |
-| ---------------------------------------------------------------------------------------------------------------- | --------------------------------------------- | ------- |
-| No CSP yet on web/admin                                                                                          | nonce-based CSP                               | CP-11   |
-| `next/image` emits inline `style` attributes; a strict CSP needs `style-src-attr 'unsafe-inline'` or a loader    | decide with CSP design                        | CP-11   |
-| First-load JS ~183 KB gz vs 120 KB budget; framework baseline alone is ~175 KB (CP-0)                            | measure/trim in CP-5, decide budget in CP-11  | CP-5/11 |
-| No email verification or password reset yet (needs an email provider)                                            | verify-email + reset flows                    | CP-8    |
-| New admins enrol TOTP on first sign-in (trust on first use)                                                      | one-time invitation/enrolment links           | CP-4    |
-| Turnstile script must be allowed by the future CSP                                                               | add `challenges.cloudflare.com`               | CP-11   |
-| Rotating `TOTP_ENCRYPTION_KEY` invalidates enrolled authenticators                                               | key-versioned re-encryption job               | CP-12   |
-| Readiness endpoint reveals dependency status                                                                     | block `/health/*` at the edge                 | CP-11   |
-| Dev ports bound on 127.0.0.1                                                                                     | prod override removes them; Cloudflare Tunnel | CP-11   |
-| 500s raised by unhandled exceptions skip the API security-header middleware (Starlette's outer error middleware) | body is generic; edge adds headers            | CP-11   |
-| ESLint 9 is end-of-life                                                                                          | track plugin support for ESLint 10            | each CP |
-| Demo GST rates/HSN codes are illustrative; tax rules need confirmation with a tax adviser                        | admin-editable tax settings                   | CP-9    |
-| `pg_trgm`/full-text search needs a superuser extension step on existing databases                                | add to init script + one-off ops step         | CP-5    |
-| Product media and mockup images are not seeded (no media pipeline yet)                                           | R2 upload pipeline                            | CP-4    |
-| Backups/restore not yet scripted                                                                                 | encrypted pg backups + restore drill          | CP-12   |
+| Risk                                                                                                              | Mitigation                                    | CP      |
+| ----------------------------------------------------------------------------------------------------------------- | --------------------------------------------- | ------- |
+| No CSP yet on web/admin                                                                                           | nonce-based CSP                               | CP-11   |
+| `next/image` emits inline `style` attributes; a strict CSP needs `style-src-attr 'unsafe-inline'` or a loader     | decide with CSP design                        | CP-11   |
+| First-load JS ~183 KB gz vs 120 KB budget; framework baseline alone is ~175 KB (CP-0)                             | measure/trim in CP-5, decide budget in CP-11  | CP-5/11 |
+| No email verification or password reset yet (needs an email provider)                                             | verify-email + reset flows                    | CP-8    |
+| New admins enrol TOTP on first sign-in (trust on first use)                                                       | one-time invitation/enrolment links           | CP-9    |
+| Turnstile script must be allowed by the future CSP                                                                | add `challenges.cloudflare.com`               | CP-11   |
+| Rotating `TOTP_ENCRYPTION_KEY` invalidates enrolled authenticators                                                | key-versioned re-encryption job               | CP-12   |
+| Readiness endpoint reveals dependency status                                                                      | block `/health/*` at the edge                 | CP-11   |
+| Dev ports bound on 127.0.0.1                                                                                      | prod override removes them; Cloudflare Tunnel | CP-11   |
+| 500s raised by unhandled exceptions skip the API security-header middleware (Starlette's outer error middleware)  | body is generic; edge adds headers            | CP-11   |
+| ESLint 9 is end-of-life                                                                                           | track plugin support for ESLint 10            | each CP |
+| Demo GST rates/HSN codes are illustrative; tax rules need confirmation with a tax adviser                         | admin-editable tax settings                   | CP-9    |
+| `pg_trgm`/full-text search needs a superuser extension step on existing databases                                 | add to init script + one-off ops step         | CP-5    |
+| Media objects left unreferenced (a failed object delete, or a crash between commit and cleanup) are never removed | bucket ↔ `product_media` sweep job            | CP-12   |
+| A captured revalidation webhook can be replayed within 5 min (it only expires the same cache tags again)          | acceptable; nonce cache if this changes       | —       |
+| SeaweedFS internal ports have no authentication (local/CI only, isolated `media` network)                         | R2 in production; never deployed              | —       |
+| Revalidation secret is shared by worker and web; rotation needs both restarted together                           | dual-secret acceptance window                 | CP-12   |
+| Backups/restore not yet scripted                                                                                  | encrypted pg backups + restore drill          | CP-12   |

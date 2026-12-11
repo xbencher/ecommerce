@@ -44,3 +44,25 @@ export function parseServerEnv(source: Readonly<Record<string, string | undefine
   }
   return result.data;
 }
+
+/**
+ * Secrets the server needs only while handling requests. Kept out of `serverEnvSchema`, which
+ * is also parsed during `next build`, so no secret is ever required (or baked) at build time.
+ * Checked at boot by instrumentation.ts and read lazily via `runtimeSecrets()`.
+ */
+export const runtimeSecretsSchema = z.object({
+  // Shared with the worker, which signs catalog revalidation webhooks with it.
+  REVALIDATE_SECRET: z.string().min(32).max(256),
+});
+
+export type RuntimeSecrets = z.infer<typeof runtimeSecretsSchema>;
+
+export function parseRuntimeSecrets(
+  source: Readonly<Record<string, string | undefined>>,
+): RuntimeSecrets {
+  const result = runtimeSecretsSchema.safeParse(source);
+  if (!result.success) {
+    throw new Error(`Invalid environment configuration:\n${z.prettifyError(result.error)}`);
+  }
+  return result.data;
+}

@@ -74,6 +74,36 @@ services:
       resources:
         limits: { cpus: "1", memory: 512m }
 
+  # Local/CI stand-in for Cloudflare R2 (S3 API) holding public product images. Production
+  # points the API at R2 instead and never starts this (infra/docker-compose.prod.yml).
+  media:
+    <<: *hardened
+    image: chrislusf/seaweedfs:4.56@sha256:01e431db4f26c46be5c9a038e52931e7a067066b4d1fa3cbf08f720481f8466d
+    user: "1000:1000"
+    entrypoint: ["/bin/sh", "/etc/seaweedfs/entrypoint.sh"]
+    environment:
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:?set S3_ACCESS_KEY_ID in .env}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?set S3_SECRET_ACCESS_KEY in .env}
+      MEDIA_BUCKET: ${MEDIA_BUCKET:-catalog-media}
+    volumes:
+      - mediadata:/data
+      - ./seaweedfs/entrypoint.sh:/etc/seaweedfs/entrypoint.sh:ro
+    tmpfs:
+      - /tmp:uid=1000,gid=1000,mode=0700
+    # Its own network: SeaweedFS's internal ports are unauthenticated, so only the API joins.
+    networks: [media]
+    # Browsers load images from here, as they would from R2's public bucket domain.
+    ports: ["127.0.0.1:8333:8333"]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8333/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+      start_period: 10s
+    deploy:
+      resources:
+        limits: { cpus: "1", memory: 512m }
+
   # One-shot: applies migrations as the schema owner, then exits. Only this container ever
   # holds the migrator credentials; the API starts after it succeeds.
   migrate:
@@ -112,8 +142,15 @@ services:
       TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:?set TURNSTILE_SECRET_KEY in .env}
       PASSWORD_BREACH_CHECK: ${PASSWORD_BREACH_CHECK:-true}
       ADMIN_IP_ALLOWLIST: ${ADMIN_IP_ALLOWLIST:-}
+      # Media bucket: SeaweedFS locally, Cloudflare R2 in staging/production.
+      S3_ENDPOINT_URL: ${S3_ENDPOINT_URL:-http://media:8333}
+      S3_REGION: ${S3_REGION:-auto}
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:?set S3_ACCESS_KEY_ID in .env}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?set S3_SECRET_ACCESS_KEY in .env}
+      MEDIA_BUCKET: ${MEDIA_BUCKET:-catalog-media}
+      MEDIA_PUBLIC_BASE_URL: ${MEDIA_PUBLIC_BASE_URL:-http://localhost:8333/catalog-media}
     tmpfs: [/tmp]
-    networks: [backend, edge]
+    networks: [backend, edge, media]
     ports: ["127.0.0.1:8000:8000"]
     depends_on:
       postgres: { condition: service_healthy }
@@ -145,8 +182,12 @@ services:
       ENVIRONMENT: ${ENVIRONMENT:-development}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
       REDIS_URL: redis://app:${REDIS_PASSWORD}@redis:6379/0
+      # Signed catalog-revalidation webhooks to the storefront (ADR 0011).
+      REVALIDATE_URL: http://web:3000/api/revalidate
+      REVALIDATE_SECRET: ${REVALIDATE_SECRET:?set REVALIDATE_SECRET in .env}
     tmpfs: [/tmp]
-    networks: [backend]
+    # edge: to reach the storefront's revalidation endpoint.
+    networks: [backend, edge]
     depends_on:
       redis: { condition: service_healthy }
     healthcheck:
@@ -174,6 +215,7 @@ services:
       SITE_URL: ${SITE_URL}
       API_INTERNAL_URL: http://api:8000
       TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY}
+      REVALIDATE_SECRET: ${REVALIDATE_SECRET:?set REVALIDATE_SECRET in .env}
       PORT: "3000"
     networks:
       edge: { ipv4_address: 172.31.250.10 }
@@ -241,7 +283,10 @@ networks:
   edge:
     ipam:
       config: [{ subnet: 172.31.250.0/24 }]
+  # API <-> local media store only.
+  media: {}
 
 volumes:
   pgdata: {}
   redisdata: {}
+  mediadata: {}

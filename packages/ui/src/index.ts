@@ -8,6 +8,7 @@ export {
   type ButtonStyleOptions,
   type ButtonVariant,
 } from "./components/button.tsx";
+export { Checkbox, type CheckboxProps } from "./components/checkbox.tsx";
 export { Input, type InputProps, type InputType } from "./components/input.tsx";
 export {
   ProductCard,
@@ -16,6 +17,7 @@ export {
 } from "./components/product-card.tsx";
 export { Select, type SelectOption, type SelectProps } from "./components/select.tsx";
 export { SkipLink } from "./components/skip-link.tsx";
+export { Textarea, type TextareaProps } from "./components/textarea.tsx";
 export { Skeleton, type SkeletonProps, type SkeletonShape } from "./components/skeleton.tsx";
 export {
   SwatchGroup,

@@ -1,7 +1,8 @@
 from functools import lru_cache
+from typing import Annotated
 
 from arq.connections import RedisSettings
-from pydantic import RedisDsn, SecretStr, field_validator
+from pydantic import AnyHttpUrl, Field, RedisDsn, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from commerce_api.settings import Environment, LogLevel
@@ -15,6 +16,9 @@ class WorkerConfig(BaseSettings):
     ENVIRONMENT: Environment
     REDIS_URL: SecretStr
     LOG_LEVEL: LogLevel = "INFO"
+    # The storefront's revalidation endpoint and the HMAC secret both sides share.
+    REVALIDATE_URL: AnyHttpUrl
+    REVALIDATE_SECRET: Annotated[SecretStr, Field(min_length=32)]
 
     @field_validator("REDIS_URL")
     @classmethod

@@ -1,8 +1,15 @@
 import os
-from collections.abc import Iterator
+from collections.abc import AsyncIterator, Iterator
 
 import pytest
+import structlog
+from alembic import command
+from redis.asyncio import Redis
+from sqlalchemy import make_url
+from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
+from sqlalchemy.pool import NullPool
 
+from commerce_api.db.migrate import alembic_config
 from commerce_api.settings import Settings, get_settings
 
 BASE_ENV: dict[str, str] = {
@@ -14,6 +21,11 @@ BASE_ENV: dict[str, str] = {
     "TOTP_ENCRYPTION_KEY": "0" * 64,
     "TURNSTILE_SECRET_KEY": "1x0000000000000000000000000000000AA",
     "PASSWORD_BREACH_CHECK": "false",
+    "S3_ENDPOINT_URL": "http://127.0.0.1:1",
+    "S3_ACCESS_KEY_ID": "test-access-key",
+    "S3_SECRET_ACCESS_KEY": "test-secret-key",
+    "MEDIA_BUCKET": "catalog-media",
+    "MEDIA_PUBLIC_BASE_URL": "http://127.0.0.1:1/catalog-media",
 }
 
 
@@ -23,6 +35,7 @@ PRODUCTION_ENV: dict[str, str] = {
     "CORS_ALLOWED_ORIGINS": "https://shop.example.com",
     "TURNSTILE_SECRET_KEY": "0x4AAAAAAA-production-secret",
     "PASSWORD_BREACH_CHECK": "true",
+    "MEDIA_PUBLIC_BASE_URL": "https://media.example.com",
 }
 
 
@@ -49,3 +62,43 @@ def integration_env(name: str) -> str:
     if not value:
         pytest.skip(f"{name} not set: integration test needs a live service")
     return value
+
+
+# Live services for the integration suites ----------------------------------------------------
+
+
+@pytest.fixture(scope="module")
+def database_url() -> str:
+    """The app-role URL of a migrated *_test database."""
+    migrator = integration_env("TEST_MIGRATOR_DATABASE_URL")
+    app_url = integration_env("TEST_DATABASE_URL")
+    if not (make_url(migrator).database or "").endswith("_test"):
+        pytest.fail("TEST_MIGRATOR_DATABASE_URL must name a *_test database")
+    command.upgrade(alembic_config(migrator), "head")
+    return app_url
+
+
+@pytest.fixture
+async def redis_url() -> str:
+    """A dedicated Redis database, flushed for each test."""
+    url = integration_env("TEST_REDIS_URL")
+    redis = Redis.from_url(url)
+    await redis.flushdb()
+    await redis.aclose()
+    return url
+
+
+@pytest.fixture
+async def engine(database_url: str) -> AsyncIterator[AsyncEngine]:
+    engine = create_async_engine(database_url, poolclass=NullPool)
+    yield engine
+    await engine.dispose()
+
+
+@pytest.fixture(autouse=True)
+def _reset_logging() -> Iterator[None]:
+    """`create_app` configures structlog to print to the current `sys.stdout`, which is
+    pytest's capture for that one test; reset so later tests (and packages) never log to a
+    closed stream."""
+    yield
+    structlog.reset_defaults()
