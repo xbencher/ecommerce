@@ -7,6 +7,10 @@ export function productPage(id: string): Route<`/catalog/products/${string}`> {
   return `/catalog/products/${id}`;
 }
 
+export function customizationPage(id: string): Route<`/catalog/products/${string}/customization`> {
+  return `/catalog/products/${id}/customization`;
+}
+
 /** Product statuses as the admin sees them. */
 export const STATUS_LABELS: Readonly<Record<string, string>> = {
   draft: "Draft",

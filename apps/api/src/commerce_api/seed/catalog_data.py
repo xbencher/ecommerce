@@ -66,6 +66,8 @@ class ZoneSeed:
     width: float
     height: float
     methods: tuple[str, ...]
+    # Printed width on the finished piece, for the artwork resolution (DPI) check.
+    width_mm: int | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -295,8 +297,8 @@ CATEGORIES: tuple[CategorySeed, ...] = (
         ),
         customization=CustomizationSeed(
             zones=(
-                ZoneSeed("centre", "Centre", "front", 0.2, 0.2, 0.6, 0.6, ("print",)),
-                ZoneSeed("corner", "Corner", "front", 0.72, 0.72, 0.2, 0.2, ("embroidery",)),
+                ZoneSeed("centre", "Centre", "front", 0.2, 0.2, 0.6, 0.6, ("print",), 330),
+                ZoneSeed("corner", "Corner", "front", 0.72, 0.72, 0.2, 0.2, ("embroidery",), 110),
             ),
             allow_custom_hex=True,
             base_lead_days=7,
@@ -406,9 +408,19 @@ CATEGORIES: tuple[CategorySeed, ...] = (
         ),
         customization=CustomizationSeed(
             zones=(
-                ZoneSeed("end-left", "Left end", "front", 0.05, 0.75, 0.25, 0.2, ("embroidery",)),
                 ZoneSeed(
-                    "end-right", "Right end", "front", 0.7, 0.75, 0.25, 0.2, ("print", "embroidery")
+                    "end-left", "Left end", "front", 0.05, 0.75, 0.25, 0.2, ("embroidery",), 80
+                ),
+                ZoneSeed(
+                    "end-right",
+                    "Right end",
+                    "front",
+                    0.7,
+                    0.75,
+                    0.25,
+                    0.2,
+                    ("print", "embroidery"),
+                    80,
                 ),
             ),
             allow_custom_hex=False,
@@ -524,8 +536,12 @@ CATEGORIES: tuple[CategorySeed, ...] = (
         ),
         customization=CustomizationSeed(
             zones=(
-                ZoneSeed("flap", "Flap", "front", 0.3, 0.25, 0.4, 0.15, ("print", "embroidery")),
-                ZoneSeed("interior-tag", "Interior tag", "back", 0.4, 0.4, 0.2, 0.1, ("print",)),
+                ZoneSeed(
+                    "flap", "Flap", "front", 0.3, 0.25, 0.4, 0.15, ("print", "embroidery"), 120
+                ),
+                ZoneSeed(
+                    "interior-tag", "Interior tag", "back", 0.4, 0.4, 0.2, 0.1, ("print",), 40
+                ),
             ),
             allow_custom_hex=False,
             base_lead_days=18,

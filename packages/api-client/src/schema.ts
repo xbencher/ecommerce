@@ -407,6 +407,162 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/admin/catalog/products/{product_id}/customization": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The product's customisation builder state */
+    get: operations["get_customization_admin_catalog_products__product_id__customization_get"];
+    /** Update template settings and zones */
+    put: operations["update_template_admin_catalog_products__product_id__customization_put"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/catalog/products/{product_id}/customization/mockups/{side}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Upload the front or back mockup (the first front upload creates the template) */
+    post: operations["upload_mockup_admin_catalog_products__product_id__customization_mockups__side__post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/catalog/products/{product_id}/customization/options": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Add an option */
+    post: operations["create_option_admin_catalog_products__product_id__customization_options_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/catalog/products/{product_id}/customization/options/{option_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Remove an option */
+    delete: operations["delete_option_admin_catalog_products__product_id__customization_options__option_id__delete"];
+    options?: never;
+    head?: never;
+    /** Edit an option */
+    patch: operations["update_option_admin_catalog_products__product_id__customization_options__option_id__patch"];
+    trace?: never;
+  };
+  "/admin/catalog/products/{product_id}/customization/options/{option_id}/values": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Add a value */
+    post: operations["create_value_admin_catalog_products__product_id__customization_options__option_id__values_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/catalog/products/{product_id}/customization/options/{option_id}/values/order": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Reorder values */
+    put: operations["reorder_values_admin_catalog_products__product_id__customization_options__option_id__values_order_put"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/catalog/products/{product_id}/customization/options/order": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Reorder options */
+    put: operations["reorder_options_admin_catalog_products__product_id__customization_options_order_put"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/catalog/products/{product_id}/customization/values/{value_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Remove a value */
+    delete: operations["delete_value_admin_catalog_products__product_id__customization_values__value_id__delete"];
+    options?: never;
+    head?: never;
+    /** Edit a value */
+    patch: operations["update_value_admin_catalog_products__product_id__customization_values__value_id__patch"];
+    trace?: never;
+  };
+  "/admin/catalog/products/{product_id}/customization/values/{value_id}/swatch": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Upload a swatch image (texture) for a value */
+    post: operations["upload_swatch_admin_catalog_products__product_id__customization_values__value_id__swatch_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/admin/catalog/products/{product_id}/media": {
     parameters: {
       query?: never;
@@ -903,6 +1059,164 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/customization/claim": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** After sign-in: move the guest session's uploads and designs to the account */
+    post: operations["claim_customization_claim_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/customization/designs": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Your saved designs */
+    get: operations["list_designs_customization_designs_get"];
+    put?: never;
+    /** Save a design (validated and priced by the server) */
+    post: operations["create_design_customization_designs_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/customization/designs/{design_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** One of your designs */
+    get: operations["get_design_customization_designs__design_id__get"];
+    /** Update a design */
+    put: operations["update_design_customization_designs__design_id__put"];
+    post?: never;
+    /** Delete a design (its share link stops working) */
+    delete: operations["delete_design_customization_designs__design_id__delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/customization/designs/{design_id}/share": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Create a fresh share link (any earlier link stops working) */
+    post: operations["share_design_customization_designs__design_id__share_post"];
+    /** Revoke the share link */
+    delete: operations["unshare_design_customization_designs__design_id__share_delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/customization/products/{category_slug}/{slug}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Customizer data for a product: mockups, zones, options, modifiers */
+    get: operations["customizer_customization_products__category_slug___slug__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/customization/quote": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Server-side price, production time and delivery window for a design */
+    post: operations["quote_customization_quote_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/customization/shared/{token}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** A design opened from its share link (read-only) */
+    get: operations["shared_design_customization_shared__token__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/customization/uploads": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Your uploaded images */
+    get: operations["list_uploads_customization_uploads_get"];
+    put?: never;
+    /** Upload an image for a design: raw JPEG, PNG or WebP bytes as the body */
+    post: operations["upload_customization_uploads_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/customization/uploads/{upload_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Delete one of your uploaded images */
+    delete: operations["delete_upload_customization_uploads__upload_id__delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/health/live": {
     parameters: {
       query?: never;
@@ -1203,6 +1517,202 @@ export interface components {
       /** Slug */
       slug?: string | null;
     };
+    /** Claimed */
+    Claimed: {
+      /** Moved */
+      moved: number;
+    };
+    /** ColorConfig */
+    ColorConfig: {
+      /**
+       * Applies To
+       * @default base
+       * @enum {string}
+       */
+      applies_to: "base" | "trim" | "thread";
+    };
+    /** ColorSelection */
+    ColorSelection: {
+      /** Custom Hex */
+      custom_hex?: string | null;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "color";
+      /** Option */
+      option: string;
+      /** Value */
+      value?: string | null;
+    };
+    /**
+     * Reorder
+     * @description The complete ordered list of sibling ids.
+     */
+    commerce_api__catalog__schemas__Reorder: {
+      /** Ids */
+      ids: string[];
+    };
+    /** Reorder */
+    commerce_api__customization__schemas__Reorder: {
+      /** Ids */
+      ids: string[];
+    };
+    /**
+     * CustomizationAdminOut
+     * @description The product's customisation, or `template: null` before its first mockup upload.
+     */
+    CustomizationAdminOut: {
+      template: components["schemas"]["TemplateAdminOut"] | null;
+    };
+    /**
+     * CustomizationKind
+     * @enum {string}
+     */
+    CustomizationKind: "color" | "material" | "image" | "text" | "font";
+    /**
+     * CustomizerOut
+     * @description Everything the storefront customizer needs for one product.
+     */
+    CustomizerOut: {
+      /** Allow Custom Hex */
+      allow_custom_hex: boolean;
+      back: components["schemas"]["Mockup"] | null;
+      /** Currency */
+      currency: string;
+      front: components["schemas"]["Mockup"];
+      /** Lead Time Days */
+      lead_time_days: number;
+      /** Max Upload Bytes */
+      max_upload_bytes: number;
+      /** Min Upload Dpi */
+      min_upload_dpi: number;
+      /** Name */
+      name: string;
+      /** Options */
+      options: components["schemas"]["PublicOption"][];
+      /** Path */
+      path: string;
+      /** Price Minor */
+      price_minor: number;
+      /**
+       * Product Id
+       * Format: uuid
+       */
+      product_id: string;
+      /** Variants */
+      variants: components["schemas"]["PublicVariant"][];
+      /** Zones */
+      zones: components["schemas"]["Zone"][];
+    };
+    /** DesignCreate */
+    DesignCreate: {
+      /** Name */
+      name?: string | null;
+      /**
+       * Product Id
+       * Format: uuid
+       */
+      product_id: string;
+      spec: components["schemas"]["DesignSpec"];
+      /** Variant Id */
+      variant_id?: string | null;
+    };
+    /** DesignImage */
+    DesignImage: {
+      /** Height */
+      height: number;
+      /** Preview Url */
+      preview_url: string;
+      /**
+       * Upload Id
+       * Format: uuid
+       */
+      upload_id: string;
+      /** Width */
+      width: number;
+    };
+    /** DesignOut */
+    DesignOut: {
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Images */
+      images: components["schemas"]["DesignImage"][];
+      /** Name */
+      name: string | null;
+      product: components["schemas"]["DesignProduct"];
+      quote: components["schemas"]["QuoteOut"];
+      /** Share Token */
+      share_token: string | null;
+      spec: components["schemas"]["DesignSpec"];
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+      /** Variant Id */
+      variant_id: string | null;
+    };
+    /** DesignProduct */
+    DesignProduct: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Name */
+      name: string;
+      /** Path */
+      path: string;
+    };
+    /** DesignSave */
+    DesignSave: {
+      /** Name */
+      name?: string | null;
+      spec: components["schemas"]["DesignSpec"];
+      /** Variant Id */
+      variant_id?: string | null;
+    };
+    /**
+     * DesignSpec
+     * @description Version 1 of `designs.spec`. Checked against the product's template in CP-6.
+     */
+    DesignSpec: {
+      /** Selections */
+      selections: components["schemas"]["Selection"][];
+      /**
+       * Version
+       * @default 1
+       * @constant
+       */
+      version: 1;
+    };
+    /** DesignSummary */
+    DesignSummary: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Name */
+      name: string | null;
+      product: components["schemas"]["DesignProduct"];
+      /** Shared */
+      shared: boolean;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+    };
     /**
      * ErrorResponse
      * @description Body of every handled 4xx: a stable machine code plus a safe, human message.
@@ -1238,6 +1748,18 @@ export interface components {
       /** Label */
       label: string;
     };
+    /** FontSelection */
+    FontSelection: {
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "font";
+      /** Option */
+      option: string;
+      /** Value */
+      value: string;
+    };
     /** HomePage */
     HomePage: {
       /** Categories */
@@ -1249,6 +1771,42 @@ export interface components {
     HTTPValidationError: {
       /** Detail */
       detail?: components["schemas"]["ValidationError"][];
+    };
+    /** ImageConfig */
+    ImageConfig: {
+      /**
+       * Max Images
+       * @default 1
+       */
+      max_images: number;
+      /** Zone Ids */
+      zone_ids: string[];
+    };
+    /** ImageSelection */
+    ImageSelection: {
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "image";
+      /** Option */
+      option: string;
+      /**
+       * @default {
+       *       "rotation": 0,
+       *       "scale": 1,
+       *       "x": 0.5,
+       *       "y": 0.5
+       *     }
+       */
+      placement: components["schemas"]["Placement"];
+      /**
+       * Upload Id
+       * Format: uuid
+       */
+      upload_id: string;
+      /** Zone */
+      zone: string;
     };
     /** LivenessResponse */
     LivenessResponse: {
@@ -1266,6 +1824,18 @@ export interface components {
       password: string;
       /** Turnstile Token */
       turnstile_token: string;
+    };
+    /** MaterialSelection */
+    MaterialSelection: {
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "material";
+      /** Option */
+      option: string;
+      /** Value */
+      value: string;
     };
     /**
      * MediaKind
@@ -1305,6 +1875,15 @@ export interface components {
       /** Variant Id */
       variant_id?: string | null;
     };
+    /** Mockup */
+    Mockup: {
+      /** Height */
+      height: number;
+      /** Url */
+      url: string;
+      /** Width */
+      width: number;
+    };
     /** NavCategory */
     NavCategory: {
       /**
@@ -1325,6 +1904,95 @@ export interface components {
     Navigation: {
       /** Categories */
       categories: components["schemas"]["NavCategory"][];
+    };
+    /** OptionAdminOut */
+    OptionAdminOut: {
+      /** Code */
+      code: string;
+      /** Help Text */
+      help_text: string | null;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Is Required */
+      is_required: boolean;
+      kind: components["schemas"]["CustomizationKind"];
+      /** Label */
+      label: string;
+      /** Lead Time Modifier Days */
+      lead_time_modifier_days: number;
+      /** Position */
+      position: number;
+      /** Price Modifier Minor */
+      price_modifier_minor: number;
+      rules: components["schemas"]["OptionRules"];
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+      /** Values */
+      values: components["schemas"]["ValueAdminOut"][];
+    };
+    /** OptionCreate */
+    OptionCreate: {
+      /** Code */
+      code: string;
+      /** Help Text */
+      help_text?: string | null;
+      /**
+       * Is Required
+       * @default false
+       */
+      is_required: boolean;
+      kind: components["schemas"]["CustomizationKind"];
+      /** Label */
+      label: string;
+      /**
+       * Lead Time Modifier Days
+       * @default 0
+       */
+      lead_time_modifier_days: number;
+      /**
+       * Price Modifier Minor
+       * @default 0
+       */
+      price_modifier_minor: number;
+      /** @default {} */
+      rules: components["schemas"]["OptionRules"];
+    };
+    /**
+     * OptionRules
+     * @description The kind-specific rules of an option; only the one matching `kind` is set.
+     */
+    OptionRules: {
+      color?: components["schemas"]["ColorConfig"] | null;
+      image?: components["schemas"]["ImageConfig"] | null;
+      text?: components["schemas"]["TextConfig"] | null;
+    };
+    /**
+     * OptionUpdate
+     * @description `code` and `kind` are fixed once created: saved designs refer to them.
+     */
+    OptionUpdate: {
+      /**
+       * Expected Updated At
+       * Format: date-time
+       */
+      expected_updated_at: string;
+      /** Help Text */
+      help_text?: string | null;
+      /** Is Required */
+      is_required?: boolean | null;
+      /** Label */
+      label?: string | null;
+      /** Lead Time Modifier Days */
+      lead_time_modifier_days?: number | null;
+      /** Price Modifier Minor */
+      price_modifier_minor?: number | null;
+      rules?: components["schemas"]["OptionRules"] | null;
     };
     /** PasswordChangeRequest */
     PasswordChangeRequest: {
@@ -1363,6 +2031,32 @@ export interface components {
       description: string;
       /** Key */
       key: string;
+    };
+    /**
+     * Placement
+     * @description Where an image sits inside its zone, relative to the zone (0-1).
+     */
+    Placement: {
+      /**
+       * Rotation
+       * @default 0
+       */
+      rotation: number;
+      /**
+       * Scale
+       * @default 1
+       */
+      scale: number;
+      /**
+       * X
+       * @default 0.5
+       */
+      x: number;
+      /**
+       * Y
+       * @default 0.5
+       */
+      y: number;
     };
     /** PriceBounds */
     PriceBounds: {
@@ -1737,6 +2431,42 @@ export interface components {
       /** Width */
       width: number;
     };
+    /** PublicOption */
+    PublicOption: {
+      /** Code */
+      code: string;
+      /** Help Text */
+      help_text: string | null;
+      /** Is Required */
+      is_required: boolean;
+      kind: components["schemas"]["CustomizationKind"];
+      /** Label */
+      label: string;
+      /** Lead Time Modifier Days */
+      lead_time_modifier_days: number;
+      /** Price Modifier Minor */
+      price_modifier_minor: number;
+      rules: components["schemas"]["OptionRules"];
+      /** Values */
+      values: components["schemas"]["PublicOptionValue"][];
+    };
+    /** PublicOptionValue */
+    PublicOptionValue: {
+      /** Code */
+      code: string;
+      /** Font Family */
+      font_family: string | null;
+      /** Hex Color */
+      hex_color: string | null;
+      /** Label */
+      label: string;
+      /** Lead Time Modifier Days */
+      lead_time_modifier_days: number;
+      /** Price Modifier Minor */
+      price_modifier_minor: number;
+      /** Swatch Url */
+      swatch_url: string | null;
+    };
     /** PublicVariant */
     PublicVariant: {
       /** Compare At Price Minor */
@@ -1759,6 +2489,70 @@ export interface components {
       code: string;
       /** Detail */
       detail: string;
+    };
+    /** QuoteIn */
+    QuoteIn: {
+      /**
+       * Product Id
+       * Format: uuid
+       */
+      product_id: string;
+      spec: components["schemas"]["DesignSpec"];
+      /** Variant Id */
+      variant_id?: string | null;
+    };
+    /** QuoteLine */
+    QuoteLine: {
+      /** Amount Minor */
+      amount_minor: number;
+      /** Label */
+      label: string;
+      /** Lead Time Days */
+      lead_time_days: number;
+    };
+    /**
+     * QuoteNote
+     * @description An issue (blocks saving and ordering) or a warning (shown, not blocking).
+     */
+    QuoteNote: {
+      /** Message */
+      message: string;
+      /** Option */
+      option: string | null;
+    };
+    /** QuoteOut */
+    QuoteOut: {
+      /** Base Minor */
+      base_minor: number;
+      /** Currency */
+      currency: string;
+      /**
+       * Delivery From
+       * Format: date
+       */
+      delivery_from: string;
+      /**
+       * Delivery To
+       * Format: date
+       */
+      delivery_to: string;
+      /** Issues */
+      issues: components["schemas"]["QuoteNote"][];
+      /** Lines */
+      lines: components["schemas"]["QuoteLine"][];
+      /** Production Days */
+      production_days: number;
+      /**
+       * Ships By
+       * Format: date
+       */
+      ships_by: string;
+      /** Total Minor */
+      total_minor: number;
+      /** Valid */
+      valid: boolean;
+      /** Warnings */
+      warnings: components["schemas"]["QuoteNote"][];
     };
     /**
      * Rating
@@ -1808,14 +2602,6 @@ export interface components {
     RelatedIn: {
       /** Product Ids */
       product_ids: string[];
-    };
-    /**
-     * Reorder
-     * @description The complete ordered list of sibling ids.
-     */
-    Reorder: {
-      /** Ids */
-      ids: string[];
     };
     /**
      * RichNode
@@ -1882,6 +2668,12 @@ export interface components {
       /** Total */
       total: number;
     };
+    Selection:
+      | components["schemas"]["ColorSelection"]
+      | components["schemas"]["MaterialSelection"]
+      | components["schemas"]["FontSelection"]
+      | components["schemas"]["ImageSelection"]
+      | components["schemas"]["TextSelection"];
     /** SeoIn */
     SeoIn: {
       /** Canonical Url */
@@ -1954,6 +2746,29 @@ export interface components {
       /** Refresh Token */
       refresh_token: string;
     };
+    /**
+     * SharedDesignOut
+     * @description A design opened from its share link: no owner, no ids beyond what the preview needs.
+     */
+    SharedDesignOut: {
+      /** Currency */
+      currency: string;
+      /** Images */
+      images: components["schemas"]["DesignImage"][];
+      /** Name */
+      name: string | null;
+      product: components["schemas"]["DesignProduct"];
+      spec: components["schemas"]["DesignSpec"];
+      /** Total Minor */
+      total_minor: number;
+      /** Variant Id */
+      variant_id: string | null;
+    };
+    /** ShareOut */
+    ShareOut: {
+      /** Share Token */
+      share_token: string | null;
+    };
     /** SignupRequest */
     SignupRequest: {
       /** Email */
@@ -1999,6 +2814,102 @@ export interface components {
       /** Publish At */
       publish_at?: string | null;
       status: components["schemas"]["ProductStatus"];
+    };
+    /** TemplateAdminOut */
+    TemplateAdminOut: {
+      /** Allow Custom Hex */
+      allow_custom_hex: boolean;
+      back: components["schemas"]["Mockup"] | null;
+      front: components["schemas"]["Mockup"];
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Is Enabled */
+      is_enabled: boolean;
+      /** Max Upload Bytes */
+      max_upload_bytes: number;
+      /** Min Upload Dpi */
+      min_upload_dpi: number;
+      /** Options */
+      options: components["schemas"]["OptionAdminOut"][];
+      /**
+       * Product Id
+       * Format: uuid
+       */
+      product_id: string;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+      /** Zones */
+      zones: components["schemas"]["Zone"][];
+    };
+    /** TemplateUpdate */
+    TemplateUpdate: {
+      /** Allow Custom Hex */
+      allow_custom_hex?: boolean | null;
+      /**
+       * Expected Updated At
+       * Format: date-time
+       */
+      expected_updated_at: string;
+      /** Is Enabled */
+      is_enabled?: boolean | null;
+      /** Max Upload Bytes */
+      max_upload_bytes?: number | null;
+      /** Min Upload Dpi */
+      min_upload_dpi?: number | null;
+      /**
+       * Remove Back
+       * @default false
+       */
+      remove_back: boolean;
+      /** Zones */
+      zones?: components["schemas"]["Zone"][] | null;
+    };
+    /**
+     * TextCharset
+     * @description Allowed characters for custom text. Named sets instead of admin-supplied regexes:
+     *     no ReDoS, no surprises, and the storefront can show the rule in words.
+     * @enum {string}
+     */
+    TextCharset: "monogram" | "latin_text";
+    /** TextConfig */
+    TextConfig: {
+      charset: components["schemas"]["TextCharset"];
+      /** Max Length */
+      max_length: number;
+      /**
+       * Max Lines
+       * @default 1
+       */
+      max_lines: number;
+      /**
+       * Uppercase
+       * @default false
+       */
+      uppercase: boolean;
+      /** Zone Ids */
+      zone_ids: string[];
+    };
+    /** TextSelection */
+    TextSelection: {
+      /** Color Hex */
+      color_hex?: string | null;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "text";
+      /** Option */
+      option: string;
+      /** Text */
+      text: string;
+      /** Zone */
+      zone: string;
     };
     /** TotpCodeRequest */
     TotpCodeRequest: {
@@ -2052,6 +2963,27 @@ export interface components {
       /** Secret */
       secret: string;
     };
+    /** UploadOut */
+    UploadOut: {
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Format */
+      format: string;
+      /** Height */
+      height: number;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Preview Url */
+      preview_url: string;
+      /** Width */
+      width: number;
+    };
     /** UserProfile */
     UserProfile: {
       /** Email */
@@ -2080,6 +3012,113 @@ export interface components {
       msg: string;
       /** Error Type */
       type: string;
+    };
+    /** ValueAdminOut */
+    ValueAdminOut: {
+      /** Code */
+      code: string;
+      /** Font Family */
+      font_family: string | null;
+      /** Hex Color */
+      hex_color: string | null;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Is Active */
+      is_active: boolean;
+      /** Label */
+      label: string;
+      /** Lead Time Modifier Days */
+      lead_time_modifier_days: number;
+      /** Position */
+      position: number;
+      /** Price Modifier Minor */
+      price_modifier_minor: number;
+      /** Raw Material Id */
+      raw_material_id: string | null;
+      /** Raw Material Quantity */
+      raw_material_quantity: number | null;
+      /** Swatch Url */
+      swatch_url: string | null;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+    };
+    /** ValueCreate */
+    ValueCreate: {
+      /** Code */
+      code: string;
+      /** Font Family */
+      font_family?:
+        | (
+            | "Cormorant Garamond"
+            | "Bodoni Moda"
+            | "Pinyon Script"
+            | "Cinzel"
+            | "Playfair Display"
+            | "Great Vibes"
+          )
+        | null;
+      /** Hex Color */
+      hex_color?: string | null;
+      /**
+       * Is Active
+       * @default true
+       */
+      is_active: boolean;
+      /** Label */
+      label: string;
+      /**
+       * Lead Time Modifier Days
+       * @default 0
+       */
+      lead_time_modifier_days: number;
+      /**
+       * Price Modifier Minor
+       * @default 0
+       */
+      price_modifier_minor: number;
+      /** Raw Material Id */
+      raw_material_id?: string | null;
+      /** Raw Material Quantity */
+      raw_material_quantity?: number | null;
+    };
+    /** ValueUpdate */
+    ValueUpdate: {
+      /**
+       * Expected Updated At
+       * Format: date-time
+       */
+      expected_updated_at: string;
+      /** Font Family */
+      font_family?:
+        | (
+            | "Cormorant Garamond"
+            | "Bodoni Moda"
+            | "Pinyon Script"
+            | "Cinzel"
+            | "Playfair Display"
+            | "Great Vibes"
+          )
+        | null;
+      /** Hex Color */
+      hex_color?: string | null;
+      /** Is Active */
+      is_active?: boolean | null;
+      /** Label */
+      label?: string | null;
+      /** Lead Time Modifier Days */
+      lead_time_modifier_days?: number | null;
+      /** Price Modifier Minor */
+      price_modifier_minor?: number | null;
+      /** Raw Material Id */
+      raw_material_id?: string | null;
+      /** Raw Material Quantity */
+      raw_material_quantity?: number | null;
     };
     /** VariantCreate */
     VariantCreate: {
@@ -2177,6 +3216,35 @@ export interface components {
       sku?: string | null;
       /** Weight Grams */
       weight_grams?: number | null;
+    };
+    /**
+     * Zone
+     * @description A print/embroidery area on the mockup, in fractions of the mockup size (0-1).
+     */
+    Zone: {
+      /** Height */
+      height: number;
+      /** Height Mm */
+      height_mm?: number | null;
+      /** Id */
+      id: string;
+      /** Label */
+      label: string;
+      /** Methods */
+      methods: ("print" | "embroidery")[];
+      /**
+       * Side
+       * @enum {string}
+       */
+      side: "front" | "back";
+      /** Width */
+      width: number;
+      /** Width Mm */
+      width_mm?: number | null;
+      /** X */
+      x: number;
+      /** Y */
+      y: number;
     };
   };
   responses: never;
@@ -3389,7 +4457,7 @@ export interface operations {
     };
     requestBody: {
       content: {
-        "application/json": components["schemas"]["Reorder"];
+        "application/json": components["schemas"]["commerce_api__catalog__schemas__Reorder"];
       };
     };
     responses: {
@@ -4163,7 +5231,7 @@ export interface operations {
     };
     requestBody: {
       content: {
-        "application/json": components["schemas"]["Reorder"];
+        "application/json": components["schemas"]["commerce_api__catalog__schemas__Reorder"];
       };
     };
     responses: {
@@ -4698,6 +5766,1020 @@ export interface operations {
       };
     };
   };
+  get_customization_admin_catalog_products__product_id__customization_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        product_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomizationAdminOut"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  update_template_admin_catalog_products__product_id__customization_put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        product_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["TemplateUpdate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomizationAdminOut"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  upload_mockup_admin_catalog_products__product_id__customization_mockups__side__post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        product_id: string;
+        side: "front" | "back";
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "image/jpeg": string;
+        "image/png": string;
+        "image/webp": string;
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomizationAdminOut"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Request Entity Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Bad Gateway */
+      502: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  create_option_admin_catalog_products__product_id__customization_options_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        product_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["OptionCreate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomizationAdminOut"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  delete_option_admin_catalog_products__product_id__customization_options__option_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        option_id: string;
+        product_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomizationAdminOut"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  update_option_admin_catalog_products__product_id__customization_options__option_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        option_id: string;
+        product_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["OptionUpdate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomizationAdminOut"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  create_value_admin_catalog_products__product_id__customization_options__option_id__values_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        option_id: string;
+        product_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ValueCreate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomizationAdminOut"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  reorder_values_admin_catalog_products__product_id__customization_options__option_id__values_order_put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        option_id: string;
+        product_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["commerce_api__customization__schemas__Reorder"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomizationAdminOut"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  reorder_options_admin_catalog_products__product_id__customization_options_order_put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        product_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["commerce_api__customization__schemas__Reorder"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomizationAdminOut"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  delete_value_admin_catalog_products__product_id__customization_values__value_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        product_id: string;
+        value_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomizationAdminOut"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  update_value_admin_catalog_products__product_id__customization_values__value_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        product_id: string;
+        value_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ValueUpdate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomizationAdminOut"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  upload_swatch_admin_catalog_products__product_id__customization_values__value_id__swatch_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        product_id: string;
+        value_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "image/jpeg": string;
+        "image/png": string;
+        "image/webp": string;
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomizationAdminOut"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Request Entity Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Bad Gateway */
+      502: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
   upload_media_admin_catalog_products__product_id__media_post: {
     parameters: {
       query: {
@@ -5006,7 +7088,7 @@ export interface operations {
     };
     requestBody: {
       content: {
-        "application/json": components["schemas"]["Reorder"];
+        "application/json": components["schemas"]["commerce_api__catalog__schemas__Reorder"];
       };
     };
     responses: {
@@ -5716,7 +7798,7 @@ export interface operations {
     };
     requestBody: {
       content: {
-        "application/json": components["schemas"]["Reorder"];
+        "application/json": components["schemas"]["commerce_api__catalog__schemas__Reorder"];
       };
     };
     responses: {
@@ -6771,6 +8853,883 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  claim_customization_claim_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        "X-Guest-Token"?: string | null;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Claimed"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  list_designs_customization_designs_get: {
+    parameters: {
+      query?: never;
+      header?: {
+        "X-Guest-Token"?: string | null;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DesignSummary"][];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  create_design_customization_designs_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        "X-Guest-Token"?: string | null;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["DesignCreate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DesignOut"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  get_design_customization_designs__design_id__get: {
+    parameters: {
+      query?: never;
+      header?: {
+        "X-Guest-Token"?: string | null;
+      };
+      path: {
+        design_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DesignOut"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  update_design_customization_designs__design_id__put: {
+    parameters: {
+      query?: never;
+      header?: {
+        "X-Guest-Token"?: string | null;
+      };
+      path: {
+        design_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["DesignSave"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DesignOut"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  delete_design_customization_designs__design_id__delete: {
+    parameters: {
+      query?: never;
+      header?: {
+        "X-Guest-Token"?: string | null;
+      };
+      path: {
+        design_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  share_design_customization_designs__design_id__share_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        "X-Guest-Token"?: string | null;
+      };
+      path: {
+        design_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ShareOut"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  unshare_design_customization_designs__design_id__share_delete: {
+    parameters: {
+      query?: never;
+      header?: {
+        "X-Guest-Token"?: string | null;
+      };
+      path: {
+        design_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ShareOut"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  customizer_customization_products__category_slug___slug__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        category_slug: string;
+        slug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomizerOut"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  quote_customization_quote_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        "X-Guest-Token"?: string | null;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["QuoteIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["QuoteOut"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  shared_design_customization_shared__token__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        token: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SharedDesignOut"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  list_uploads_customization_uploads_get: {
+    parameters: {
+      query?: never;
+      header?: {
+        "X-Guest-Token"?: string | null;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["UploadOut"][];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  upload_customization_uploads_post: {
+    parameters: {
+      query: {
+        product_id: string;
+      };
+      header?: {
+        "X-Guest-Token"?: string | null;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "image/jpeg": string;
+        "image/png": string;
+        "image/webp": string;
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["UploadOut"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Request Entity Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  delete_upload_customization_uploads__upload_id__delete: {
+    parameters: {
+      query?: never;
+      header?: {
+        "X-Guest-Token"?: string | null;
+      };
+      path: {
+        upload_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
         };
       };
       /** @description Too Many Requests */

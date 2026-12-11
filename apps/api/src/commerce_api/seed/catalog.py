@@ -246,6 +246,7 @@ class _Builder:
                     "width": z.width,
                     "height": z.height,
                     "methods": list(z.methods),
+                    **({} if z.width_mm is None else {"width_mm": z.width_mm}),
                 }
                 for z in spec.zones
             ]

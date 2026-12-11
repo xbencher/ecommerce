@@ -12,7 +12,7 @@ import { authConfig } from "@/lib/auth";
 import { flattenTree } from "@/lib/category-tree";
 
 import { deleteProduct, setProductSeo } from "../actions.ts";
-import { STATUS_LABELS } from "../routes.ts";
+import { customizationPage, STATUS_LABELS } from "../routes.ts";
 import {
   AttributesSection,
   DetailsSection,
@@ -114,6 +114,11 @@ export default async function ProductPage({ params, searchParams }: Props): Prom
             {label}
           </a>
         ))}
+        {product.is_customizable && can(profile, "customization:read") ? (
+          <Link href={customizationPage(product.id)} className="min-h-11 content-center">
+            Customisation →
+          </Link>
+        ) : null}
       </nav>
 
       <StatusSection {...common} problems={problems} />

@@ -22,7 +22,10 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
+import { env } from "@/env";
 import { authConfig } from "@/lib/auth";
+import { claimGuestWork } from "@/lib/customization";
+import { afterSignIn, onSite } from "@/lib/routes";
 
 const email = z.string().trim().min(3).max(254);
 const password = z.string().min(1).max(256);
@@ -56,13 +59,15 @@ export async function login(previous: FormState, form: FormData): Promise<FormSt
   );
   const data = result?.data;
   if (data === undefined) return failed(previous, result?.error);
+  const next = afterSignIn(form.get("next"));
   if (data.status === "totp_required") {
     await setPendingLogin(authConfig, data.pending_token);
-    redirect("/account/login/two-factor");
+    redirect(onSite(env.SITE_URL, `/account/login/two-factor?next=${encodeURIComponent(next)}`));
   }
   if (data.status !== "authenticated") return failed(previous, undefined);
   await startSession(authConfig, data.tokens);
-  redirect("/account");
+  await claimGuestWork(data.tokens.access_token);
+  redirect(onSite(env.SITE_URL, next));
 }
 
 export async function completeTwoFactor(previous: FormState, form: FormData): Promise<FormState> {
@@ -78,7 +83,8 @@ export async function completeTwoFactor(previous: FormState, form: FormData): Pr
   );
   if (result?.data === undefined) return failed(previous, result?.error);
   await startSession(authConfig, result.data.tokens);
-  redirect("/account");
+  await claimGuestWork(result.data.tokens.access_token);
+  redirect(onSite(env.SITE_URL, afterSignIn(form.get("next"))));
 }
 
 export async function signup(previous: FormState, form: FormData): Promise<FormState> {

@@ -160,9 +160,44 @@ class Design(UUIDPrimaryKey, Timestamps, SoftDelete, Base):
     template_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("customization_templates.id", ondelete="RESTRICT"), index=True
     )
+    # The base the design is made on (size, colourway), when the product has variants.
+    variant_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("product_variants.id", ondelete="RESTRICT"), index=True
+    )
     name: Mapped[str | None] = mapped_column(String(120))
     spec: Mapped[JsonObject] = mapped_column(JSONB)
     spec_version: Mapped[int] = mapped_column(Integer, server_default=text("1"))
     preview_key: Mapped[str | None] = mapped_column(String(512))
     # Random, unguessable token for read-only share links; null = not shared.
     share_token: Mapped[str | None] = mapped_column(String(43), unique=True)
+
+
+class CustomerUpload(UUIDPrimaryKey, Timestamps, SoftDelete, Base):
+    """An image a customer uploaded for a design: scanned by ClamAV, then re-encoded, stored in
+    the private uploads bucket under random keys and only ever served through signed URLs."""
+
+    __tablename__ = "customer_uploads"
+    __table_args__ = (
+        CheckConstraint("user_id IS NOT NULL OR guest_token_hash IS NOT NULL", name="has_owner"),
+        CheckConstraint(
+            "guest_token_hash IS NULL OR octet_length(guest_token_hash) = 32",
+            name="guest_token_hash_sha256",
+        ),
+        CheckConstraint("format IN ('jpeg', 'png', 'webp')", name="format_allowed"),
+        CheckConstraint("width > 0 AND height > 0 AND byte_size > 0", name="dimensions_positive"),
+        CheckConstraint("octet_length(sha256) = 32", name="sha256_length"),
+    )
+
+    user_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    guest_token_hash: Mapped[bytes | None] = mapped_column(LargeBinary, index=True)
+    # Full resolution (print) and a screen-size rendition for the live preview.
+    storage_key: Mapped[str] = mapped_column(String(512), unique=True)
+    preview_key: Mapped[str] = mapped_column(String(512), unique=True)
+    format: Mapped[str] = mapped_column(String(8))
+    width: Mapped[int] = mapped_column(Integer)
+    height: Mapped[int] = mapped_column(Integer)
+    byte_size: Mapped[int] = mapped_column(Integer)
+    # Of the stored (re-encoded) bytes; lets support match a file a customer sends again.
+    sha256: Mapped[bytes] = mapped_column(LargeBinary)

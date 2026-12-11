@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { localPath, onSite, storefrontHref } from "./routes.ts";
+import { afterSignIn, localPath, onSite, storefrontHref } from "./routes.ts";
 
 describe("localPath", () => {
   it.each(["/bandanas", "/bandanas/silk-paisley-noir", "/bandanas?f=colour%3Anoir"])(
@@ -19,6 +19,28 @@ describe("localPath", () => {
     "javascript:alert(1)",
   ])("refuses %j", (path) => {
     expect(localPath(path)).toBeNull();
+  });
+});
+
+describe("afterSignIn", () => {
+  it("returns to a same-site page", () => {
+    expect(afterSignIn("/shawls/pashmina/customize")).toBe("/shawls/pashmina/customize");
+    expect(afterSignIn("/shawls/pashmina/customize?design=1")).toBe(
+      "/shawls/pashmina/customize?design=1",
+    );
+  });
+
+  it("never leaves the site or loops back to sign-in", () => {
+    for (const bad of [
+      "https://evil.test/",
+      "//evil.test",
+      "/\\evil.test",
+      "/account/login",
+      null,
+      5,
+    ]) {
+      expect(afterSignIn(bad)).toBe("/account");
+    }
   });
 });
 

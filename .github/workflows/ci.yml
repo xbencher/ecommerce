@@ -65,9 +65,20 @@ jobs:
       TEST_DATABASE_URL: postgresql+asyncpg://commerce_app:ci-app-password@127.0.0.1:5432/commerce_test
       TEST_MIGRATOR_DATABASE_URL: postgresql+asyncpg://commerce_migrator:ci-migrator-password@127.0.0.1:5432/commerce_test
       TEST_REDIS_URL: redis://127.0.0.1:6379/1
+      TEST_CLAMAV_ADDR: 127.0.0.1:3310
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
+      # Real clamd for the upload scanner's live tests, started with the compose entrypoint and
+      # hardening so the tests see production's limits (a service container can't mount it).
+      - name: Start ClamAV
+        run: >-
+          docker run -d --name clamav -p 127.0.0.1:3310:3310 --user 1000:1000 --read-only
+          --tmpfs /tmp:uid=1000,gid=1000,mode=0700 --mount type=volume,dst=/var/lib/clamav
+          -v "$GITHUB_WORKSPACE/infra/clamav/entrypoint.sh:/etc/clamav/entrypoint.sh:ro"
+          --entrypoint /bin/sh "$CLAMAV_IMAGE" /etc/clamav/entrypoint.sh
+        env:
+          CLAMAV_IMAGE: clamav/clamav:1.5.5-debian13-slim@sha256:486d0e5f2f54efe773304043ea26b74b1e4d64d7d22c54b32e596ad3634c58fd
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with: { version: "${{ env.UV_VERSION }}", enable-cache: true }
       - run: uv sync --all-packages
@@ -83,6 +94,9 @@ jobs:
       - run: uv run ruff check apps
       - run: uv run ruff format --check apps
       - run: uv run mypy
+      - name: Wait for ClamAV
+        timeout-minutes: 5
+        run: until docker exec clamav clamdscan --config-file=/tmp/clamd.conf --ping 1; do sleep 5; done
       - run: uv run pytest --cov --cov-report=term --cov-report=xml
 
   contract:

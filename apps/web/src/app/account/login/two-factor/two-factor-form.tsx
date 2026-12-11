@@ -6,11 +6,18 @@ import { useActionState, type ReactNode } from "react";
 
 import { completeTwoFactor } from "../../actions.ts";
 
-export function TwoFactorForm({ csrf }: { readonly csrf: string }): ReactNode {
+export function TwoFactorForm({
+  csrf,
+  next,
+}: {
+  readonly csrf: string;
+  readonly next: string;
+}): ReactNode {
   const [state, action, pending] = useActionState(completeTwoFactor, initialFormState);
   return (
     <form action={action} className="flex flex-col gap-6" noValidate>
       <CsrfField token={csrf} />
+      <input type="hidden" name="next" value={next} />
       <FormAlert state={state} />
       <Input
         label="6-digit code"

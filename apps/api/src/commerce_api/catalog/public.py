@@ -661,19 +661,7 @@ async def product_page(
             is_ready_stock=product.is_ready_stock,
             is_customizable=product.is_customizable,
             lead_time_days=product.lead_time_days,
-            variants=[
-                PublicVariant(
-                    id=v.id,
-                    sku=v.sku,
-                    price_minor=product.base_price_minor
-                    if v.price_minor is None
-                    else v.price_minor,
-                    compare_at_price_minor=v.compare_at_price_minor,
-                    options=v.options,
-                )
-                for v in await variants_out(db, product.id)
-                if v.is_active
-            ],
+            variants=await public_variants(db, product),
             attributes=[
                 PublicAttribute(code=a.code, name=a.name, values=_attribute_values(a))
                 for a in await attributes_out(db, product.id)
@@ -702,6 +690,45 @@ async def product_page(
     return await cached(
         resources.redis, f"product:{category_slug}/{slug}", ProductPageOut, load, tags
     )
+
+
+async def public_variants(db: AsyncSession, product: Product) -> list[PublicVariant]:
+    """Active variants with their effective price."""
+    return [
+        PublicVariant(
+            id=v.id,
+            sku=v.sku,
+            price_minor=product.base_price_minor if v.price_minor is None else v.price_minor,
+            compare_at_price_minor=v.compare_at_price_minor,
+            options=v.options,
+        )
+        for v in await variants_out(db, product.id)
+        if v.is_active
+    ]
+
+
+async def shown_product(db: AsyncSession, product_id: uuid.UUID) -> tuple[Product, Category]:
+    """A product shoppers can see (published, in a reachable active category), or 404."""
+    shown = await _shown(db)
+    product = await db.scalar(select(Product).where(*_visible_in(shown), Product.id == product_id))
+    if product is None:
+        raise PRODUCT_NOT_FOUND.error()
+    return product, shown.by_id[product.category_id]
+
+
+async def shown_product_at(
+    db: AsyncSession, category_slug: str, slug: str
+) -> tuple[Product, Category]:
+    """The same, addressed by its storefront path."""
+    shown = await _shown(db)
+    product = await db.scalar(select(Product).where(*_visible_in(shown), Product.slug == slug))
+    if product is None or shown.by_id[product.category_id].slug != category_slug:
+        raise PRODUCT_NOT_FOUND.error()
+    return product, shown.by_id[product.category_id]
+
+
+def live_variant() -> ColumnElement[bool]:
+    return _live_variant()
 
 
 async def resolve_redirect(db: AsyncSession, resources: Resources, path: str) -> RedirectOut:

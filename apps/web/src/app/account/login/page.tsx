@@ -5,14 +5,16 @@ import type { ReactNode } from "react";
 
 import { env } from "@/env";
 import { authConfig } from "@/lib/auth";
+import { afterSignIn, onSite } from "@/lib/routes";
 
 import { LoginForm } from "./login-form.tsx";
 
 export const metadata: Metadata = { title: "Sign in", robots: { index: false } };
 
 export default async function LoginPage(props: PageProps<"/account/login">): Promise<ReactNode> {
-  if ((await accessToken(authConfig)) !== undefined) redirect("/account");
-  const { created } = await props.searchParams;
+  const { created, next } = await props.searchParams;
+  const destination = afterSignIn(Array.isArray(next) ? next[0] : next);
+  if ((await accessToken(authConfig)) !== undefined) redirect(onSite(env.SITE_URL, destination));
   return (
     <main id="main" className="mx-auto flex max-w-md flex-col gap-8 px-6 py-16">
       <header className="flex flex-col gap-2">
@@ -23,6 +25,7 @@ export default async function LoginPage(props: PageProps<"/account/login">): Pro
         csrf={await csrfToken(authConfig)}
         siteKey={env.TURNSTILE_SITE_KEY}
         notice={created === "1" ? "Your account is ready. Sign in to continue." : undefined}
+        next={destination}
       />
     </main>
   );

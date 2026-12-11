@@ -78,6 +78,16 @@ class Settings(BaseSettings):
     MEDIA_BUCKET: Annotated[str, Field(pattern=r"^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$")]
     # Where that bucket is served from (R2 custom domain behind the Cloudflare CDN).
     MEDIA_PUBLIC_BASE_URL: AnyHttpUrl
+    # Private bucket for customer uploads: no public access, read only through short-lived
+    # signed URLs (ADR 0013).
+    UPLOADS_BUCKET: Annotated[str, Field(pattern=r"^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$")]
+    # Host the browser reaches for signed URLs, when it differs from S3_ENDPOINT_URL (local
+    # stacks: the API talks to `media:8333`, browsers to `localhost:8333`).
+    S3_PRESIGN_ENDPOINT_URL: AnyHttpUrl | None = None
+    UPLOAD_URL_TTL_SECONDS: Annotated[int, Field(ge=60, le=3600)] = 600
+    # clamd (ClamAV daemon) on the internal network; every customer upload is scanned there.
+    CLAMAV_HOST: Annotated[str, Field(min_length=1, max_length=253)]
+    CLAMAV_PORT: Annotated[int, Field(ge=1, le=65535)] = 3310
 
     @property
     def storefront_ips(self) -> frozenset[str]:
@@ -90,6 +100,9 @@ class Settings(BaseSettings):
             msg = "DATABASE_URL must use the postgresql+asyncpg scheme"
             raise ValueError(msg)
         RedisDsn(self.REDIS_URL.get_secret_value())
+        if self.UPLOADS_BUCKET == self.MEDIA_BUCKET:
+            msg = "UPLOADS_BUCKET must be a separate, private bucket, not MEDIA_BUCKET"
+            raise ValueError(msg)
         key = self.TOTP_ENCRYPTION_KEY.get_secret_value()
         if len(key) != _AES_256_KEY_HEX_LENGTH or not all(c in "0123456789abcdef" for c in key):
             msg = "TOTP_ENCRYPTION_KEY must be 64 lowercase hex characters (256 bits)"
@@ -103,6 +116,9 @@ class Settings(BaseSettings):
                 raise ValueError(msg)
             if self.MEDIA_PUBLIC_BASE_URL.scheme != "https":
                 msg = "MEDIA_PUBLIC_BASE_URL must be https outside local environments"
+                raise ValueError(msg)
+            if self.presign_endpoint.startswith("http://"):
+                msg = "signed upload URLs must be https outside local environments"
                 raise ValueError(msg)
             insecure = [str(o) for o in self.CORS_ALLOWED_ORIGINS if o.scheme != "https"]
             if insecure:
@@ -122,6 +138,10 @@ class Settings(BaseSettings):
     @property
     def media_base_url(self) -> str:
         return str(self.MEDIA_PUBLIC_BASE_URL).rstrip("/")
+
+    @property
+    def presign_endpoint(self) -> str:
+        return str(self.S3_PRESIGN_ENDPOINT_URL or self.S3_ENDPOINT_URL).rstrip("/")
 
     @property
     def cors_origins(self) -> list[str]:

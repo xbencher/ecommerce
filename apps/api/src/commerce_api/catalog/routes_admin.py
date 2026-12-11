@@ -64,6 +64,7 @@ from commerce_api.catalog.schemas import (
 )
 from commerce_api.catalog.seo import SeoTarget, get_seo, set_seo
 from commerce_api.db.enums import SeoEntityType
+from commerce_api.media.body import read_capped
 from commerce_api.media.images import CONTENT_TYPES, MAX_UPLOAD_BYTES
 
 router = APIRouter(prefix="/admin/catalog", dependencies=[Depends(admin_ip_allowed)])
@@ -468,19 +469,6 @@ _IMAGE_BODY: Final[dict[str, object]] = {
 }
 
 
-async def _read_capped(request: Request) -> bytes:
-    """Stream the body, stopping at the limit instead of buffering whatever is sent."""
-    declared = request.headers.get("content-length", "")
-    if declared.isdigit() and int(declared) > MAX_UPLOAD_BYTES:
-        raise IMAGE_TOO_LARGE.error()
-    received = bytearray()
-    async for chunk in request.stream():
-        received.extend(chunk)
-        if len(received) > MAX_UPLOAD_BYTES:
-            raise IMAGE_TOO_LARGE.error()
-    return bytes(received)
-
-
 @router.post(
     "/products/{product_id}/media",
     tags=_MEDIA,
@@ -496,7 +484,7 @@ async def upload_media(
     alt_text: Annotated[AltText, Query()],
     variant_id: Annotated[uuid.UUID | None, Query()] = None,
 ) -> list[MediaOut]:
-    data = await _read_capped(request)
+    data = await read_capped(request, MAX_UPLOAD_BYTES, IMAGE_TOO_LARGE.error())
     upload = gallery.Upload(data=data, alt_text=alt_text, variant_id=variant_id)
     return await gallery.upload(ctx, product_id, upload)
 

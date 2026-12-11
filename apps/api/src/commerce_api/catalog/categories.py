@@ -68,6 +68,7 @@ RESERVED_SLUGS: Final = frozenset(
         "api",
         "cart",
         "checkout",
+        "designs",
         "help",
         "login",
         "logout",

@@ -85,6 +85,7 @@ services:
       S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:?set S3_ACCESS_KEY_ID in .env}
       S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?set S3_SECRET_ACCESS_KEY in .env}
       MEDIA_BUCKET: ${MEDIA_BUCKET:-catalog-media}
+      UPLOADS_BUCKET: ${UPLOADS_BUCKET:-customer-uploads}
     volumes:
       - mediadata:/data
       - ./seaweedfs/entrypoint.sh:/etc/seaweedfs/entrypoint.sh:ro
@@ -103,6 +104,31 @@ services:
     deploy:
       resources:
         limits: { cpus: "1", memory: 512m }
+
+  # Malware scanner for customer uploads (clamd INSTREAM on 3310). Unprivileged, read-only root;
+  # freshclam keeps signatures current on the volume. Its network reaches the internet (for
+  # signature updates) and the API, nothing else; no host port.
+  clamav:
+    <<: *hardened
+    image: clamav/clamav:1.5.5-debian13-slim@sha256:486d0e5f2f54efe773304043ea26b74b1e4d64d7d22c54b32e596ad3634c58fd
+    user: "1000:1000"
+    entrypoint: ["/bin/sh", "/etc/clamav/entrypoint.sh"]
+    volumes:
+      - clamdb:/var/lib/clamav
+      - ./clamav/entrypoint.sh:/etc/clamav/entrypoint.sh:ro
+    tmpfs:
+      - /tmp:uid=1000,gid=1000,mode=0700
+    networks: [scan]
+    healthcheck:
+      test: ["CMD", "clamdscan", "--config-file=/tmp/clamd.conf", "--ping", "1"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+      # Loading the signature database takes 30-60 s.
+      start_period: 120s
+    deploy:
+      resources:
+        limits: { cpus: "1", memory: 2g }
 
   # One-shot: applies migrations as the schema owner, then exits. Only this container ever
   # holds the migrator credentials; the API starts after it succeeds.
@@ -151,8 +177,15 @@ services:
       S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?set S3_SECRET_ACCESS_KEY in .env}
       MEDIA_BUCKET: ${MEDIA_BUCKET:-catalog-media}
       MEDIA_PUBLIC_BASE_URL: ${MEDIA_PUBLIC_BASE_URL:-http://localhost:8333/catalog-media}
+      # Customer uploads: a separate private bucket, read only through presigned URLs signed for
+      # the endpoint browsers use (the API itself talks to S3_ENDPOINT_URL).
+      UPLOADS_BUCKET: ${UPLOADS_BUCKET:-customer-uploads}
+      S3_PRESIGN_ENDPOINT_URL: ${S3_PRESIGN_ENDPOINT_URL:-http://localhost:8333}
+      UPLOAD_URL_TTL_SECONDS: ${UPLOAD_URL_TTL_SECONDS:-600}
+      CLAMAV_HOST: clamav
+      CLAMAV_PORT: "3310"
     tmpfs: [/tmp]
-    networks: [backend, edge, media]
+    networks: [backend, edge, media, scan]
     ports: ["127.0.0.1:8000:8000"]
     depends_on:
       postgres: { condition: service_healthy }
@@ -288,8 +321,11 @@ networks:
       config: [{ subnet: 172.31.250.0/24 }]
   # API <-> local media store only.
   media: {}
+  # API <-> clamd; clamd also needs egress for signature updates.
+  scan: {}
 
 volumes:
   pgdata: {}
   redisdata: {}
   mediadata: {}
+  clamdb: {}

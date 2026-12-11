@@ -12,7 +12,13 @@ from sqlalchemy.ext.asyncio import (
     create_async_engine,
 )
 
-from commerce_api.media.storage import ObjectStorage, s3_storage
+from commerce_api.media.scanner import ClamdScanner, MalwareScanner
+from commerce_api.media.storage import (
+    ObjectStorage,
+    PrivateStorage,
+    s3_private_storage,
+    s3_storage,
+)
 from commerce_api.settings import Settings
 
 # Outbound calls (Turnstile, breach check) must never hold a request hostage.
@@ -30,6 +36,9 @@ class Resources:
     redis: ArqRedis
     http: httpx2.AsyncClient
     storage: ObjectStorage
+    # Customer uploads: private bucket and the malware scanner they pass through first.
+    uploads: PrivateStorage
+    scanner: MalwareScanner
 
 
 def open_resources(
@@ -37,6 +46,8 @@ def open_resources(
     *,
     http_transport: httpx2.AsyncBaseTransport | None = None,
     storage: ObjectStorage | None = None,
+    uploads: PrivateStorage | None = None,
+    scanner: MalwareScanner | None = None,
 ) -> Resources:
     engine = create_async_engine(
         settings.DATABASE_URL.get_secret_value(),
@@ -65,6 +76,8 @@ def open_resources(
         redis=redis,
         http=http,
         storage=storage or s3_storage(settings),
+        uploads=uploads or s3_private_storage(settings),
+        scanner=scanner or ClamdScanner(settings.CLAMAV_HOST, settings.CLAMAV_PORT),
     )
 
 

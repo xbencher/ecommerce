@@ -35,6 +35,7 @@ from commerce_api.db.models.content import (
     WishlistItem,
 )
 from commerce_api.db.models.customization import (
+    CustomerUpload,
     CustomizationOption,
     CustomizationOptionValue,
     CustomizationTemplate,
@@ -64,6 +65,7 @@ __all__ = [
     "CmsPage",
     "Coupon",
     "CouponRedemption",
+    "CustomerUpload",
     "CustomizationOption",
     "CustomizationOptionValue",
     "CustomizationTemplate",

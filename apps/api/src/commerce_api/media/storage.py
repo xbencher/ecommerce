@@ -58,10 +58,10 @@ class S3Storage:
         return f"{self.base_url}/{key}"
 
 
-def s3_storage(settings: Settings) -> S3Storage:
-    client = boto3.client(
+def _client(settings: Settings, endpoint: str) -> "S3Client":
+    return boto3.client(
         "s3",
-        endpoint_url=str(settings.S3_ENDPOINT_URL).rstrip("/"),
+        endpoint_url=endpoint,
         region_name=settings.S3_REGION,
         aws_access_key_id=settings.S3_ACCESS_KEY_ID.get_secret_value(),
         aws_secret_access_key=settings.S3_SECRET_ACCESS_KEY.get_secret_value(),
@@ -74,4 +74,65 @@ def s3_storage(settings: Settings) -> S3Storage:
             s3={"addressing_style": "path"},
         ),
     )
+
+
+def s3_storage(settings: Settings) -> S3Storage:
+    client = _client(settings, str(settings.S3_ENDPOINT_URL).rstrip("/"))
     return S3Storage(client=client, bucket=settings.MEDIA_BUCKET, base_url=settings.media_base_url)
+
+
+# Customer uploads are private: never cached by shared caches, never publicly readable.
+PRIVATE_CACHE: Final = "private, max-age=600"
+
+
+class PrivateStorage(Protocol):
+    """The private uploads bucket. Objects are only ever read through signed URLs."""
+
+    async def put(self, key: str, body: bytes, content_type: str) -> None: ...
+
+    async def delete(self, key: str) -> None: ...
+
+    def signed_url(self, key: str) -> str: ...
+
+
+@dataclass(frozen=True, slots=True)
+class S3PrivateStorage:
+    client: "S3Client"
+    # A client for the host browsers reach; presigning is local computation, no network.
+    presigner: "S3Client"
+    bucket: str
+    ttl_seconds: int
+
+    async def put(self, key: str, body: bytes, content_type: str) -> None:
+        await anyio.to_thread.run_sync(
+            partial(
+                self.client.put_object,
+                Bucket=self.bucket,
+                Key=key,
+                Body=body,
+                ContentType=content_type,
+                CacheControl=PRIVATE_CACHE,
+                ContentDisposition="inline",
+            )
+        )
+
+    async def delete(self, key: str) -> None:
+        await anyio.to_thread.run_sync(
+            partial(self.client.delete_object, Bucket=self.bucket, Key=key)
+        )
+
+    def signed_url(self, key: str) -> str:
+        return self.presigner.generate_presigned_url(
+            "get_object",
+            Params={"Bucket": self.bucket, "Key": key},
+            ExpiresIn=self.ttl_seconds,
+        )
+
+
+def s3_private_storage(settings: Settings) -> S3PrivateStorage:
+    return S3PrivateStorage(
+        client=_client(settings, str(settings.S3_ENDPOINT_URL).rstrip("/")),
+        presigner=_client(settings, settings.presign_endpoint),
+        bucket=settings.UPLOADS_BUCKET,
+        ttl_seconds=settings.UPLOAD_URL_TTL_SECONDS,
+    )

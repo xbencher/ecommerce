@@ -19,7 +19,11 @@ export async function csrfToken(config: AuthConfig): Promise<string> {
 }
 
 export async function verifyCsrf(config: AuthConfig, form: FormData): Promise<boolean> {
-  const submitted = form.get(CSRF_FIELD);
+  return verifyCsrfValue(config, form.get(CSRF_FIELD));
+}
+
+/** The same check for a token sent another way: a Server Action argument or a header. */
+export async function verifyCsrfValue(config: AuthConfig, submitted: unknown): Promise<boolean> {
   const expected = await csrfToken(config);
   if (typeof submitted !== "string" || expected === "" || submitted.length !== expected.length) {
     return false;

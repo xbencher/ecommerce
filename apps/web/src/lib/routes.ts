@@ -19,6 +19,16 @@ export function localPath(path: string): string | null {
   return url.origin === "https://storefront.invalid" ? `${url.pathname}${url.search}` : null;
 }
 
+/**
+ * Where to go after signing in: a same-site `next` path (e.g. back to the customizer), else
+ * the account page. Sign-in pages themselves are never a destination.
+ */
+export function afterSignIn(next: unknown): string {
+  const path = typeof next === "string" ? localPath(next) : null;
+  if (path === null || path.startsWith("/account/login")) return "/account";
+  return path;
+}
+
 /** An absolute URL on this site, typed as one (redirects to catalog paths take this form). */
 export function onSite(siteUrl: string, path: string): `${string}:${string}` {
   const url = new URL(path, siteUrl);

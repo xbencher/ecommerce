@@ -132,6 +132,51 @@ residual risks are listed explicitly.
   - sitemaps and robots are served, and an unknown sitemap name returns 404;
   - revalidation goes from database change to updated page in under 3 s.
 
+## CP-6 — verified controls
+
+- Customer uploads (integration-tested; the live scanner tests run in CI against the pinned ClamAV
+  image):
+  - The web route accepts only same-origin requests (`Sec-Fetch-Site`, `Origin` = `SITE_URL`)
+    with a valid `X-CSRF-Token`. It applies an image content-type allowlist, caps the body at
+    25 MB and times out after 60 s.
+  - The API caps the stream at the template's limit (413 `image_too_large`) and checks magic
+    bytes; SVG and other formats get 422.
+  - ClamAV scans the raw bytes before any decode. EICAR is refused with a generic message; a
+    scanner that is down, slow, or over its stream limit answers 503 and stores nothing (tested
+    with a 31 MB stream against real clamd).
+  - Images are decoded under pixel limits and re-encoded, so metadata and appended data are
+    dropped.
+  - Files are stored only in a private uploads bucket. Anonymous reads get 403 (smoke-tested);
+    the browser uses presigned URLs that expire after 10 minutes. The API refuses to start if
+    the uploads bucket equals the public media bucket.
+  - Limits per owner: 50 uploads, 100 designs, 20 uploads per 10 minutes, plus a per-IP
+    budget. A product with no image option refuses uploads (`uploads_not_accepted`).
+- Ownership (integration-tested):
+  - Guests hold a 256-bit token in an httpOnly cookie (`__Host-` over HTTPS); the API stores only
+    its hash.
+  - Missing, malformed or forged credentials get 401. Another owner's upload or design gets 404
+    on read, update and delete.
+  - A design that references someone else's upload is refused (`design_invalid`).
+  - Sign-in claims guest work, and the cookie is deleted only when the claim succeeds.
+- Pricing: totals, lead times and dates come only from the API in integer paise. Specs are
+  checked against the live template, and saved designs are re-quoted on load. Custom text is
+  NFC-normalised, checked for length, line count, character set and palette, and passed through
+  the abuse filter (whole words, after leetspeak and spacing tricks).
+- Share links: 256-bit random tokens. Sharing again issues a new token; unsharing or deleting the
+  design revokes it. Shared pages carry `noindex, nofollow` and a `no-referrer` policy.
+- Redirect after sign-in (`next`): only same-site paths outside `/account/login` are accepted
+  (unit-tested), and the default is `/account`.
+- Browser-side readers for `sessionStorage` and upload answers build fresh objects, drop unknown
+  keys, refuse `__proto__` keys and accept only `http(s)` preview URLs (unit-tested). The API
+  re-validates everything.
+- ClamAV container: digest-pinned, uid 1000, read-only root, configuration on tmpfs, private
+  `scan` network shared only with the API, 2 GB memory limit.
+- Admin builder: every route needs `customization:read`/`customization:manage`; prices also need
+  `pricing:update` (integration-tested with custom roles). Mockups and swatches go through
+  the catalog media pipeline (ADR 0011).
+- Customizer page: first-load JS 144.4 KB gzipped (budget 150 KB). Lighthouse 13.7.0 scores
+  100/100/100/100 with CLS 0 and TBT 10–30 ms (three runs).
+
 ## Open risks (owner checkpoint)
 
 | Risk                                                                                                                         | Mitigation                                               | CP      |
@@ -143,6 +188,12 @@ residual risks are listed explicitly.
 | Redirects of a moved category drop the query string (filters)                                                                | acceptable; carry query in proxy redirect                | CP-11   |
 | Colour swatches use an inline `style` (hex); counts toward the `style-src-attr` CSP decision                                 | decide with CSP design                                   | CP-11   |
 | OG cards embed only JPEG/PNG photos; WebP uploads give a typographic card                                                    | transcode an OG rendition at upload                      | CP-12   |
+| Customer uploads nobody saved stay in the private bucket until removed                                                       | retention sweep (unsaved uploads, deleted designs)       | CP-12   |
+| Text abuse list lives in code; changing it needs a deploy                                                                    | admin-editable list                                      | CP-9    |
+| Customizer preview is approximate; the atelier proof is not yet composited on the server                                     | server-side compositing at order review                  | CP-8    |
+| Delivery dates use a fixed 2–6 day courier window                                                                            | shipping zones and carrier SLAs                          | CP-7    |
+| Unknown/revoked share links answer 200 + not-found (`noindex, nofollow`) on every request, since the token check streams     | status from the proxy (token-format check) or edge       | CP-11   |
+| Uploads answer 503 while ClamAV loads signatures (~40 s after start) or if it is down                                        | readiness gate on deploy; alert on scan failures         | CP-11   |
 | No email verification or password reset yet (needs an email provider)                                                        | verify-email + reset flows                               | CP-8    |
 | New admins enrol TOTP on first sign-in (trust on first use)                                                                  | one-time invitation/enrolment links                      | CP-9    |
 | Turnstile script must be allowed by the future CSP                                                                           | add `challenges.cloudflare.com`                          | CP-11   |

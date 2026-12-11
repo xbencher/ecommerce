@@ -1,6 +1,7 @@
-import { Badge, formatMoney, isCurrencyCode, type CurrencyCode } from "@repo/ui";
+import { Badge, buttonClassName, formatMoney, isCurrencyCode, type CurrencyCode } from "@repo/ui";
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import type { ReactNode } from "react";
 
@@ -10,7 +11,8 @@ import { ProductGrid } from "@/components/product-grid";
 import { RichText } from "@/components/rich-text";
 import { env } from "@/env";
 import { getProductPage, getRedirect, type ProductPage } from "@/lib/catalog";
-import { localPath, onSite } from "@/lib/routes";
+import { getCustomizer } from "@/lib/customization";
+import { localPath, onSite, storefrontHref } from "@/lib/routes";
 import { categoryCrumbs, plainText, productLd, truncate, withSeo } from "@/lib/seo";
 
 interface ProductProps {
@@ -137,6 +139,10 @@ function Section({
 
 export default async function ProductRoute(props: ProductProps): Promise<ReactNode> {
   const page = await load(props);
+  const { category, product } = await props.params;
+  // Cached and tagged with the product: the button appears once the atelier enables it.
+  const customizable =
+    page.is_customizable && (await getCustomizer(page.id, category, product)) !== null;
   const currency: CurrencyCode = isCurrencyCode(page.currency) ? page.currency : "INR";
   const prices = page.variants.map((variant) => variant.price_minor);
   const low = prices.length === 0 ? page.price_minor : Math.min(...prices);
@@ -218,6 +224,14 @@ export default async function ProductRoute(props: ProductProps): Promise<ReactNo
             </li>
             {page.is_customizable ? <li>Can be personalised by our atelier.</li> : null}
           </ul>
+          {customizable ? (
+            <Link
+              href={storefrontHref(`${page.path}/customize`)}
+              className={buttonClassName({ variant: "primary", size: "lg" })}
+            >
+              Personalise this piece
+            </Link>
+          ) : null}
           <div>
             {page.description.length === 0 ? null : (
               <section aria-labelledby="description" className="flex flex-col gap-4 pb-8">

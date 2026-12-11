@@ -115,6 +115,37 @@ in the `extensions` schema.
   release older than seven days, e.g.
   `npx lighthouse@13.7.0 http://127.0.0.1:3000/bandanas --form-factor=mobile`.
 
+## Customization and customer uploads
+
+- The `clamav` container loads its signatures for about 40 s after start (longer on the very
+  first run, while `freshclam` downloads them into the `clamdb` volume). Until it is healthy,
+  customer uploads answer 503 by design. Check it with
+  `docker compose exec clamav clamdscan --config-file=/tmp/clamd.conf --ping 1`.
+- Customer files go to the private `UPLOADS_BUCKET`. Anonymous reads are refused (403); the
+  browser gets presigned URLs on `S3_PRESIGN_ENDPOINT_URL` (`http://localhost:8333` locally).
+- The seed stores the customizer mockups for every seeded template in the media bucket on each
+  run. Zones gained a printed width (`width_mm`), which drives the low-DPI warning. A database
+  seeded before CP-6 has no widths: reset it and seed again to see the warning.
+- Live scanner tests are skipped unless `TEST_CLAMAV_ADDR` is set. The compose ClamAV has no
+  host port, so start a throwaway one with the compose entrypoint and hardening (CI does the
+  same). The image's own config has looser limits, so the fail-closed test would not hold
+  against it:
+
+  ```sh
+  docker run -d --rm --name clamd-test -p 127.0.0.1:3310:3310 --user 1000:1000 --read-only \
+    --tmpfs /tmp:uid=1000,gid=1000,mode=0700 --mount type=volume,dst=/var/lib/clamav \
+    -v "$PWD/infra/clamav/entrypoint.sh:/etc/clamav/entrypoint.sh:ro" --entrypoint /bin/sh \
+    clamav/clamav:1.5.5-debian13-slim@sha256:486d0e5f2f54efe773304043ea26b74b1e4d64d7d22c54b32e596ad3634c58fd \
+    /etc/clamav/entrypoint.sh
+  # ready when `docker exec clamd-test clamdscan --config-file=/tmp/clamd.conf --ping 1` succeeds
+  TEST_CLAMAV_ADDR=127.0.0.1:3310 uv run pytest apps/api/tests/test_clamd_live.py
+  docker stop clamd-test
+  ```
+
+- The customizer and shared design pages need the session cookies to be issued for the same
+  origin as `SITE_URL`. Open them on `http://localhost:3000`, not `127.0.0.1`, or the upload
+  route answers 403 (cross-origin).
+
 ## Integration tests against live services
 
 The database tests **reset** their target, so it must be a dedicated database whose name ends

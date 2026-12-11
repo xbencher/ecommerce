@@ -3,12 +3,14 @@ set up with the production roles (infra/postgres/init). Destructive: the target 
 reset, so its name must end in `_test`."""
 
 import asyncio
+import io
 import uuid
 from collections.abc import AsyncIterator
 
 import pytest
 from alembic import command
 from alembic.config import Config
+from PIL import Image
 from sqlalchemy import make_url, select, text
 from sqlalchemy.exc import DBAPIError, IntegrityError
 from sqlalchemy.ext.asyncio import (
@@ -23,7 +25,9 @@ from commerce_api.authz.permissions import PERMISSION_KEYS, ROLES
 from commerce_api.db.migrate import alembic_config, main
 from commerce_api.db.models import Category
 from commerce_api.seed.catalog import seed_catalog
+from commerce_api.seed.mockups import store_seed_mockups
 from tests.conftest import integration_env
+from tests.support import MemoryStorage
 
 
 @pytest.fixture(scope="module")
@@ -98,7 +102,7 @@ async def test_downgrade_removes_everything_and_upgrade_restores_it(
         )
     await asyncio.to_thread(command.upgrade, migrator_config, "head")
     async with migrator_engine.connect() as conn:
-        assert await _scalar(conn, count_sql) == 41
+        assert await _scalar(conn, count_sql) == 42
 
 
 async def test_schema_matches_models(migrator_config: Config) -> None:
@@ -142,6 +146,29 @@ async def test_seed_is_idempotent_and_stock_ledger_balances(app_engine: AsyncEng
             ") m ON m.inventory_item_id = i.id WHERE i.on_hand IS DISTINCT FROM m.total",
         )
         assert unbalanced == 0
+
+
+async def test_seed_mockups_cover_every_seeded_template(seeded: AsyncEngine) -> None:
+    storage = MemoryStorage()
+    async with async_sessionmaker(seeded)() as session:
+        written = await store_seed_mockups(session, storage)
+    async with seeded.connect() as conn:
+        sides = await _scalar(
+            conn,
+            "SELECT count(*) + count(mockup_back_key) FROM customization_templates"
+            " WHERE mockup_front_key LIKE 'seed/mockups/%'",
+        )
+    assert written == sides == len(storage.objects)
+    for key, (body, content_type) in storage.objects.items():
+        assert key.startswith("seed/mockups/")
+        assert content_type == "image/png"
+        with Image.open(io.BytesIO(body)) as image:
+            assert (image.size, image.mode) == ((1200, 1500), "RGBA")
+            # Transparent surround, opaque product: the storefront tints only the product.
+            assert image.getpixel((0, 0)) == (0, 0, 0, 0)
+            centre = image.getpixel((600, 750))
+            assert isinstance(centre, tuple)
+            assert centre[3] == 255
 
 
 # ------------------------------------------------------------------ constraints

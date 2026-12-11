@@ -66,10 +66,10 @@ def sniff(data: bytes) -> ImageFormat | None:
     return None
 
 
-def process_image(data: bytes) -> ProcessedImage:
+def process_image(data: bytes, *, max_bytes: int = MAX_UPLOAD_BYTES) -> ProcessedImage:
     """CPU-bound: call from a worker thread."""
-    if len(data) > MAX_UPLOAD_BYTES:
-        msg = f"Images must be {MAX_UPLOAD_BYTES // (1024 * 1024)} MB or smaller."
+    if len(data) > max_bytes:
+        msg = f"Images must be {max_bytes // (1024 * 1024)} MB or smaller."
         raise ImageRejectedError(msg)
     fmt = sniff(data)
     if fmt is None:
@@ -115,3 +115,16 @@ def _encode(image: Image.Image, fmt: ImageFormat) -> ProcessedImage:
         keep_alpha = image.mode in {"RGBA", "LA", "P"}
         image.convert("RGBA" if keep_alpha else "RGB").save(out, "WEBP", quality=90, method=6)
     return ProcessedImage(data=out.getvalue(), format=fmt, width=image.width, height=image.height)
+
+
+PREVIEW_EDGE_PIXELS: Final = 1600
+
+
+def preview_rendition(image: ProcessedImage) -> ProcessedImage:
+    """A screen-size copy for live previews: at most 1600 px on the long edge, same format
+    (PNG keeps transparency for artwork). CPU-bound: call from a worker thread."""
+    with Image.open(io.BytesIO(image.data)) as source:
+        source.load()
+        copy = source.copy()
+    copy.thumbnail((PREVIEW_EDGE_PIXELS, PREVIEW_EDGE_PIXELS), Image.Resampling.LANCZOS)
+    return _encode(copy, image.format)

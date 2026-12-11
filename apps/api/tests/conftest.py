@@ -26,6 +26,8 @@ BASE_ENV: dict[str, str] = {
     "S3_SECRET_ACCESS_KEY": "test-secret-key",
     "MEDIA_BUCKET": "catalog-media",
     "MEDIA_PUBLIC_BASE_URL": "http://127.0.0.1:1/catalog-media",
+    "UPLOADS_BUCKET": "customer-uploads",
+    "CLAMAV_HOST": "127.0.0.1",
 }
 
 
@@ -36,6 +38,7 @@ PRODUCTION_ENV: dict[str, str] = {
     "TURNSTILE_SECRET_KEY": "0x4AAAAAAA-production-secret",
     "PASSWORD_BREACH_CHECK": "true",
     "MEDIA_PUBLIC_BASE_URL": "https://media.example.com",
+    "S3_ENDPOINT_URL": "https://account.r2.example.com",
 }
 
 

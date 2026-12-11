@@ -12,9 +12,11 @@ export interface LoginFormProps {
   readonly csrf: string;
   readonly siteKey: string;
   readonly notice: string | undefined;
+  /** Same-site path to return to after signing in. */
+  readonly next: string;
 }
 
-export function LoginForm({ csrf, siteKey, notice }: LoginFormProps): ReactNode {
+export function LoginForm({ csrf, siteKey, notice, next }: LoginFormProps): ReactNode {
   const [state, action, pending] = useActionState(
     login,
     notice === undefined ? initialFormState : { ...initialFormState, notice },
@@ -22,6 +24,7 @@ export function LoginForm({ csrf, siteKey, notice }: LoginFormProps): ReactNode 
   return (
     <form action={action} className="flex flex-col gap-6" noValidate>
       <CsrfField token={csrf} />
+      <input type="hidden" name="next" value={next} />
       <FormAlert state={state} />
       <Input label="Email" name="email" type="email" autoComplete="email" required />
       <Input

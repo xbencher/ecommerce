@@ -3,8 +3,7 @@
 import type { FormState } from "@repo/auth/forms";
 import { z } from "zod";
 
-import { toPaise } from "@/lib/money-input";
-import { all, checked, mutate, optional, text } from "@/lib/mutation";
+import { all, checked, money, mutate, optional, text, whole } from "@/lib/mutation";
 import { seoInput, seoSchema, SEO_INVALID } from "@/lib/seo-form";
 
 import { IST_OFFSET, PRODUCTS, productPage } from "./routes.ts";
@@ -20,19 +19,6 @@ const markdown = z.string().max(20_000);
 const paise = z.int().min(0).max(100_000_000_00);
 const sku = z.string().regex(/^[A-Z0-9][A-Z0-9-]{1,63}$/);
 const alt = z.string().min(1).max(300);
-
-/** A rupee field: absent when the admin cannot see prices, null when left empty. */
-function money(form: FormData, field: string): number | null | undefined {
-  if (!form.has(field)) return undefined;
-  const value = text(form, field);
-  if (value === "") return null;
-  return toPaise(value) ?? Number.NaN;
-}
-
-function whole(form: FormData, field: string): number {
-  const value = text(form, field);
-  return /^\d{1,9}$/.test(value) ? Number(value) : Number.NaN;
-}
 
 function gstBps(form: FormData): number {
   const value = text(form, "gst_percent");

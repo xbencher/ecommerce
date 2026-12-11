@@ -5,7 +5,7 @@ import re
 import unicodedata
 import uuid
 from enum import StrEnum
-from typing import Annotated, Literal, Self
+from typing import Annotated, Literal, Self, get_args
 
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, model_validator
 
@@ -34,6 +34,10 @@ class Zone(_Strict):
     width: Annotated[float, Field(gt=0, le=1)]
     height: Annotated[float, Field(gt=0, le=1)]
     methods: Annotated[list[Literal["print", "embroidery"]], Field(min_length=1, max_length=2)]
+    # Physical size on the finished piece, for the artwork resolution (DPI) check. Optional:
+    # without it the check is skipped for this zone.
+    width_mm: Annotated[int, Field(ge=5, le=2000)] | None = None
+    height_mm: Annotated[int, Field(ge=5, le=2000)] | None = None
 
     @model_validator(mode="after")
     def _inside_mockup(self) -> Self:
@@ -56,6 +60,22 @@ def parse_zones(value: object) -> list[Zone]:
         msg = "zone ids must be unique"
         raise ValueError(msg)
     return zones
+
+
+# ------------------------------------------------------------------ fonts
+
+# Lettering fonts the atelier can produce and the storefront self-hosts for the live preview.
+# A closed list: an admin picks from it, so the preview never depends on a font the site does
+# not ship (and the CSP never has to allow a font host).
+FontFamily = Literal[
+    "Cormorant Garamond",
+    "Bodoni Moda",
+    "Pinyon Script",
+    "Cinzel",
+    "Playfair Display",
+    "Great Vibes",
+]
+FONT_FAMILIES: tuple[str, ...] = get_args(FontFamily)
 
 
 # ------------------------------------------------------------------ option config

@@ -14,3 +14,4 @@
 | [0010](0010-authentication-and-sessions.md)      | Auth: BFF cookies, opaque rotating tokens, TOTP, CSRF, rate limits                            | Accepted |
 | [0011](0011-catalog-media-and-revalidation.md)   | Catalog: concurrency, Markdown, raw-body uploads, R2/SeaweedFS, cache tags, HMAC revalidation | Accepted |
 | [0012](0012-storefront-catalog-rendering.md)     | Storefront: Cache Components + tags, hermetic ISR, URL filters, JSON-LD, search, sitemaps     | Accepted |
+| [0013](0013-customization-engine.md)             | Customization: server pricing, scan-first private uploads, guest ownership, lazy canvas       | Accepted |

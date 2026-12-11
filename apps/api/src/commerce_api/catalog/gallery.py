@@ -47,7 +47,7 @@ MAX_IMAGES_PER_PRODUCT: Final = 30
 _FIELDS: Final = ["storage_key", "alt_text", "width", "height", "position", "variant_id"]
 # Decoding a 40-megapixel image takes ~160 MB; two at a time bounds memory per API process.
 _IMAGE_WORK: Final = anyio.CapacityLimiter(2)
-_STORAGE_ERRORS: Final = (BotoCoreError, ClientError, OSError)
+STORAGE_ERRORS: Final = (BotoCoreError, ClientError, OSError)
 
 
 @dataclass(frozen=True, slots=True)
@@ -78,7 +78,7 @@ async def _image_count(db: AsyncSession, product_id: uuid.UUID) -> int:
     return count or 0
 
 
-async def _process(data: bytes) -> ProcessedImage:
+async def process_upload(data: bytes) -> ProcessedImage:
     if len(data) > MAX_UPLOAD_BYTES:
         raise IMAGE_TOO_LARGE.error()
     if sniff(data) is None:
@@ -98,13 +98,13 @@ async def upload(ctx: Ctx, product_id: uuid.UUID, body: Upload) -> list[MediaOut
         raise MEDIA_LIMIT.error()
     # End the read transaction: no pooled connection sits idle through decoding and the PUT.
     await ctx.db.rollback()
-    image = await _process(body.data)
+    image = await process_upload(body.data)
 
     key = f"products/{product_id}/{uuid7()}.{image.extension}"
     storage = ctx.resources.storage
     try:
         await storage.put(key, image.data, image.content_type)
-    except _STORAGE_ERRORS as exc:
+    except STORAGE_ERRORS as exc:
         log.exception("catalog.media_store_failed", key=key)
         raise STORAGE_FAILED.error() from exc
     try:
@@ -148,7 +148,7 @@ async def _insert(
 async def _discard(*, storage_key: str, ctx: Ctx) -> None:
     try:
         await ctx.resources.storage.delete(storage_key)
-    except _STORAGE_ERRORS:
+    except STORAGE_ERRORS:
         log.exception("catalog.media_discard_failed", key=storage_key)
 
 

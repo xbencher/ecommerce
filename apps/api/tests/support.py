@@ -17,7 +17,8 @@ from commerce_api.auth.passwords import hash_password
 from commerce_api.db.enums import UserKind
 from commerce_api.db.models import Role, User, UserRole
 from commerce_api.main import create_app
-from commerce_api.media.storage import ObjectStorage
+from commerce_api.media.scanner import MalwareScanner, ScannerUnavailableError, Verdict
+from commerce_api.media.storage import ObjectStorage, PrivateStorage
 from commerce_api.settings import Settings
 
 # Fixture credentials: deliberately not named like secrets.
@@ -41,9 +42,15 @@ class Running:
         *,
         outbound: httpx2.MockTransport | None = None,
         storage: ObjectStorage | None = None,
+        uploads: PrivateStorage | None = None,
+        scanner: MalwareScanner | None = None,
     ) -> None:
         self.app = create_app(
-            settings, http_transport=outbound or httpx2.MockTransport(_offline), storage=storage
+            settings,
+            http_transport=outbound or httpx2.MockTransport(_offline),
+            storage=storage,
+            uploads=uploads or MemoryPrivateStorage(),
+            scanner=scanner or FakeScanner(),
         )
         self._lifespan = self.app.router.lifespan_context(self.app)
         self._client = httpx2.AsyncClient(
@@ -143,3 +150,60 @@ def image_bytes(width: int = 640, height: int = 480, fmt: str = "PNG") -> bytes:
     buffer = io.BytesIO()
     Image.new("RGB", (width, height), (120, 80, 40)).save(buffer, format=fmt)
     return buffer.getvalue()
+
+
+@dataclass
+class MemoryPrivateStorage:
+    """A PrivateStorage in a dict; signed URLs are recognisable fakes."""
+
+    objects: dict[str, tuple[bytes, str]] = field(default_factory=dict)
+
+    async def put(self, key: str, body: bytes, content_type: str) -> None:
+        self.objects[key] = (body, content_type)
+
+    async def delete(self, key: str) -> None:
+        self.objects.pop(key, None)
+
+    def signed_url(self, key: str) -> str:
+        return f"https://uploads.test/{key}?X-Amz-Signature=test"
+
+
+# The standard antivirus test string, assembled at runtime so this file itself is never
+# flagged by a scanner on a developer machine or in CI.
+EICAR = b"".join(
+    (b"X5O!P%@AP[4\\PZX54(P^)7CC)7}$", b"EICAR-STANDARD-ANTIVIRUS", b"-TEST-FILE!$H+H*")
+)
+
+
+@dataclass
+class FakeScanner:
+    """Flags the EICAR test file as clamd does (the test signature matches only at the start of
+    a file); can be told to be unreachable."""
+
+    unavailable: bool = False
+    scanned: int = 0
+
+    async def scan(self, data: bytes) -> Verdict:
+        if self.unavailable:
+            msg = "clamd unreachable"
+            raise ScannerUnavailableError(msg)
+        self.scanned += 1
+        return Verdict.INFECTED if data.startswith(EICAR) else Verdict.CLEAN
+
+
+async def customer_headers(api: httpx2.AsyncClient) -> dict[str, str]:
+    """A new, signed-in customer, as request headers."""
+    email = new_email()
+    signup = await api.post(
+        "/auth/signup",
+        json={
+            "email": email,
+            "password": GOOD_PHRASE,
+            "full_name": "Customer",
+            "turnstile_token": "ok",
+        },
+    )
+    assert signup.status_code == 202, signup.text
+    response = await login(api, "/auth/login", email, GOOD_PHRASE)
+    assert response.status_code == 200, response.text
+    return bearer(response.json()["tokens"]["access_token"])

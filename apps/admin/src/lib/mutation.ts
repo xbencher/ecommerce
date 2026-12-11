@@ -10,6 +10,7 @@ import type { z } from "zod";
 
 import { adminApi } from "@/lib/admin-api";
 import { authConfig } from "@/lib/auth";
+import { toPaise } from "@/lib/money-input";
 
 interface Outcome<D> {
   readonly data?: D;
@@ -76,4 +77,18 @@ export function checked(form: FormData, name: string): boolean {
 
 export function all(form: FormData, name: string): string[] {
   return form.getAll(name).filter((value): value is string => typeof value === "string");
+}
+
+/** A rupee field: absent when the admin cannot see prices, null when left empty. */
+export function money(form: FormData, field: string): number | null | undefined {
+  if (!form.has(field)) return undefined;
+  const value = text(form, field);
+  if (value === "") return null;
+  return toPaise(value) ?? Number.NaN;
+}
+
+/** A whole number typed into a field; NaN (refused by the schema) when it is not one. */
+export function whole(form: FormData, field: string): number {
+  const value = text(form, field);
+  return /^\d{1,9}$/.test(value) ? Number(value) : Number.NaN;
 }
