@@ -25,6 +25,9 @@ log = structlog.get_logger(__name__)
 NAV_TAG: Final = "catalog:nav"
 CATALOG_TAG: Final = "catalog"
 REDIRECTS_TAG: Final = "redirects"
+# Every change to a visible product: pages listing products from anywhere in the catalog
+# (home, search, sitemaps) depend on this one tag instead of every category's.
+LISTINGS_TAG: Final = "catalog:listings"
 _UNIQUE_VIOLATION: Final = "23505"
 
 

@@ -129,6 +129,13 @@ describe("ProductCard", () => {
     );
     expect(notSale).not.toContain(">Sale<");
   });
+
+  it("keeps its shape without an image and marks starting prices", () => {
+    const html = renderToStaticMarkup(<ProductCard {...base} image={null} priceFrom />);
+    expect(html).not.toContain("<img");
+    expect(html).toContain('aria-hidden="true" class="aspect-[4/5]');
+    expect(html).toContain("From ₹12,500");
+  });
 });
 
 describe("Dialog and Drawer", () => {

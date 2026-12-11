@@ -559,6 +559,13 @@
       "CategoryPage": {
         "additionalProperties": false,
         "properties": {
+          "breadcrumbs": {
+            "items": {
+              "$ref": "#/components/schemas/NavCategory"
+            },
+            "title": "Breadcrumbs",
+            "type": "array"
+          },
           "category": {
             "$ref": "#/components/schemas/NavCategory"
           },
@@ -573,6 +580,13 @@
             "title": "Description",
             "type": "string"
           },
+          "facets": {
+            "items": {
+              "$ref": "#/components/schemas/Facet"
+            },
+            "title": "Facets",
+            "type": "array"
+          },
           "page": {
             "title": "Page",
             "type": "integer"
@@ -580,6 +594,16 @@
           "page_size": {
             "title": "Page Size",
             "type": "integer"
+          },
+          "price_bounds": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PriceBounds"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "products": {
             "items": {
@@ -598,15 +622,47 @@
         },
         "required": [
           "category",
+          "breadcrumbs",
           "description",
           "children",
           "products",
           "total",
           "page",
           "page_size",
+          "facets",
+          "price_bounds",
           "seo"
         ],
         "title": "CategoryPage",
+        "type": "object"
+      },
+      "CategoryTile": {
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "$ref": "#/components/schemas/NavCategory"
+          },
+          "image": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PublicImage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "product_count": {
+            "title": "Product Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "category",
+          "image",
+          "product_count"
+        ],
+        "title": "CategoryTile",
         "type": "object"
       },
       "CategoryUpdate": {
@@ -705,6 +761,75 @@
         "title": "ErrorResponse",
         "type": "object"
       },
+      "Facet": {
+        "additionalProperties": false,
+        "description": "A filterable attribute and the values present in a category, with product counts.",
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "values": {
+            "items": {
+              "$ref": "#/components/schemas/FacetValue"
+            },
+            "title": "Values",
+            "type": "array"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "kind",
+          "values"
+        ],
+        "title": "Facet",
+        "type": "object"
+      },
+      "FacetValue": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "hex_color": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hex Color"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "label",
+          "hex_color",
+          "count"
+        ],
+        "title": "FacetValue",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -716,6 +841,31 @@
           }
         },
         "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "HomePage": {
+        "additionalProperties": false,
+        "properties": {
+          "categories": {
+            "items": {
+              "$ref": "#/components/schemas/CategoryTile"
+            },
+            "title": "Categories",
+            "type": "array"
+          },
+          "new_arrivals": {
+            "items": {
+              "$ref": "#/components/schemas/ProductCard"
+            },
+            "title": "New Arrivals",
+            "type": "array"
+          }
+        },
+        "required": [
+          "categories",
+          "new_arrivals"
+        ],
+        "title": "HomePage",
         "type": "object"
       },
       "LivenessResponse": {
@@ -1045,6 +1195,25 @@
         "title": "PermissionInfo",
         "type": "object"
       },
+      "PriceBounds": {
+        "additionalProperties": false,
+        "properties": {
+          "max_minor": {
+            "title": "Max Minor",
+            "type": "integer"
+          },
+          "min_minor": {
+            "title": "Min Minor",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "min_minor",
+          "max_minor"
+        ],
+        "title": "PriceBounds",
+        "type": "object"
+      },
       "ProductAttributeIn": {
         "additionalProperties": false,
         "description": "Exactly one kind of value, matching the attribute's kind.",
@@ -1210,6 +1379,11 @@
       "ProductCard": {
         "additionalProperties": false,
         "properties": {
+          "category_id": {
+            "format": "uuid",
+            "title": "Category Id",
+            "type": "string"
+          },
           "compare_at_price_minor": {
             "anyOf": [
               {
@@ -1256,6 +1430,10 @@
             "title": "Price Minor",
             "type": "integer"
           },
+          "price_varies": {
+            "title": "Price Varies",
+            "type": "boolean"
+          },
           "slug": {
             "title": "Slug",
             "type": "string"
@@ -1274,12 +1452,14 @@
         },
         "required": [
           "id",
+          "category_id",
           "slug",
           "path",
           "name",
           "subtitle",
           "currency",
           "price_minor",
+          "price_varies",
           "compare_at_price_minor",
           "is_customizable",
           "image"
@@ -1633,9 +1813,19 @@
             "title": "Attributes",
             "type": "array"
           },
-          "care_html": {
-            "title": "Care Html",
-            "type": "string"
+          "breadcrumbs": {
+            "items": {
+              "$ref": "#/components/schemas/NavCategory"
+            },
+            "title": "Breadcrumbs",
+            "type": "array"
+          },
+          "care": {
+            "items": {
+              "$ref": "#/components/schemas/RichNode"
+            },
+            "title": "Care",
+            "type": "array"
           },
           "category": {
             "$ref": "#/components/schemas/NavCategory"
@@ -1655,9 +1845,12 @@
             "title": "Currency",
             "type": "string"
           },
-          "description_html": {
-            "title": "Description Html",
-            "type": "string"
+          "description": {
+            "items": {
+              "$ref": "#/components/schemas/RichNode"
+            },
+            "title": "Description",
+            "type": "array"
           },
           "id": {
             "format": "uuid",
@@ -1707,6 +1900,16 @@
             ],
             "title": "Published At"
           },
+          "rating": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Rating"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "related": {
             "items": {
               "$ref": "#/components/schemas/ProductCard"
@@ -1717,9 +1920,12 @@
           "seo": {
             "$ref": "#/components/schemas/SeoOut"
           },
-          "size_guide_html": {
-            "title": "Size Guide Html",
-            "type": "string"
+          "size_guide": {
+            "items": {
+              "$ref": "#/components/schemas/RichNode"
+            },
+            "title": "Size Guide",
+            "type": "array"
           },
           "slug": {
             "title": "Slug",
@@ -1754,11 +1960,12 @@
           "slug",
           "path",
           "category",
+          "breadcrumbs",
           "name",
           "subtitle",
-          "description_html",
-          "care_html",
-          "size_guide_html",
+          "description",
+          "care",
+          "size_guide",
           "currency",
           "price_minor",
           "compare_at_price_minor",
@@ -1769,6 +1976,7 @@
           "attributes",
           "images",
           "related",
+          "rating",
           "seo",
           "published_at",
           "updated_at"
@@ -2202,6 +2410,26 @@
         "title": "PublishProblem",
         "type": "object"
       },
+      "Rating": {
+        "additionalProperties": false,
+        "description": "Approved reviews only. Absent when there are none (no empty AggregateRating).",
+        "properties": {
+          "average": {
+            "title": "Average",
+            "type": "number"
+          },
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "average",
+          "count"
+        ],
+        "title": "Rating",
+        "type": "object"
+      },
       "ReadinessChecks": {
         "additionalProperties": false,
         "properties": {
@@ -2325,6 +2553,98 @@
         "title": "Reorder",
         "type": "object"
       },
+      "RichNode": {
+        "additionalProperties": false,
+        "description": "One node of rich text. `text` only on text nodes, `href` only on links, `level` (2-4)\nonly on headings, `align` only on table cells.",
+        "properties": {
+          "align": {
+            "anyOf": [
+              {
+                "enum": [
+                  "left",
+                  "center",
+                  "right"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Align"
+          },
+          "children": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/RichNode"
+            },
+            "title": "Children",
+            "type": "array"
+          },
+          "href": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Href"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          },
+          "type": {
+            "enum": [
+              "paragraph",
+              "heading",
+              "bullet_list",
+              "ordered_list",
+              "list_item",
+              "blockquote",
+              "rule",
+              "table",
+              "table_head",
+              "table_body",
+              "table_row",
+              "table_header",
+              "table_cell",
+              "text",
+              "strong",
+              "emphasis",
+              "link",
+              "line_break"
+            ],
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "title": "RichNode",
+        "type": "object"
+      },
       "RoleInfo": {
         "additionalProperties": false,
         "properties": {
@@ -2350,6 +2670,43 @@
           "permissions"
         ],
         "title": "RoleInfo",
+        "type": "object"
+      },
+      "SearchPage": {
+        "additionalProperties": false,
+        "properties": {
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "page_size": {
+            "title": "Page Size",
+            "type": "integer"
+          },
+          "products": {
+            "items": {
+              "$ref": "#/components/schemas/ProductCard"
+            },
+            "title": "Products",
+            "type": "array"
+          },
+          "query": {
+            "title": "Query",
+            "type": "string"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "query",
+          "products",
+          "total",
+          "page",
+          "page_size"
+        ],
+        "title": "SearchPage",
         "type": "object"
       },
       "SeoIn": {
@@ -2610,6 +2967,73 @@
           "turnstile_token"
         ],
         "title": "SignupRequest",
+        "type": "object"
+      },
+      "SitemapEntry": {
+        "additionalProperties": false,
+        "properties": {
+          "images": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Images",
+            "type": "array"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "updated_at",
+          "images"
+        ],
+        "title": "SitemapEntry",
+        "type": "object"
+      },
+      "SitemapIndex": {
+        "additionalProperties": false,
+        "properties": {
+          "categories": {
+            "items": {
+              "$ref": "#/components/schemas/SitemapEntry"
+            },
+            "title": "Categories",
+            "type": "array"
+          },
+          "product_pages": {
+            "title": "Product Pages",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "categories",
+          "product_pages"
+        ],
+        "title": "SitemapIndex",
+        "type": "object"
+      },
+      "SitemapProducts": {
+        "additionalProperties": false,
+        "properties": {
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/SitemapEntry"
+            },
+            "title": "Entries",
+            "type": "array"
+          }
+        },
+        "required": [
+          "entries"
+        ],
+        "title": "SitemapProducts",
         "type": "object"
       },
       "StatusChange": {
@@ -8756,6 +9180,89 @@
               "title": "Page",
               "type": "integer"
             }
+          },
+          {
+            "in": "query",
+            "name": "f",
+            "required": false,
+            "schema": {
+              "default": [],
+              "items": {
+                "maxLength": 130,
+                "pattern": "^[a-z][a-z0-9_]*:[a-z0-9]+(-[a-z0-9]+)*$",
+                "type": "string"
+              },
+              "maxItems": 20,
+              "title": "F",
+              "type": "array"
+            }
+          },
+          {
+            "in": "query",
+            "name": "price_min",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 10000000000,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Price Min"
+            }
+          },
+          {
+            "in": "query",
+            "name": "price_max",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 10000000000,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Price Max"
+            }
+          },
+          {
+            "in": "query",
+            "name": "customizable",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Customizable"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "default": "newest",
+              "enum": [
+                "newest",
+                "price_asc",
+                "price_desc"
+              ],
+              "title": "Sort",
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -8801,6 +9308,47 @@
           }
         },
         "summary": "A visible category and one page of its visible products",
+        "tags": [
+          "catalog"
+        ]
+      }
+    },
+    "/catalog/home": {
+      "get": {
+        "operationId": "home_catalog_home_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HomePage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "summary": "Home page: categories, new arrivals",
         "tags": [
           "catalog"
         ]
@@ -8981,6 +9529,188 @@
           }
         },
         "summary": "Where an old storefront path moved",
+        "tags": [
+          "catalog"
+        ]
+      }
+    },
+    "/catalog/search": {
+      "get": {
+        "operationId": "search_catalog_search_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": true,
+            "schema": {
+              "maxLength": 100,
+              "minLength": 2,
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "maximum": 20,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "summary": "Search visible products by words in their name, subtitle or description",
+        "tags": [
+          "catalog"
+        ]
+      }
+    },
+    "/catalog/sitemap": {
+      "get": {
+        "operationId": "sitemap_index_catalog_sitemap_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SitemapIndex"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "summary": "Sitemap data: category paths and how many product pages follow",
+        "tags": [
+          "catalog"
+        ]
+      }
+    },
+    "/catalog/sitemap/products": {
+      "get": {
+        "operationId": "sitemap_products_catalog_sitemap_products_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "maximum": 1000,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SitemapProducts"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "summary": "Sitemap data: one page of product paths with their images",
         "tags": [
           "catalog"
         ]

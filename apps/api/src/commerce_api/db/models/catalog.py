@@ -5,6 +5,7 @@ from sqlalchemy import (
     BigInteger,
     Boolean,
     CheckConstraint,
+    Computed,
     ForeignKey,
     ForeignKeyConstraint,
     Index,
@@ -15,6 +16,7 @@ from sqlalchemy import (
     UniqueConstraint,
     text,
 )
+from sqlalchemy.dialects.postgresql import TSVECTOR
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.sql.naming import conv
 
@@ -128,6 +130,13 @@ class Product(UUIDPrimaryKey, Timestamps, SoftDelete, Base):
             postgresql_where=text("deleted_at IS NULL"),
         ),
         Index("ix_products_category_status", "category_id", "status"),
+        Index("ix_products_search_vector", "search_vector", postgresql_using="gin"),
+        Index(
+            "ix_products_name_trgm",
+            "name",
+            postgresql_using="gin",
+            postgresql_ops={"name": "extensions.gin_trgm_ops"},
+        ),
     )
 
     category_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("categories.id", ondelete="RESTRICT"))
@@ -152,6 +161,17 @@ class Product(UUIDPrimaryKey, Timestamps, SoftDelete, Base):
     lead_time_days: Mapped[int] = mapped_column(Integer, server_default=text("0"))
     hsn_code: Mapped[str | None] = mapped_column(String(8))
     gst_rate_bps: Mapped[int] = mapped_column(Integer, server_default=text("0"))
+    # Maintained by Postgres (migration 0004); never loaded unless a query asks for it.
+    search_vector: Mapped[str] = mapped_column(
+        TSVECTOR,
+        Computed(
+            "setweight(to_tsvector('english'::regconfig, name), 'A') || "
+            "setweight(to_tsvector('english'::regconfig, coalesce(subtitle, '')), 'B') || "
+            "setweight(to_tsvector('english'::regconfig, description), 'C')",
+            persisted=True,
+        ),
+        deferred=True,
+    )
 
     variants: Mapped[list["ProductVariant"]] = relationship(
         back_populates="product", lazy="raise", order_by="ProductVariant.position"

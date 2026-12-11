@@ -61,6 +61,14 @@ class Settings(BaseSettings):
         tuple[IPNetwork, ...], NoDecode, BeforeValidator(_split_origins)
     ] = ()
 
+    # Storefront servers (web containers) whose catalog reads without a forwarded shopper IP
+    # are page-cache fills, rate-limited as one budget instead of as a single shopper.
+    STOREFRONT_IPS: Annotated[
+        tuple[ipaddress.IPv4Address | ipaddress.IPv6Address, ...],
+        NoDecode,
+        BeforeValidator(_split_origins),
+    ] = ()
+
     # Object storage (Cloudflare R2 in production; any S3-compatible server locally).
     S3_ENDPOINT_URL: AnyHttpUrl
     S3_REGION: Annotated[str, Field(min_length=1, max_length=32)] = "auto"
@@ -70,6 +78,10 @@ class Settings(BaseSettings):
     MEDIA_BUCKET: Annotated[str, Field(pattern=r"^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$")]
     # Where that bucket is served from (R2 custom domain behind the Cloudflare CDN).
     MEDIA_PUBLIC_BASE_URL: AnyHttpUrl
+
+    @property
+    def storefront_ips(self) -> frozenset[str]:
+        return frozenset(str(address) for address in self.STOREFRONT_IPS)
 
     @model_validator(mode="after")
     def _validate_urls(self) -> Self:

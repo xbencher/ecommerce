@@ -18,7 +18,6 @@ dependencies = [
     "uvicorn[standard]==0.55.0",
     "boto3==1.44.18",
     "pillow==13.0.0",
-    "nh3==0.3.8",
     "markdown-it-py==4.3.0",
     "arq==0.28.0",
 ]

@@ -27,9 +27,11 @@ ARG ADMIN_URL=http://localhost:3001
 ARG API_INTERNAL_URL=http://api:8000
 # Turnstile site keys are public by design (they are rendered into the page).
 ARG TURNSTILE_SITE_KEY
+# "cloudflare" behind the Cloudflare zone (edge image resizing); empty locally.
+ARG IMAGE_CDN=
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 \
     BRAND_NAME=${BRAND_NAME} SITE_URL=${SITE_URL} ADMIN_URL=${ADMIN_URL} API_INTERNAL_URL=${API_INTERNAL_URL} \
-    TURNSTILE_SITE_KEY=${TURNSTILE_SITE_KEY}
+    TURNSTILE_SITE_KEY=${TURNSTILE_SITE_KEY} IMAGE_CDN=${IMAGE_CDN}
 COPY . .
 RUN test -n "${APP}" && pnpm --filter "@repo/${APP}" build
 

@@ -6,14 +6,18 @@ from fastapi import APIRouter, Depends, Path, Query, status
 from commerce_api.auth.deps import Db, Res
 from commerce_api.auth.routes_common import ERROR, Responses
 from commerce_api.catalog import public
-from commerce_api.catalog.deps import public_read
+from commerce_api.catalog.deps import public_read, search_limit
 from commerce_api.catalog.public_schemas import (
     CategoryPage,
+    HomePage,
     Navigation,
     ProductPageOut,
     RedirectOut,
+    SearchPage,
+    SitemapIndex,
+    SitemapProducts,
 )
-from commerce_api.catalog.schemas import ProductSlug, Slug
+from commerce_api.catalog.schemas import ListingQuery, ProductSlug, SearchText, Slug
 
 router = APIRouter(prefix="/catalog", dependencies=[Depends(public_read)])
 
@@ -40,12 +44,52 @@ async def navigation(db: Db, resources: Res) -> Navigation:
     summary="A visible category and one page of its visible products",
 )
 async def category_page(
-    slug: CategorySlug,
+    slug: CategorySlug, query: Annotated[ListingQuery, Query()], db: Db, resources: Res
+) -> CategoryPage:
+    return await public.category_page(db, resources, slug, public.Listing.of(query))
+
+
+@router.get("/home", tags=_TAGS, responses=ERRORS, summary="Home page: categories, new arrivals")
+async def home(db: Db, resources: Res) -> HomePage:
+    return await public.home(db, resources)
+
+
+@router.get(
+    "/search",
+    tags=_TAGS,
+    responses=ERRORS,
+    dependencies=[Depends(search_limit)],
+    summary="Search visible products by words in their name, subtitle or description",
+)
+async def search(
+    q: Annotated[SearchText, Query()],
     db: Db,
     resources: Res,
-    page: Annotated[int, Query(ge=1, le=public.MAX_PAGE)] = 1,
-) -> CategoryPage:
-    return await public.category_page(db, resources, slug, page)
+    page: Annotated[int, Query(ge=1, le=public.SEARCH_MAX_PAGE)] = 1,
+) -> SearchPage:
+    return await public.search(db, resources, q, page)
+
+
+@router.get(
+    "/sitemap",
+    tags=_TAGS,
+    responses=ERRORS,
+    summary="Sitemap data: category paths and how many product pages follow",
+)
+async def sitemap_index(db: Db, resources: Res) -> SitemapIndex:
+    return await public.sitemap_index(db, resources)
+
+
+@router.get(
+    "/sitemap/products",
+    tags=_TAGS,
+    responses=ERRORS,
+    summary="Sitemap data: one page of product paths with their images",
+)
+async def sitemap_products(
+    db: Db, resources: Res, page: Annotated[int, Query(ge=1, le=1_000)] = 1
+) -> SitemapProducts:
+    return await public.sitemap_products(db, resources, page)
 
 
 @router.get(

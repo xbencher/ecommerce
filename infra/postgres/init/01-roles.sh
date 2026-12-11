@@ -18,6 +18,12 @@ GRANT CONNECT ON DATABASE :"db" TO commerce_app;
 
 REVOKE ALL ON SCHEMA public FROM PUBLIC;
 ALTER SCHEMA public OWNER TO commerce_migrator;
+-- Extensions need a superuser, so they are created here (the migrator only checks for them)
+-- in their own schema: `public` holds only what migrations create. Always used qualified.
+CREATE SCHEMA IF NOT EXISTS extensions;
+REVOKE ALL ON SCHEMA extensions FROM PUBLIC;
+GRANT USAGE ON SCHEMA extensions TO commerce_migrator, commerce_app;
+CREATE EXTENSION IF NOT EXISTS pg_trgm SCHEMA extensions;  -- trigram search (migration 0004)
 GRANT USAGE ON SCHEMA public TO commerce_app;
 
 ALTER DEFAULT PRIVILEGES FOR ROLE commerce_migrator IN SCHEMA public

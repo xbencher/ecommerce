@@ -18,6 +18,7 @@ import {
   themes,
   type PaletteName,
 } from "@repo/ui/tokens";
+import { ToastProvider } from "@repo/ui/toast";
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -341,7 +342,9 @@ export default function StyleguidePage(): ReactNode {
       </Section>
 
       <Section id="overlays" title="Dialog, drawer and toast">
-        <ThemePanels>{(theme) => <InteractiveDemos theme={theme} />}</ThemePanels>
+        <ToastProvider>
+          <ThemePanels>{(theme) => <InteractiveDemos theme={theme} />}</ThemePanels>
+        </ToastProvider>
       </Section>
     </main>
   );

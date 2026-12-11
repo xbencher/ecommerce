@@ -56,6 +56,9 @@ ORDER_MISMATCH: Final = Problem(
 CATEGORY_SLUG_TAKEN: Final = Problem(
     _409, "slug_taken", "Another category already uses this URL slug."
 )
+CATEGORY_SLUG_RESERVED: Final = Problem(
+    _422, "slug_reserved", "This URL slug is used by a storefront page; choose another."
+)
 CATEGORY_CYCLE: Final = Problem(_422, "category_cycle", "A category cannot be moved inside itself.")
 CATEGORY_TOO_DEEP: Final = Problem(
     _422, "category_too_deep", "Categories nest at most {levels} levels."

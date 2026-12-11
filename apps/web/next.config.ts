@@ -4,6 +4,17 @@ import type { NextConfig } from "next";
 
 const isProduction = process.env.NODE_ENV === "production";
 
+/**
+ * Image delivery (ADR 0012). Behind Cloudflare (`IMAGE_CDN=cloudflare`) next/image builds
+ * Image Transformations URLs: resizing and AVIF/WebP happen at the edge, next to the cached
+ * R2 objects, never on the origin. Without it (local stacks) images are served as uploaded:
+ * already re-encoded by the API, just not resized.
+ */
+const images: NextConfig["images"] =
+  process.env["IMAGE_CDN"] === "cloudflare"
+    ? { loader: "custom", loaderFile: "./src/lib/image-loader.ts" }
+    : { unoptimized: true };
+
 // Baseline headers; the nonce-based Content-Security-Policy is added in CP-11.
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
@@ -24,7 +35,14 @@ const config: NextConfig = {
   reactStrictMode: true,
   typedRoutes: true,
   transpilePackages: ["@repo/api-client", "@repo/auth", "@repo/ui"],
-  images: { formats: ["image/avif", "image/webp"] },
+  // Catalog pages are cached data (`"use cache"` + tags), revalidated by the admin webhook.
+  cacheComponents: true,
+  partialPrefetching: true,
+  cacheLife: {
+    // Admin edits expire tagged entries at once (webhook); time-based refresh is a backstop.
+    catalog: { stale: 300, revalidate: 3600, expire: 86_400 },
+  },
+  images,
   headers: () => Promise.resolve([{ source: "/:path*", headers: securityHeaders }]),
 };
 

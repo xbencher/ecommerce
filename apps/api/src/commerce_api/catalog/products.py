@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from commerce_api.catalog.cache import schedule_invalidation
 from commerce_api.catalog.categories import live_category
 from commerce_api.catalog.common import (
+    LISTINGS_TAG,
     REDIRECTS_TAG,
     Ctx,
     add_redirect,
@@ -97,8 +98,13 @@ async def live_product(db: AsyncSession, product_id: uuid.UUID, *, lock: bool = 
 
 
 def visibility_tags(product: Product, *category_ids: uuid.UUID) -> tuple[str, ...]:
-    """Pages that show this product: its own and its categories' listings."""
-    return (product_tag(product.id), *(category_tag(c) for c in {*category_ids}))
+    """Pages that show this product: its own, its categories' listings and catalog-wide
+    listings."""
+    return (
+        product_tag(product.id),
+        *(category_tag(c) for c in {*category_ids}),
+        LISTINGS_TAG,
+    )
 
 
 # ---------------------------------------------------------------------------------------------

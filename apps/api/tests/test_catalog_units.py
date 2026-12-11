@@ -18,7 +18,7 @@ from commerce_api.catalog.cache import cached, invalidate
 from commerce_api.catalog.product_links import _fits
 from commerce_api.catalog.products import _escape_like
 from commerce_api.catalog.schemas import ProductAttributeIn
-from commerce_api.catalog.text import render_markdown
+from commerce_api.catalog.text import RichNode, rich_text, safe_href
 from commerce_api.db.enums import AttributeKind
 from commerce_api.media import storage
 from commerce_api.media.images import (
@@ -33,32 +33,73 @@ from tests.support import image_bytes
 # ================================================================ rich text
 
 
+def _walk(nodes: list[RichNode]) -> list[RichNode]:
+    return [n for node in nodes for n in (node, *_walk(node.children))]
+
+
 @pytest.mark.parametrize(
-    ("source", "absent"),
+    "source",
     [
-        ("<script>alert(1)</script>", "<script"),
-        ('<img src=x onerror="alert(1)">', "<img"),
-        # Refused link targets stay as inert text: no anchor is ever produced.
-        ("[click](javascript:alert(1))", "<a"),
-        ("[data](data:text/html;base64,PHNjcmlwdD4=)", "href="),
-        ('<a href="javascript:alert(1)">x</a>', "<a"),
-        ("![pixel](https://tracker.example/p.gif)", "<img"),
-        ("# Title", "<h1"),
+        "<script>alert(1)</script>",
+        '<img src=x onerror="alert(1)">',
+        "[click](javascript:alert(1))",
+        "[data](data:text/html;base64,PHNjcmlwdD4=)",
+        '<a href="javascript:alert(1)">x</a>',
+        "[proto](//evil.example/x)",
+        "[plain](http://example.com)",
+        "![pixel](https://tracker.example/p.gif)",
     ],
 )
-def test_markdown_never_emits_unsafe_markup(source: str, absent: str) -> None:
-    assert absent not in render_markdown(source)
+def test_rich_text_never_produces_unsafe_links_or_markup(source: str) -> None:
+    nodes = _walk(rich_text(source))
+    # Raw HTML and refused links survive only as inert text; images become their alt text.
+    assert {n.type for n in nodes} <= {"paragraph", "text"}
+    assert all(n.href is None for n in nodes)
 
 
-def test_markdown_keeps_the_allowed_structure() -> None:
-    html = render_markdown(
-        "## Care\n\n- Dry clean only\n- **Never** tumble dry\n\n"
-        "| Size | cm |\n|---|---|\n| S | 90 |\n\n[Atelier](https://example.com/atelier)"
+@pytest.mark.parametrize(
+    ("href", "expected"),
+    [
+        ("https://example.com/a", "https://example.com/a"),
+        ("mailto:atelier@example.com", "mailto:atelier@example.com"),
+        ("/care", "/care"),
+        ("//evil.example", None),
+        ("/\\evil.example", None),
+        ("http://example.com", None),
+        ("javascript:alert(1)", None),
+    ],
+)
+def test_safe_href(href: str, expected: str | None) -> None:
+    assert safe_href(href) == expected
+
+
+def test_backslash_paths_stay_on_this_site() -> None:
+    # Browsers read "/\\host" as "//host"; markdown-it percent-encodes the backslash first.
+    links = [n.href for n in _walk(rich_text("[x](/\\evil.example)")) if n.type == "link"]
+    assert links == ["/%5Cevil.example"]
+
+
+def test_rich_text_keeps_the_allowed_structure() -> None:
+    nodes = rich_text(
+        "# Title\n\n## Care\n\n- Dry clean only\n- **Never** tumble dry\n\n"
+        "| Size | cm |\n|:---|---:|\n| S | 90 |\n\n"
+        "[Atelier](https://example.com/atelier) · [Care](/care) · "
+        "[Mail](mailto:atelier@example.com)"
     )
-    assert "<h2>Care</h2>" in html
-    assert "<li><strong>Never</strong> tumble dry</li>" in html
-    assert "<table>" in html
-    assert '<a href="https://example.com/atelier" rel="noopener noreferrer nofollow">' in html
+    kinds = [n.type for n in nodes]
+    assert kinds == ["heading", "heading", "bullet_list", "table", "paragraph"]
+    # The page title is the only h1: Markdown headings start at h2.
+    assert [n.level for n in nodes[:2]] == [2, 2]
+    items = nodes[2].children
+    assert [c.type for c in items[1].children] == ["strong", "text"]
+    cells = [n for n in _walk([nodes[3]]) if n.type in {"table_header", "table_cell"}]
+    assert [c.align for c in cells] == ["left", "right", "left", "right"]
+    links = [n.href for n in _walk([nodes[4]]) if n.type == "link"]
+    assert links == ["https://example.com/atelier", "/care", "mailto:atelier@example.com"]
+
+
+def test_rich_text_of_empty_source_is_empty() -> None:
+    assert rich_text("") == []
 
 
 # ================================================================ images

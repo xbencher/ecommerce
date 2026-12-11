@@ -11,10 +11,7 @@ interface ErrorPageProps {
 /** Generic message only: error details stay in server logs, referenced by digest. */
 export default function ErrorPage({ error, reset }: ErrorPageProps): ReactNode {
   return (
-    <main
-      id="main"
-      className="mx-auto flex min-h-dvh max-w-2xl flex-col justify-center gap-6 px-6 py-24"
-    >
+    <main id="main" className="mx-auto flex max-w-2xl flex-col justify-center gap-6 px-6 py-24">
       <h1 className="text-4xl">Something went wrong</h1>
       <p className="text-fg-muted">
         Please try again. If the problem persists, contact our concierge.

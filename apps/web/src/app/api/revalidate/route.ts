@@ -10,8 +10,6 @@ import {
   verifyRevalidation,
 } from "@/lib/revalidation";
 
-export const dynamic = "force-dynamic";
-
 const NO_STORE = { "Cache-Control": "no-store" };
 
 function reply(status: number, body: Record<string, unknown>): Response {

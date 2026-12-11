@@ -1,5 +1,6 @@
 """Route dependencies: every admin catalog call is authenticated, permission-checked and
-rate-limited per admin; every public call is rate-limited per client IP."""
+rate-limited per admin; every public call is rate-limited per client IP, except the
+storefront server's own cache fills, which have their own (larger) budget."""
 
 from collections.abc import Awaitable, Callable
 from typing import Annotated, Final
@@ -18,9 +19,12 @@ from commerce_api.resources import Resources
 ADMIN_READ: Final = Limit("catalog-admin-read", 1200, 60)
 ADMIN_WRITE: Final = Limit("catalog-admin-write", 300, 60)
 MEDIA_UPLOAD: Final = Limit("catalog-media-upload", 60, 600)
-# The storefront renders server-side, so render traffic shares the web container's budget;
-# Redis and the Next.js data cache sit in front of the database for it (ADR 0011).
+# Direct callers and shopper-driven reads the storefront forwards (search), per client IP.
 PUBLIC_READ: Final = Limit("catalog-public-read", 1200, 60)
+# The storefront server filling its page cache (no shopper IP forwarded): one shared budget,
+# sized for a full crawl of the catalog, still bounding a runaway renderer (ADR 0012).
+STOREFRONT_RENDER: Final = Limit("catalog-storefront-render", 12_000, 60)
+SEARCH: Final = Limit("catalog-search", 60, 60)
 
 CtxDependency = Callable[[AccessClaims, AsyncSession, Resources, RequestMeta], Awaitable[Ctx]]
 
@@ -46,7 +50,16 @@ def admin_ctx(permission: str, limit: Limit) -> CtxDependency:
 
 
 async def public_read(meta: Meta, resources: Res) -> None:
-    await RateLimiter(resources.redis).hit(PUBLIC_READ, meta.ip or "unknown")
+    limiter = RateLimiter(resources.redis)
+    if meta.ip is not None and meta.ip in resources.settings.storefront_ips:
+        await limiter.hit(STOREFRONT_RENDER, meta.ip)
+    else:
+        await limiter.hit(PUBLIC_READ, meta.ip or "unknown")
+
+
+async def search_limit(meta: Meta, resources: Res) -> None:
+    """On top of `public_read`: searches are uncacheable per shopper and cost more."""
+    await RateLimiter(resources.redis).hit(SEARCH, meta.ip or "unknown")
 
 
 CategoriesRead = Annotated[Ctx, Depends(admin_ctx("categories:read", ADMIN_READ))]

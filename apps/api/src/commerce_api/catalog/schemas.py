@@ -403,3 +403,27 @@ class ProductFilters(_In):
     status: StatusFilter | None = None
     page: Annotated[int, Field(ge=1, le=10_000)] = 1
     page_size: Annotated[int, Field(ge=1, le=100)] = 25
+
+
+# ---------------------------------------------------------------- storefront queries
+
+FilterParam = Annotated[
+    str,
+    StringConstraints(pattern=r"^[a-z][a-z0-9_]*:[a-z0-9]+(-[a-z0-9]+)*$", max_length=130),
+]
+Sort = Literal["newest", "price_asc", "price_desc"]
+
+
+class ListingQuery(_In):
+    """Query string of a storefront category listing. `f` holds `attribute:value` codes,
+    e.g. `f=colour:noir&f=material:silk`."""
+
+    page: Annotated[int, Field(ge=1, le=500)] = 1
+    f: Annotated[list[FilterParam], Field(max_length=20)] = []
+    price_min: Minor | None = None
+    price_max: Minor | None = None
+    customizable: bool | None = None
+    sort: Sort = "newest"
+
+
+SearchText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=100)]

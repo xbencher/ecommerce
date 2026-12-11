@@ -81,6 +81,40 @@ model (the API writes with its own key; everyone else can only read). It is publ
 The integration tests use an in-memory store, not SeaweedFS, so they need only Postgres and
 Redis.
 
+## Storefront search extension (`pg_trgm`)
+
+New databases get `pg_trgm` from `infra/postgres/init/01-roles.sh`, which runs as the superuser on
+first start and installs it in a dedicated `extensions` schema. CI's Postgres runs the same
+script. A database created **before CP-5** needs this once, as the superuser, before migration
+`0004_product_search` (the migration stops with a clear error until it is done):
+
+```sh
+docker compose exec postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' <<'SQL'
+CREATE SCHEMA IF NOT EXISTS extensions;
+REVOKE ALL ON SCHEMA extensions FROM PUBLIC;
+GRANT USAGE ON SCHEMA extensions TO commerce_app, commerce_migrator;
+CREATE EXTENSION IF NOT EXISTS pg_trgm SCHEMA extensions;
+-- If it was already installed in public: ALTER EXTENSION pg_trgm SET SCHEMA extensions;
+SQL
+docker compose up -d migrate
+```
+
+Repeat it for each `*_test` database. On a managed Postgres, ask the provider to enable `pg_trgm`
+in the `extensions` schema.
+
+## Storefront pages and caching
+
+- Catalog pages render on their first request and are then served from the cache until an admin
+  change expires their tags. To see a change straight away without the admin, run the API's
+  `invalidate()` for the tag (it drops the API cache and queues the webhook).
+- Builds never contact the API. A build log listing `/_` and `/_/_` is expected: those are the
+  placeholder shells.
+- Refined listing URLs (`?f=`, `?sort=` and so on) carry `X-Robots-Tag: noindex, follow`. That is
+  intended.
+- Lighthouse locally: the web container answers on `http://127.0.0.1:3000` (IPv4). Use a pinned
+  release older than seven days, e.g.
+  `npx lighthouse@13.7.0 http://127.0.0.1:3000/bandanas --form-factor=mobile`.
+
 ## Integration tests against live services
 
 The database tests **reset** their target, so it must be a dedicated database whose name ends

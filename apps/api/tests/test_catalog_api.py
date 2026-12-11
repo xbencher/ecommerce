@@ -1,6 +1,7 @@
 """Catalog admin and storefront API end to end, against live Postgres and Redis. Media goes to
 an in-memory bucket. Every test builds its own categories and products with unique slugs."""
 
+import json
 import uuid
 from collections.abc import AsyncIterator
 from dataclasses import dataclass
@@ -15,11 +16,19 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 
 from commerce_api.authz.permissions import PERMISSION_KEYS
 from commerce_api.catalog.cache import REVALIDATE_JOB
-from commerce_api.db.models import AuditLog, Permission, Product, Role, RolePermission
+from commerce_api.db.models import (
+    AuditLog,
+    Permission,
+    Product,
+    Review,
+    Role,
+    RolePermission,
+    User,
+)
 from commerce_api.media.images import MAX_UPLOAD_BYTES
 from commerce_api.settings import Settings
 from tests.conftest import make_settings
-from tests.support import MemoryStorage, Running, admin_headers, image_bytes
+from tests.support import MemoryStorage, Running, admin_headers, image_bytes, new_email
 
 JsonDict = dict[str, object]
 
@@ -137,7 +146,13 @@ async def _fixture(admin: Admin) -> Fixture:
         "POST",
         "/attributes",
         201,
-        json={"code": _code("colour"), "name": "Colour", "kind": "color", "is_variant_axis": True},
+        json={
+            "code": _code("colour"),
+            "name": "Colour",
+            "kind": "color",
+            "is_variant_axis": True,
+            "is_filterable": True,
+        },
     )
     for code, hex_color in (("noir", "#111111"), ("ivory", "#f4efe6")):
         colour = await admin.json(
@@ -150,7 +165,12 @@ async def _fixture(admin: Admin) -> Fixture:
         "POST",
         "/attributes",
         201,
-        json={"code": _code("material"), "name": "Material", "kind": "select"},
+        json={
+            "code": _code("material"),
+            "name": "Material",
+            "kind": "select",
+            "is_filterable": True,
+        },
     )
     material = await admin.json(
         "POST",
@@ -266,6 +286,9 @@ async def test_category_tree_rules_and_slug_redirect(
     # Duplicate slug.
     taken = await admin.error("POST", "/categories", 409, json={"slug": root["slug"], "name": "X"})
     assert taken == "slug_taken"
+    # Slugs the storefront routes itself are refused.
+    reserved = await admin.error("POST", "/categories", 422, json={"slug": "search", "name": "X"})
+    assert reserved == "slug_reserved"
     # Required fields cannot be cleared, and stale edits are refused.
     cleared = await admin.error(
         "PATCH",
@@ -414,9 +437,10 @@ async def test_publish_checks_then_storefront_and_redirects(
     page = await api.get(page_path)
     assert page.status_code == 200, page.text
     body = page.json()
-    # Markdown rendered; raw HTML in the source never becomes markup.
-    assert "<strong>silk</strong>" in body["description_html"]
-    assert "<script>" not in body["description_html"]
+    # Markdown arrives as typed nodes; raw HTML in the source is only ever text.
+    description = json.dumps(body["description"])
+    assert '{"type": "strong"' in description
+    assert '"type": "link"' not in description
     assert body["attributes"] == [
         {"code": fx.material["code"], "name": "Material", "values": ["Silk"]}
     ]
@@ -771,3 +795,236 @@ async def test_seo_overrides(api: httpx2.AsyncClient, engine: AsyncEngine) -> No
     assert page.json()["seo"]["meta_title"] == "Silk carré"
     cleared = await admin.json("PUT", path, json={})
     assert cleared["meta_title"] is None
+
+
+# ================================================================ storefront listing, search
+
+
+def _codes(page: JsonDict) -> list[str]:
+    return [str(card["slug"]) for card in rows(page["products"])]
+
+
+async def _storefront(api: httpx2.AsyncClient, path: str, **params: str | list[str]) -> JsonDict:
+    response = await api.get(f"/catalog{path}", params=params)
+    assert response.status_code == 200, response.text
+    body: JsonDict = response.json()
+    return body
+
+
+async def test_category_listing_filters_facets_and_sorting(
+    api: httpx2.AsyncClient, engine: AsyncEngine
+) -> None:
+    admin = await _admin(api, engine)
+    fx = await _fixture(admin)
+    sub = await admin.json(
+        "POST",
+        "/categories",
+        201,
+        json={"slug": _slug("twill"), "name": "Twill", "parent_id": fx.category_id},
+    )
+    await admin.call(
+        "PUT",
+        f"/categories/{sub['id']}/attributes",
+        json={
+            "attributes": [
+                {"attribute_id": fx.colour["id"]},
+                {"attribute_id": fx.material["id"], "is_required": True},
+            ]
+        },
+    )
+    first, second, third = [await _publishable(admin, fx) for _ in range(3)]
+    # The second also comes in ivory, cheaper, and can be customised.
+    await admin.call(
+        "POST",
+        f"/products/{second['id']}/variants",
+        201,
+        json={
+            "sku": f"CAR-{uuid.uuid4().hex[:8].upper()}",
+            "price_minor": 3_000_000,
+            "options": [{"attribute_id": fx.colour["id"], "value_id": fx.colour_value(1)}],
+        },
+    )
+    second = await admin.json("GET", f"/products/{second['id']}")
+    second = await admin.json(
+        "PATCH",
+        f"/products/{second['id']}",
+        json={"is_customizable": True, "expected_updated_at": second["updated_at"]},
+    )
+    # The third lives in the subcategory.
+    await admin.json(
+        "PATCH",
+        f"/products/{third['id']}",
+        json={"category_id": sub["id"], "expected_updated_at": third["updated_at"]},
+    )
+    for product in (first, second, third):
+        await _publish(admin, await admin.json("GET", f"/products/{product['id']}"))
+
+    slug = str(fx.category["slug"])
+    colour, material = str(fx.colour["code"]), str(fx.material["code"])
+    page = await _storefront(api, f"/categories/{slug}")
+    # Subcategory products are listed with their parent's.
+    assert page["total"] == 3
+    assert [c["slug"] for c in rows(page["breadcrumbs"])] == [slug]
+    assert [c["slug"] for c in rows(page["children"])] == [sub["slug"]]
+    facets = {str(f["code"]): rows(f["values"]) for f in rows(page["facets"])}
+    assert {(v["code"], v["count"]) for v in facets[colour]} == {("noir", 3), ("ivory", 1)}
+    assert [(v["code"], v["count"]) for v in facets[material]] == [("silk", 3)]
+    assert page["price_bounds"] == {"min_minor": 3_000_000, "max_minor": 4_500_000}
+    card = next(c for c in rows(page["products"]) if c["id"] == second["id"])
+    assert (card["price_minor"], card["price_varies"]) == (3_000_000, True)
+
+    ivory = f"{colour}:ivory"
+    assert _codes(await _storefront(api, f"/categories/{slug}", f=ivory)) == [second["slug"]]
+    # Values of one attribute are alternatives; different attributes all apply.
+    either = await _storefront(api, f"/categories/{slug}", f=[ivory, f"{colour}:noir"])
+    assert either["total"] == 3
+    both = await _storefront(api, f"/categories/{slug}", f=[ivory, f"{material}:silk"])
+    assert _codes(both) == [second["slug"]]
+    # Unknown codes are ignored rather than emptying the page.
+    assert (await _storefront(api, f"/categories/{slug}", f="nope:x"))["total"] == 3
+
+    cheapest = await _storefront(api, f"/categories/{slug}", sort="price_asc")
+    assert _codes(cheapest)[0] == second["slug"]
+    priciest = await _storefront(api, f"/categories/{slug}", sort="price_desc")
+    assert _codes(priciest)[-1] == second["slug"]
+    capped = await _storefront(api, f"/categories/{slug}", price_max="3500000")
+    assert _codes(capped) == [second["slug"]]
+    floor = await _storefront(api, f"/categories/{slug}", price_min="4000000")
+    assert floor["total"] == 2
+    custom = await _storefront(api, f"/categories/{slug}", customizable="true")
+    assert _codes(custom) == [second["slug"]]
+
+    nested = await _storefront(api, f"/categories/{sub['slug']}")
+    assert [c["slug"] for c in rows(nested["breadcrumbs"])] == [slug, sub["slug"]]
+    assert _codes(nested) == [third["slug"]]
+    product = await _storefront(api, f"/products/{sub['slug']}/{third['slug']}")
+    assert [c["slug"] for c in rows(product["breadcrumbs"])] == [slug, sub["slug"]]
+
+    # Strict query strings: unknown parameters and malformed filters are refused.
+    for params in ({"colour": "noir"}, {"f": "Colour=noir"}, {"sort": "random"}):
+        assert (await api.get(f"/catalog/categories/{slug}", params=params)).status_code == 422
+
+
+async def test_search_full_text_and_typos(api: httpx2.AsyncClient, engine: AsyncEngine) -> None:
+    admin = await _admin(api, engine)
+    fx = await _fixture(admin)
+    word = f"quillowmere{uuid.uuid4().hex[:4]}"
+    product = await _product(
+        admin, fx, name=f"{word.title()} Wrap", description="Woven from brushed cashmere yarns."
+    )
+    hidden = await _product(admin, fx, name=f"{word.title()} Stole")
+    pid = product["id"]
+    await admin.call(
+        "POST",
+        f"/products/{pid}/media",
+        201,
+        params={"alt_text": "The wrap"},
+        content=image_bytes(),
+        headers={**admin.headers, "Content-Type": "image/png"},
+    )
+    await admin.call(
+        "POST",
+        f"/products/{pid}/variants",
+        201,
+        json={
+            "sku": f"QW-{uuid.uuid4().hex[:8].upper()}",
+            "options": [{"attribute_id": fx.colour["id"], "value_id": fx.colour_value(0)}],
+        },
+    )
+    await admin.call(
+        "PUT",
+        f"/products/{pid}/attributes",
+        json={
+            "attributes": [{"attribute_id": fx.material["id"], "value_ids": [fx.material_value()]}]
+        },
+    )
+    await _publish(admin, await admin.json("GET", f"/products/{pid}"))
+
+    async def found(query: str) -> list[str]:
+        return [
+            str(c["id"]) for c in rows((await _storefront(api, "/search", q=query))["products"])
+        ]
+
+    assert pid in await found(word)
+    # Stemmed description words ("brushed" -> "brush") and misspelt names both match.
+    assert pid in await found(f"brush {word}")
+    assert pid in await found(f"{word[:-5]}{word[-4:]} wrap")
+    # Drafts never appear.
+    assert str(hidden["id"]) not in await found(word)
+    assert (await api.get("/catalog/search", params={"q": "a"})).status_code == 422
+
+
+def _category_id(tile: JsonDict) -> str:
+    category = tile["category"]
+    assert isinstance(category, dict)
+    return str(category["id"])
+
+
+async def test_home_sitemap_and_rating(api: httpx2.AsyncClient, engine: AsyncEngine) -> None:
+    admin = await _admin(api, engine)
+    fx = await _fixture(admin)
+    product = await _publish(admin, await _publishable(admin, fx))
+    path = f"/{fx.category['slug']}/{product['slug']}"
+
+    home = await _storefront(api, "/home")
+    tile = next(t for t in rows(home["categories"]) if _category_id(t) == fx.category_id)
+    assert tile["product_count"] == 1
+    assert tile["image"] is not None
+    assert product["id"] in [c["id"] for c in rows(home["new_arrivals"])]
+
+    index = await _storefront(api, "/sitemap")
+    assert f"/{fx.category['slug']}" in [e["path"] for e in rows(index["categories"])]
+    pages = index["product_pages"]
+    assert isinstance(pages, int)
+    entries = [
+        entry
+        for page in range(1, pages + 1)
+        for entry in rows((await _storefront(api, "/sitemap/products", page=str(page)))["entries"])
+    ]
+    images = next(e["images"] for e in entries if e["path"] == path)
+    assert isinstance(images, list)
+    assert len(images) == 1
+
+    # Only approved reviews count, and no rating is shown without any.
+    page_path = f"/products/{fx.category['slug']}/{product['slug']}"
+    assert (await _storefront(api, page_path))["rating"] is None
+    async with engine.begin() as conn:
+        for rating, status in ((5, "approved"), (4, "approved"), (1, "pending")):
+            user_id = await conn.scalar(
+                insert(User)
+                .values(email=new_email(), full_name="Reviewer", kind="customer")
+                .returning(User.id)
+            )
+            await conn.execute(
+                insert(Review).values(
+                    product_id=product["id"],
+                    user_id=user_id,
+                    rating=rating,
+                    title="Lovely",
+                    body="Beautiful work.",
+                    status=status,
+                )
+            )
+    await admin.json(  # any product change expires the cached page
+        "PATCH",
+        f"/products/{product['id']}",
+        json={"subtitle": "Rated", "expected_updated_at": product["updated_at"]},
+    )
+    assert (await _storefront(api, page_path))["rating"] == {"average": 4.5, "count": 2}
+
+
+async def test_storefront_cache_fills_have_their_own_budget(
+    database_url: str, redis_url: str, storage: MemoryStorage
+) -> None:
+    # The in-process test client connects from 127.0.0.1.
+    settings = make_settings(
+        DATABASE_URL=database_url, REDIS_URL=redis_url, STOREFRONT_IPS="127.0.0.1"
+    )
+    async with Running(settings, storage=storage) as client:
+        assert (await client.get("/catalog/navigation")).status_code == 200
+    redis = Redis.from_url(redis_url)
+    try:
+        assert await redis.keys("rl:catalog-storefront-render:*")
+        assert not await redis.keys("rl:catalog-public-read:*")
+    finally:
+        await redis.aclose()

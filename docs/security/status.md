@@ -75,7 +75,7 @@ residual risks are listed explicitly.
   - only the API can write, and anonymous access is read-only;
   - anonymous PUT, LIST and DELETE and wrong keys were checked against SeaweedFS and refused.
 - Markdown is rendered with raw HTML off, then cleaned by the nh3 allowlist (`https` and `mailto`
-  links only, `rel="noopener noreferrer nofollow"`).
+  links only, `rel="noopener noreferrer nofollow"`). Superseded in CP-5 by a typed node tree.
 - Revalidation webhook:
   - HMAC-SHA256 over the timestamp and the body;
   - ±300 s window;
@@ -95,25 +95,65 @@ residual risks are listed explicitly.
     → 403 page);
   - every Server Action checks CSRF and validates its input with Zod before calling the API.
 
+## CP-5 — verified controls
+
+- Rich text reaches the storefront as a typed node tree with a closed set of node types. No HTML
+  string is ever rendered.
+  - Links are limited to `https:`, `mailto:` and same-site paths (not `//` or `\`).
+  - Tests cover script, event-handler, `javascript:`/`data:` and protocol-relative sources.
+  - External links get `rel="noopener noreferrer nofollow"`.
+- JSON-LD is a text child with `<` escaped. A test confirms that a `</script>` value cannot close
+  the element. `dangerouslySetInnerHTML` stays banned by lint.
+- Redirect targets from the API are accepted only as same-site absolute paths; `//host`, `/\host`
+  and schemes are refused (unit-tested).
+- Category slugs that would shadow storefront routes are refused (422 `slug_reserved`).
+- Listing query parameters are validated on both sides:
+  - the web drops invalid values;
+  - the API's `ListingQuery` forbids unknown parameters and bounds every value (20 filters,
+    page 1–500, prices ≥ 0);
+  - filter codes are pattern-checked and bound as SQL parameters.
+- Search:
+  - per shopper IP limit of 60/min (the shopper IP is forwarded only for search);
+  - query length 2–100;
+  - at most 20 pages;
+  - `websearch_to_tsquery`, so user syntax can't raise errors.
+- `pg_trgm` is installed in a dedicated `extensions` schema (PUBLIC revoked; usage granted to the
+  app and migrator), so `public` stays function-free (existing test).
+- Cache fills from the storefront container get a separate rate-limit budget, keyed on the
+  configured container IP with no forwarded shopper IP. Shopper traffic stays on per-IP limits.
+- The OG photo fetch allows only http(s), refuses redirects, and has a 3 s timeout, a 5 MB cap and
+  a JPEG/PNG allowlist. The URL comes from the API's media records, never from the request.
+- Cached catalog reads carry no shopper data or cookies. Search, the only shopper-specific read,
+  is never cached in Next.
+- Stack smoke test:
+  - pages return 200; unknown paths return 404 (cached) or 200 with `noindex` (first request);
+  - moved paths return 308;
+  - refined views carry `X-Robots-Tag: noindex, follow`;
+  - sitemaps and robots are served, and an unknown sitemap name returns 404;
+  - revalidation goes from database change to updated page in under 3 s.
+
 ## Open risks (owner checkpoint)
 
-| Risk                                                                                                              | Mitigation                                    | CP      |
-| ----------------------------------------------------------------------------------------------------------------- | --------------------------------------------- | ------- |
-| No CSP yet on web/admin                                                                                           | nonce-based CSP                               | CP-11   |
-| `next/image` emits inline `style` attributes; a strict CSP needs `style-src-attr 'unsafe-inline'` or a loader     | decide with CSP design                        | CP-11   |
-| First-load JS ~183 KB gz vs 120 KB budget; framework baseline alone is ~175 KB (CP-0)                             | measure/trim in CP-5, decide budget in CP-11  | CP-5/11 |
-| No email verification or password reset yet (needs an email provider)                                             | verify-email + reset flows                    | CP-8    |
-| New admins enrol TOTP on first sign-in (trust on first use)                                                       | one-time invitation/enrolment links           | CP-9    |
-| Turnstile script must be allowed by the future CSP                                                                | add `challenges.cloudflare.com`               | CP-11   |
-| Rotating `TOTP_ENCRYPTION_KEY` invalidates enrolled authenticators                                                | key-versioned re-encryption job               | CP-12   |
-| Readiness endpoint reveals dependency status                                                                      | block `/health/*` at the edge                 | CP-11   |
-| Dev ports bound on 127.0.0.1                                                                                      | prod override removes them; Cloudflare Tunnel | CP-11   |
-| 500s raised by unhandled exceptions skip the API security-header middleware (Starlette's outer error middleware)  | body is generic; edge adds headers            | CP-11   |
-| ESLint 9 is end-of-life                                                                                           | track plugin support for ESLint 10            | each CP |
-| Demo GST rates/HSN codes are illustrative; tax rules need confirmation with a tax adviser                         | admin-editable tax settings                   | CP-9    |
-| `pg_trgm`/full-text search needs a superuser extension step on existing databases                                 | add to init script + one-off ops step         | CP-5    |
-| Media objects left unreferenced (a failed object delete, or a crash between commit and cleanup) are never removed | bucket ↔ `product_media` sweep job            | CP-12   |
-| A captured revalidation webhook can be replayed within 5 min (it only expires the same cache tags again)          | acceptable; nonce cache if this changes       | —       |
-| SeaweedFS internal ports have no authentication (local/CI only, isolated `media` network)                         | R2 in production; never deployed              | —       |
-| Revalidation secret is shared by worker and web; rotation needs both restarted together                           | dual-secret acceptance window                 | CP-12   |
-| Backups/restore not yet scripted                                                                                  | encrypted pg backups + restore drill          | CP-12   |
+| Risk                                                                                                                         | Mitigation                                               | CP      |
+| ---------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | ------- |
+| No CSP yet on web/admin                                                                                                      | nonce-based CSP                                          | CP-11   |
+| `next/image` emits inline `style` attributes; a strict CSP needs `style-src-attr 'unsafe-inline'` or a loader                | decide with CSP design                                   | CP-11   |
+| First-load JS 143.8 KB gz vs 120 KB budget: Next 16.5 + React 19.3 runtime is 142 KB, app code 1.8 KB (CP-5)                 | owner decision on budget; CI size gate                   | CP-11   |
+| First request for an _uncached_ unknown/moved URL streams: 200 + `noindex`, or a client-side redirect (cached: real 404/308) | proxy redirect map, or pre-warm old paths on slug change | CP-11   |
+| Redirects of a moved category drop the query string (filters)                                                                | acceptable; carry query in proxy redirect                | CP-11   |
+| Colour swatches use an inline `style` (hex); counts toward the `style-src-attr` CSP decision                                 | decide with CSP design                                   | CP-11   |
+| OG cards embed only JPEG/PNG photos; WebP uploads give a typographic card                                                    | transcode an OG rendition at upload                      | CP-12   |
+| No email verification or password reset yet (needs an email provider)                                                        | verify-email + reset flows                               | CP-8    |
+| New admins enrol TOTP on first sign-in (trust on first use)                                                                  | one-time invitation/enrolment links                      | CP-9    |
+| Turnstile script must be allowed by the future CSP                                                                           | add `challenges.cloudflare.com`                          | CP-11   |
+| Rotating `TOTP_ENCRYPTION_KEY` invalidates enrolled authenticators                                                           | key-versioned re-encryption job                          | CP-12   |
+| Readiness endpoint reveals dependency status                                                                                 | block `/health/*` at the edge                            | CP-11   |
+| Dev ports bound on 127.0.0.1                                                                                                 | prod override removes them; Cloudflare Tunnel            | CP-11   |
+| 500s raised by unhandled exceptions skip the API security-header middleware (Starlette's outer error middleware)             | body is generic; edge adds headers                       | CP-11   |
+| ESLint 9 is end-of-life                                                                                                      | track plugin support for ESLint 10                       | each CP |
+| Demo GST rates/HSN codes are illustrative; tax rules need confirmation with a tax adviser                                    | admin-editable tax settings                              | CP-9    |
+| Media objects left unreferenced (a failed object delete, or a crash between commit and cleanup) are never removed            | bucket ↔ `product_media` sweep job                       | CP-12   |
+| A captured revalidation webhook can be replayed within 5 min (it only expires the same cache tags again)                     | acceptable; nonce cache if this changes                  | —       |
+| SeaweedFS internal ports have no authentication (local/CI only, isolated `media` network)                                    | R2 in production; never deployed                         | —       |
+| Revalidation secret is shared by worker and web; rotation needs both restarted together                                      | dual-secret acceptance window                            | CP-12   |
+| Backups/restore not yet scripted                                                                                             | encrypted pg backups + restore drill                     | CP-12   |

@@ -22,6 +22,7 @@ from commerce_api.catalog.problems import (
     CATEGORY_CYCLE,
     CATEGORY_NOT_EMPTY,
     CATEGORY_NOT_FOUND,
+    CATEGORY_SLUG_RESERVED,
     CATEGORY_SLUG_TAKEN,
     CATEGORY_TOO_DEEP,
     DUPLICATE_ATTRIBUTE,
@@ -58,7 +59,32 @@ def _children_of(parent_id: uuid.UUID | None) -> ColumnElement[bool]:
     return Category.parent_id == parent_id
 
 
+# First path segments the storefront serves itself (current and planned routes): a category
+# with one of these slugs would be unreachable at /<slug>.
+RESERVED_SLUGS: Final = frozenset(
+    {
+        "account",
+        "admin",
+        "api",
+        "cart",
+        "checkout",
+        "help",
+        "login",
+        "logout",
+        "og",
+        "orders",
+        "search",
+        "signup",
+        "sitemaps",
+        "styleguide",
+        "wishlist",
+    }
+)
+
+
 async def _check_slug(db: AsyncSession, slug: str, *, except_id: uuid.UUID | None = None) -> None:
+    if slug in RESERVED_SLUGS:
+        raise CATEGORY_SLUG_RESERVED.error()
     query = select(Category.id).where(Category.slug == slug, Category.deleted_at.is_(None))
     if except_id is not None:
         query = query.where(Category.id != except_id)

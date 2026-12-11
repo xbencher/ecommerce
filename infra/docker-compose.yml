@@ -138,6 +138,8 @@ services:
       WEB_CONCURRENCY: ${API_WORKERS:-2}
       # Only the two BFFs may tell the API who the end user is (X-Forwarded-For).
       FORWARDED_ALLOW_IPS: 172.31.250.10,172.31.250.11
+      # The web container: its catalog reads without a shopper IP are page-cache fills.
+      STOREFRONT_IPS: 172.31.250.10
       TOTP_ENCRYPTION_KEY: ${TOTP_ENCRYPTION_KEY:?set TOTP_ENCRYPTION_KEY in .env}
       TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:?set TURNSTILE_SECRET_KEY in .env}
       PASSWORD_BREACH_CHECK: ${PASSWORD_BREACH_CHECK:-true}
@@ -210,6 +212,7 @@ services:
         BRAND_NAME: ${BRAND_NAME}
         SITE_URL: ${SITE_URL}
         TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:?set TURNSTILE_SITE_KEY in .env}
+        IMAGE_CDN: ${IMAGE_CDN:-}
     environment:
       BRAND_NAME: ${BRAND_NAME}
       SITE_URL: ${SITE_URL}
