@@ -16,7 +16,14 @@ async def is_breached(client: httpx2.AsyncClient, password: str) -> bool:
     """Have I Been Pwned k-anonymity lookup: only the first 5 hex characters of the SHA-1 leave
     the server, and padding hides the response size. Fails open (logged): an outage of a third
     party must not block signups, and the length policy still applies."""
-    digest = hashlib.sha1(normalize(password).encode(), usedforsecurity=False).hexdigest().upper()
+    # SHA-1 is fixed by the HIBP range protocol and is not used for security here (ADR 0015).
+    digest = (
+        hashlib.sha1(  # nosemgrep: insecure-hash-algorithm-sha1
+            normalize(password).encode(), usedforsecurity=False
+        )
+        .hexdigest()
+        .upper()
+    )
     prefix, suffix = digest[:_PREFIX_LENGTH], digest[_PREFIX_LENGTH:]
     try:
         response = await client.get(_RANGE_URL + prefix, headers={"Add-Padding": "true"})

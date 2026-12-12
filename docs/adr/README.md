@@ -16,3 +16,4 @@
 | [0012](0012-storefront-catalog-rendering.md)     | Storefront: Cache Components + tags, hermetic ISR, URL filters, JSON-LD, search, sitemaps     | Accepted |
 | [0013](0013-customization-engine.md)             | Customization: server pricing, scan-first private uploads, guest ownership, lazy canvas       | Accepted |
 | [0014](0014-cart-checkout-and-payments.md)       | Checkout: re-priced bag, GST split, idempotent orders, Razorpay verified from its own records | Accepted |
+| [0015](0015-scanner-suppression-policy.md)       | Scanner suppressions: one owner-approved Semgrep exception (HIBP SHA-1) and the rule for more | Accepted |

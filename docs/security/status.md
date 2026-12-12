@@ -229,38 +229,38 @@ residual risks are listed explicitly.
 
 ## Open risks (owner checkpoint)
 
-| Risk                                                                                                                         | Mitigation                                               | CP      |
-| ---------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | ------- |
-| No CSP yet on web/admin                                                                                                      | nonce-based CSP                                          | CP-11   |
-| `next/image` emits inline `style` attributes; a strict CSP needs `style-src-attr 'unsafe-inline'` or a loader                | decide with CSP design                                   | CP-11   |
-| First-load JS 143.8 KB gz vs 120 KB budget: Next 16.5 + React 19.3 runtime is 142 KB, app code 1.8 KB (CP-5)                 | owner decision on budget; CI size gate                   | CP-11   |
-| First request for an _uncached_ unknown/moved URL streams: 200 + `noindex`, or a client-side redirect (cached: real 404/308) | proxy redirect map, or pre-warm old paths on slug change | CP-11   |
-| Redirects of a moved category drop the query string (filters)                                                                | acceptable; carry query in proxy redirect                | CP-11   |
-| Colour swatches use an inline `style` (hex); counts toward the `style-src-attr` CSP decision                                 | decide with CSP design                                   | CP-11   |
-| OG cards embed only JPEG/PNG photos; WebP uploads give a typographic card                                                    | transcode an OG rendition at upload                      | CP-12   |
-| Customer uploads nobody saved stay in the private bucket until removed                                                       | retention sweep (unsaved uploads, deleted designs)       | CP-12   |
-| Text abuse list lives in code; changing it needs a deploy                                                                    | admin-editable list                                      | CP-9    |
-| Customizer preview is approximate; the atelier proof is not yet composited on the server                                     | server-side compositing at order review                  | CP-8    |
-| Unknown/revoked share links answer 200 + not-found (`noindex, nofollow`) on every request, since the token check streams     | status from the proxy (token-format check) or edge       | CP-11   |
-| Uploads answer 503 while ClamAV loads signatures (~40 s after start) or if it is down                                        | readiness gate on deploy; alert on scan failures         | CP-11   |
-| No email verification or password reset yet (needs an email provider)                                                        | verify-email + reset flows                               | CP-8    |
-| New admins enrol TOTP on first sign-in (trust on first use)                                                                  | one-time invitation/enrolment links                      | CP-9    |
-| Turnstile script must be allowed by the future CSP                                                                           | add `challenges.cloudflare.com`                          | CP-11   |
-| Rotating `TOTP_ENCRYPTION_KEY` invalidates enrolled authenticators                                                           | key-versioned re-encryption job                          | CP-12   |
-| Shipping is one flat domestic rate with a free-over threshold; delivery windows are a store setting                          | shipping zones and carrier rates                         | CP-12   |
-| A payment that lands after its order was cancelled needs a manual refund                                                     | refunds in the order admin                               | CP-8    |
-| Razorpay Checkout and Turnstile must be allowed by the future CSP on checkout/order pages                                    | add Razorpay script/frame/connect sources                | CP-11   |
-| Store settings (GST state, shipping, gift wrap, payment window) are set by the seed                                          | admin settings screens                                   | CP-9    |
-| Unpaid orders hold stock for the payment window (30 min default)                                                             | bounded by checkout rate limits; tune window             | —       |
-| Shipping and gift wrap are taxed at the bag's highest GST rate                                                               | confirm with tax adviser                                 | CP-9    |
-| Semgrep registry rule `insecure-hash-algorithm-sha1` now flags the HIBP k-anonymity lookup (SHA-1 is required by that API)   | owner decision (see CP-7 report)                         | CP-7    |
-| Readiness endpoint reveals dependency status                                                                                 | block `/health/*` at the edge                            | CP-11   |
-| Dev ports bound on 127.0.0.1                                                                                                 | prod override removes them; Cloudflare Tunnel            | CP-11   |
-| 500s raised by unhandled exceptions skip the API security-header middleware (Starlette's outer error middleware)             | body is generic; edge adds headers                       | CP-11   |
-| ESLint 9 is end-of-life                                                                                                      | track plugin support for ESLint 10                       | each CP |
-| Demo GST rates/HSN codes are illustrative; tax rules need confirmation with a tax adviser                                    | admin-editable tax settings                              | CP-9    |
-| Media objects left unreferenced (a failed object delete, or a crash between commit and cleanup) are never removed            | bucket ↔ `product_media` sweep job                       | CP-12   |
-| A captured revalidation webhook can be replayed within 5 min (it only expires the same cache tags again)                     | acceptable; nonce cache if this changes                  | —       |
-| SeaweedFS internal ports have no authentication (local/CI only, isolated `media` network)                                    | R2 in production; never deployed                         | —       |
-| Revalidation secret is shared by worker and web; rotation needs both restarted together                                      | dual-secret acceptance window                            | CP-12   |
-| Backups/restore not yet scripted                                                                                             | encrypted pg backups + restore drill                     | CP-12   |
+| Risk                                                                                                                         | Mitigation                                                 | CP      |
+| ---------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- | ------- |
+| No CSP yet on web/admin                                                                                                      | nonce-based CSP                                            | CP-11   |
+| `next/image` emits inline `style` attributes; a strict CSP needs `style-src-attr 'unsafe-inline'` or a loader                | decide with CSP design                                     | CP-11   |
+| First-load JS 143.8 KB gz vs 120 KB budget: Next 16.5 + React 19.3 runtime is 142 KB, app code 1.8 KB (CP-5)                 | owner decision on budget; CI size gate                     | CP-11   |
+| First request for an _uncached_ unknown/moved URL streams: 200 + `noindex`, or a client-side redirect (cached: real 404/308) | proxy redirect map, or pre-warm old paths on slug change   | CP-11   |
+| Redirects of a moved category drop the query string (filters)                                                                | acceptable; carry query in proxy redirect                  | CP-11   |
+| Colour swatches use an inline `style` (hex); counts toward the `style-src-attr` CSP decision                                 | decide with CSP design                                     | CP-11   |
+| OG cards embed only JPEG/PNG photos; WebP uploads give a typographic card                                                    | transcode an OG rendition at upload                        | CP-12   |
+| Customer uploads nobody saved stay in the private bucket until removed                                                       | retention sweep (unsaved uploads, deleted designs)         | CP-12   |
+| Text abuse list lives in code; changing it needs a deploy                                                                    | admin-editable list                                        | CP-9    |
+| Customizer preview is approximate; the atelier proof is not yet composited on the server                                     | server-side compositing at order review                    | CP-8    |
+| Unknown/revoked share links answer 200 + not-found (`noindex, nofollow`) on every request, since the token check streams     | status from the proxy (token-format check) or edge         | CP-11   |
+| Uploads answer 503 while ClamAV loads signatures (~40 s after start) or if it is down                                        | readiness gate on deploy; alert on scan failures           | CP-11   |
+| No email verification or password reset yet (needs an email provider)                                                        | verify-email + reset flows                                 | CP-8    |
+| New admins enrol TOTP on first sign-in (trust on first use)                                                                  | one-time invitation/enrolment links                        | CP-9    |
+| Turnstile script must be allowed by the future CSP                                                                           | add `challenges.cloudflare.com`                            | CP-11   |
+| Rotating `TOTP_ENCRYPTION_KEY` invalidates enrolled authenticators                                                           | key-versioned re-encryption job                            | CP-12   |
+| Shipping is one flat domestic rate with a free-over threshold; delivery windows are a store setting                          | shipping zones and carrier rates                           | CP-12   |
+| A payment that lands after its order was cancelled needs a manual refund                                                     | refunds in the order admin                                 | CP-8    |
+| Razorpay Checkout and Turnstile must be allowed by the future CSP on checkout/order pages                                    | add Razorpay script/frame/connect sources                  | CP-11   |
+| Store settings (GST state, shipping, gift wrap, payment window) are set by the seed                                          | admin settings screens                                     | CP-9    |
+| Unpaid orders hold stock for the payment window (30 min default)                                                             | bounded by checkout rate limits; tune window               | —       |
+| Shipping and gift wrap are taxed at the bag's highest GST rate                                                               | confirm with tax adviser                                   | CP-9    |
+| Semgrep registry rule `insecure-hash-algorithm-sha1` now flags the HIBP k-anonymity lookup (SHA-1 is required by that API)   | resolved: owner-approved, rule-scoped exception (ADR 0015) | CP-7    |
+| Readiness endpoint reveals dependency status                                                                                 | block `/health/*` at the edge                              | CP-11   |
+| Dev ports bound on 127.0.0.1                                                                                                 | prod override removes them; Cloudflare Tunnel              | CP-11   |
+| 500s raised by unhandled exceptions skip the API security-header middleware (Starlette's outer error middleware)             | body is generic; edge adds headers                         | CP-11   |
+| ESLint 9 is end-of-life                                                                                                      | track plugin support for ESLint 10                         | each CP |
+| Demo GST rates/HSN codes are illustrative; tax rules need confirmation with a tax adviser                                    | admin-editable tax settings                                | CP-9    |
+| Media objects left unreferenced (a failed object delete, or a crash between commit and cleanup) are never removed            | bucket ↔ `product_media` sweep job                         | CP-12   |
+| A captured revalidation webhook can be replayed within 5 min (it only expires the same cache tags again)                     | acceptable; nonce cache if this changes                    | —       |
+| SeaweedFS internal ports have no authentication (local/CI only, isolated `media` network)                                    | R2 in production; never deployed                           | —       |
+| Revalidation secret is shared by worker and web; rotation needs both restarted together                                      | dual-secret acceptance window                              | CP-12   |
+| Backups/restore not yet scripted                                                                                             | encrypted pg backups + restore drill                       | CP-12   |
