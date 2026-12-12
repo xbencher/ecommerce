@@ -40,6 +40,7 @@ VERIFY_PER_IP: Final = Limit("verify-ip", 30, 600)
 RECOVERY_PER_IP: Final = Limit("recovery-ip", 10, 3600)
 RECOVERY_PER_EMAIL: Final = Limit("recovery-email", 3, 3600)
 RESET_PER_IP: Final = Limit("reset-ip", 20, 600)
+INVITE_PER_IP: Final = Limit("invite-ip", 20, 600)
 
 
 class RateLimiter:

@@ -10,6 +10,9 @@ from commerce_api.auth.routes_common import ERROR, ERRORS_AUTHENTICATED, ERRORS_
 from commerce_api.auth.schemas import (
     AdminProfile,
     AuthenticatedResponse,
+    InvitationAccept,
+    InvitationSetup,
+    InvitationStart,
     LoginRequest,
     LoginResponse,
     PasswordChangeRequest,
@@ -47,6 +50,32 @@ async def login(body: LoginRequest, service: Service) -> LoginResponse:
 @router.post("/auth/totp/verify", tags=_AUTH, responses=ERRORS_PUBLIC, summary="Step 2: code")
 async def totp_verify(body: PendingCodeRequest, service: Service) -> AuthenticatedResponse:
     return await service.complete_totp_login(_REALM, body.pending_token, body.code)
+
+
+@router.post(
+    "/auth/invitation/start",
+    tags=_AUTH,
+    responses={**ERRORS_PUBLIC, status.HTTP_400_BAD_REQUEST: ERROR},
+    summary="Open an invitation link: who it is for, and an authenticator secret to scan",
+)
+async def invitation_start(body: InvitationStart, service: Service) -> InvitationSetup:
+    return await service.begin_invitation(body.token)
+
+
+@router.post(
+    "/auth/invitation/accept",
+    tags=_AUTH,
+    status_code=status.HTTP_204_NO_CONTENT,
+    responses={
+        **ERRORS_PUBLIC,
+        status.HTTP_400_BAD_REQUEST: ERROR,
+        status.HTTP_422_UNPROCESSABLE_CONTENT: ERROR,
+    },
+    summary="Set a password and enable the authenticator from an invitation link",
+)
+async def invitation_accept(body: InvitationAccept, service: Service) -> Response:
+    await service.accept_invitation(body)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.post(

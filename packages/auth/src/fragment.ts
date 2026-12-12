@@ -12,10 +12,15 @@ export function notReadYet(): undefined {
   return undefined;
 }
 
-export function fragmentToken(): string | null {
-  const value = new URLSearchParams(window.location.hash.slice(1)).get("token");
-  return value !== null && TOKEN.test(value) ? value : null;
+/** A reader for `#token=…` values of one shape (account links and signed links differ). */
+export function fragmentReader(shape: RegExp): () => string | null {
+  return () => {
+    const value = new URLSearchParams(window.location.hash.slice(1)).get("token");
+    return value !== null && shape.test(value) ? value : null;
+  };
 }
+
+export const fragmentToken: () => string | null = fragmentReader(TOKEN);
 
 export function subscribeToHash(onChange: () => void): () => void {
   window.addEventListener("hashchange", onChange);

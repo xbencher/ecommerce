@@ -458,7 +458,7 @@ async def reorder_variants(
 
 # Media --------------------------------------------------------------------------------------
 
-_IMAGE_BODY: Final[dict[str, object]] = {
+IMAGE_BODY: Final[dict[str, object]] = {
     "requestBody": {
         "required": True,
         "content": {
@@ -474,7 +474,7 @@ _IMAGE_BODY: Final[dict[str, object]] = {
     tags=_MEDIA,
     responses=UPLOAD_ERRORS,
     status_code=status.HTTP_201_CREATED,
-    openapi_extra=_IMAGE_BODY,
+    openapi_extra=IMAGE_BODY,
     summary="Upload an image: the raw JPEG, PNG or WebP bytes as the request body",
 )
 async def upload_media(

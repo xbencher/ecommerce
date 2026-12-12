@@ -60,6 +60,8 @@ class QuoteContext:
     uploads: dict[uuid.UUID, CustomerUpload]
     # Courier transit after dispatch, in days (the store's shipping settings, as checkout).
     transit_days: tuple[int, int]
+    # Words the store refuses in custom text on top of the built-in list (settings).
+    blocked_terms: frozenset[str] = frozenset()
 
 
 @dataclass(slots=True)
@@ -130,7 +132,7 @@ class _Check:
         except ValueError as exc:
             self.tally.issue(option.code, f"{option.label}: {exc}.")
             return
-        if is_blocked(text):
+        if is_blocked(text, self.ctx.blocked_terms):
             self.tally.issue(option.code, "This wording can't be used. Please choose another.")
         hex_color = selection.color_hex
         if (

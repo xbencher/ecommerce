@@ -1,0 +1,8 @@
+{% extends "layout.html.j2" %}
+{% from "_macros.html.j2" import button %}
+{% block body %}
+<h1 style="font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:24px;margin:0 0 12px;">Confirm your subscription</h1>
+<p>Someone, hopefully you, asked to receive {{ links.brand }} news at this address. Please confirm within 7 days.</p>
+{{ button(links.action, "Confirm subscription") }}
+<p style="color:#5E554D;font-size:13px;">If this was not you, ignore this email: you will not be subscribed. Changed your mind later? <a href="{{ links.unsubscribe }}" style="color:#5E554D;">Unsubscribe</a>.</p>
+{% endblock %}

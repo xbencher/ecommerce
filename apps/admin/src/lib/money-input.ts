@@ -13,3 +13,8 @@ export function toPaise(value: string): number | null {
 export function toRupees(paise: number): string {
   return `${String(Math.trunc(paise / 100))}.${String(paise % 100).padStart(2, "0")}`;
 }
+
+/** Optional paise as an input's default value (empty when unset). */
+export function rupeesField(paise: number | null | undefined): string {
+  return paise === null || paise === undefined ? "" : toRupees(paise);
+}

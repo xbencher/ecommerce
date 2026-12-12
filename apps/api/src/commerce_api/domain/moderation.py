@@ -30,10 +30,12 @@ def _squeeze(word: str) -> str:
     return re.sub(r"(.)\1+", r"\1", word)
 
 
-def is_blocked(text: str) -> bool:
+def is_blocked(text: str, extra: frozenset[str] = frozenset()) -> bool:
+    """`extra`: the store's own additions (settings); the built-in list always applies."""
     normalised = _normalise(text)
     joined = _SPACED.sub(lambda match: re.sub(r"[^a-z]", "", match.group(0)), normalised)
     for word in _WORD.findall(joined):
-        if word in BLOCKED_TERMS or _squeeze(word) in BLOCKED_TERMS:
-            return True
+        for form in (word, _squeeze(word)):
+            if form in BLOCKED_TERMS or form in extra:
+                return True
     return False

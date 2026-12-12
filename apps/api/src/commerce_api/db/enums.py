@@ -178,3 +178,21 @@ class EmailStatus(StrEnum):
 class UserTokenPurpose(StrEnum):
     VERIFY_EMAIL = "verify_email"
     ACCOUNT_RECOVERY = "reset_password"
+    # A new admin sets a password and enrols an authenticator from this link (ADR 0017).
+    ADMIN_INVITE = "admin_invite"
+
+
+class HomepageSectionKind(StrEnum):
+    """What one homepage block shows, in the order staff arrange them (ADR 0017)."""
+
+    HERO = "hero"
+    CATEGORIES = "categories"
+    FEATURED_COLLECTION = "featured_collection"
+    EDITORIAL = "editorial"
+    NEW_ARRIVALS = "new_arrivals"
+
+
+class SubscriberStatus(StrEnum):
+    PENDING = "pending"
+    SUBSCRIBED = "subscribed"
+    UNSUBSCRIBED = "unsubscribed"

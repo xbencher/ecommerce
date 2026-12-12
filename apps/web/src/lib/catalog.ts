@@ -34,8 +34,8 @@ export type ListingQuery = NonNullable<
 >;
 
 const NAV_TAG = "catalog:nav";
-const LISTINGS_TAG = "catalog:listings";
-const CATALOG_TAG = "catalog";
+export const LISTINGS_TAG = "catalog:listings";
+export const CATALOG_TAG = "catalog";
 
 interface Outcome<T> {
   readonly data?: T;
@@ -43,25 +43,26 @@ interface Outcome<T> {
 }
 
 /** Data, or null for a 404. Anything else (429, 5xx) throws: errors are never cached. */
-async function found<T>(request: Promise<Outcome<T>>): Promise<T | null> {
+export async function found<T>(request: Promise<Outcome<T>>): Promise<T | null> {
   const { data, response } = await request;
   if (response.status === 404) return null;
   if (data === undefined) throw new Error(`Catalog API answered ${String(response.status)}`);
   return data;
 }
 
-async function required<T>(request: Promise<Outcome<T>>): Promise<T> {
+export async function required<T>(request: Promise<Outcome<T>>): Promise<T> {
   const data = await found(request);
   if (data === null) throw new Error("Catalog API answered 404 for a catalog-wide resource");
   return data;
 }
 
-function api(): ReturnType<typeof createApiClient> {
+/** The API as the storefront cache reads it: no shopper context, no redirects followed. */
+export function api(): ReturnType<typeof createApiClient> {
   return createApiClient(new URL(env.API_INTERNAL_URL), { redirect: "error" });
 }
 
 /** A miss (unknown slug) is cached briefly: a product published later has no tag on it yet. */
-function missed(): null {
+export function missed(): null {
   cacheLife("minutes");
   return null;
 }

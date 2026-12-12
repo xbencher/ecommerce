@@ -1,0 +1,8 @@
+{% extends "layout.html.j2" %}
+{% from "_macros.html.j2" import button %}
+{% block body %}
+<h1 style="font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:24px;margin:0 0 12px;">You are invited to the admin</h1>
+<p>{{ c.customer_name }}, an administrator has given you access to the {{ links.brand }} store admin. Open this link to choose a password and set up your authenticator app. It works once and expires in 72 hours.</p>
+{{ button(links.action, "Set up my access") }}
+<p style="color:#5E554D;font-size:13px;">If you were not expecting this, you can ignore this email; nothing is set up until the link is used.</p>
+{% endblock %}

@@ -16,7 +16,7 @@ Email = Annotated[
         to_lower=True,
         min_length=3,
         max_length=254,
-        pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$",
+        pattern=r"^[^@\s\x00-\x1f\x7f]+@[^@\s\x00-\x1f\x7f]+\.[^@\s\x00-\x1f\x7f]+$",
     ),
 ]
 # Bounded input: the policy (12-128) is checked separately to return a helpful message, and
@@ -54,6 +54,16 @@ class RecoveryRequest(_Strict):
 class PasswordResetRequest(_Strict):
     token: AccountToken
     new_password: PasswordInput
+
+
+class InvitationStart(_Strict):
+    token: AccountToken
+
+
+class InvitationAccept(_Strict):
+    token: AccountToken
+    password: PasswordInput
+    code: TotpCode
 
 
 class LoginRequest(_Strict):
@@ -163,3 +173,11 @@ class RoleInfo(_Strict):
 class PermissionCatalog(_Strict):
     permissions: list[PermissionInfo]
     roles: list[RoleInfo]
+
+
+class InvitationSetup(_Strict):
+    """Who the invitation is for, and the authenticator secret to scan (shown once)."""
+
+    email: str
+    full_name: str
+    totp: TotpSetupResponse

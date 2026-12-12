@@ -6,6 +6,7 @@ verification, so neither the message nor the timing tells an attacker which acco
 """
 
 import uuid
+from datetime import datetime
 from typing import Final
 
 import structlog
@@ -43,6 +44,8 @@ from commerce_api.auth.pending import (
 from commerce_api.auth.ratelimit import RateLimiter
 from commerce_api.auth.schemas import (
     AuthenticatedResponse,
+    InvitationAccept,
+    InvitationSetup,
     LoginRequest,
     PasswordResetRequest,
     RecoveryRequest,
@@ -343,7 +346,12 @@ class AuthService:
         user.password_hash = await self._vet_new_password(new, user.email)
         user.password_changed_at = utcnow()
         await self._audit("auth.password.changed", user.id, after={"realm": claims.realm.value})
-        await self._tell(Template.CREDENTIALS_CHANGED, user, f"password-changed:{uuid7()}")
+        notice = (
+            Template.STAFF_CREDENTIALS_CHANGED
+            if claims.realm is AuthRealm.ADMIN
+            else Template.CREDENTIALS_CHANGED
+        )
+        await self._tell(notice, user, f"password-changed:{uuid7()}")
         await self._sessions.revoke_user(user.id, RevokeReason.CREDENTIALS_CHANGED)
         return await self._sessions.issue(user.id, claims.realm, self._meta)
 
@@ -449,6 +457,47 @@ class AuthService:
         await self._audit("auth.password.reset", user.id)
         await self._tell(Template.CREDENTIALS_CHANGED, user, f"password-changed:{uuid7()}")
         await self._sessions.revoke_user(user.id, RevokeReason.CREDENTIALS_CHANGED)
+        await self._db.commit()
+
+    # ------------------------------------------------------------------ admin invitations
+
+    async def _invitee(self, token: str, now: datetime) -> User:
+        """The staff account an invitation link is for, locked; the link stays unspent."""
+        await self._limiter.hit(ratelimit.INVITE_PER_IP, self._meta.ip or "unknown")
+        row = await account_tokens.find(self._db, token, UserTokenPurpose.ADMIN_INVITE, now)
+        user = None if row is None else await self._db.get(User, row.user_id, with_for_update=True)
+        # An invitation sets up an account that has neither a password nor a second factor.
+        if (
+            row is None
+            or user is None
+            or not account_usable(user, AuthRealm.ADMIN)
+            or user.password_hash is not None
+        ):
+            raise _link_invalid()
+        return user
+
+    async def begin_invitation(self, token: str) -> InvitationSetup:
+        """Shows who the link is for and a fresh authenticator secret (not yet enabled)."""
+        user = await self._invitee(token, utcnow())
+        setup = await self._new_totp_secret(user, issuer_suffix=" Admin")
+        return InvitationSetup(email=user.email, full_name=user.full_name, totp=setup)
+
+    async def accept_invitation(self, request: InvitationAccept) -> None:
+        """Password and authenticator together: the account is never usable with one alone.
+        The admin then signs in normally."""
+        now = utcnow()
+        user = await self._invitee(request.token, now)
+        if not await self._check_code(user, request.code):
+            raise _invalid_code()
+        user.password_hash = await self._vet_new_password(request.password, user.email)
+        user.password_changed_at = now
+        user.totp_enabled_at = now
+        # The link reached this mailbox.
+        user.email_verified_at = user.email_verified_at or now
+        user.failed_login_count = 0
+        user.locked_until = None
+        await account_tokens.spend_all(self._db, user.id, UserTokenPurpose.ADMIN_INVITE, now)
+        await self._audit("auth.invitation.accepted", user.id, after={"realm": "admin"})
         await self._db.commit()
 
     # ------------------------------------------------------------------ refresh / logout

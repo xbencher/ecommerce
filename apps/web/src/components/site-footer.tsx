@@ -11,6 +11,15 @@ export function SiteFooter(): ReactNode {
         <nav aria-label="Footer">
           <ul className="flex flex-wrap gap-6 text-sm">
             <li>
+              <Link href="/journal">Journal</Link>
+            </li>
+            <li>
+              <Link href="/faq">Questions</Link>
+            </li>
+            <li>
+              <Link href="/newsletter">Newsletter</Link>
+            </li>
+            <li>
               <Link href="/search">Search</Link>
             </li>
             <li>

@@ -4,7 +4,8 @@ import { cx } from "../lib/cx.ts";
 import { describedBy, fieldClassName } from "./field.ts";
 import { FieldMessages } from "./field-messages.tsx";
 
-export type InputType = "text" | "email" | "password" | "search" | "tel" | "url" | "number";
+export type InputType =
+  "text" | "email" | "password" | "search" | "tel" | "url" | "number" | "datetime-local";
 
 export interface InputProps extends Omit<
   InputHTMLAttributes<HTMLInputElement>,

@@ -3,6 +3,7 @@ import { palette } from "@repo/ui/tokens";
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 
+import { AnnouncementBar } from "@/components/announcement-bar";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { env } from "@/env";
@@ -29,6 +30,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
     <html lang="en-IN" className={`${displayFont.variable} ${bodyFont.variable}`}>
       <body className="flex min-h-dvh flex-col">
         <SkipLink />
+        <AnnouncementBar />
         <SiteHeader />
         <div className="flex-1">{children}</div>
         <SiteFooter />

@@ -27,6 +27,9 @@ class Template(StrEnum):
     ACCOUNT_EXISTS = "account_exists"
     CREDENTIALS_CHANGED = "password_changed"
     LOW_STOCK = "low_stock"
+    ADMIN_INVITE = "admin_invite"
+    STAFF_CREDENTIALS_CHANGED = "staff_credentials_changed"
+    NEWSLETTER_CONFIRM = "newsletter_confirm"
 
 
 Text = Annotated[str, Field(max_length=1000)]
@@ -102,6 +105,12 @@ class AccountMessage(_Context):
     customer_name: Name
 
 
+class NewsletterMessage(_Context):
+    """Double opt-in: links are signed for `subscriber_id` at send time."""
+
+    subscriber_id: uuid.UUID
+
+
 class StockLine(_Context):
     name: Name
     available: int
@@ -127,7 +136,13 @@ CONTEXTS: Final[dict[Template, type[_Context]]] = {
     Template.ACCOUNT_EXISTS: AccountMessage,
     Template.CREDENTIALS_CHANGED: AccountMessage,
     Template.LOW_STOCK: LowStock,
+    Template.ADMIN_INVITE: AccountMessage,
+    Template.STAFF_CREDENTIALS_CHANGED: AccountMessage,
+    Template.NEWSLETTER_CONFIRM: NewsletterMessage,
 }
+
+# Account emails sent to staff accounts; every other account email goes to customers.
+STAFF_TEMPLATES: Final = frozenset({Template.ADMIN_INVITE, Template.STAFF_CREDENTIALS_CHANGED})
 
 SUBJECTS: Final[dict[Template, str]] = {
     Template.ORDER_CONFIRMED: "Your order {number} is confirmed",
@@ -143,6 +158,9 @@ SUBJECTS: Final[dict[Template, str]] = {
     Template.ACCOUNT_EXISTS: "You already have an account with us",
     Template.CREDENTIALS_CHANGED: "Your password was changed",
     Template.LOW_STOCK: "Low stock: {count} item(s) need attention",
+    Template.ADMIN_INVITE: "You are invited to the store admin",
+    Template.STAFF_CREDENTIALS_CHANGED: "Your admin password was changed",
+    Template.NEWSLETTER_CONFIRM: "Confirm your subscription",
 }
 
 

@@ -11,7 +11,7 @@ import {
   notReadYet,
   subscribeToHash,
   type FragmentToken,
-} from "../verify-email/fragment.ts";
+} from "@repo/auth/fragment";
 
 /** The emailed link carries its token in the URL fragment, which only this browser sees. */
 export function ResetForm({ csrf }: { readonly csrf: string }): ReactNode {

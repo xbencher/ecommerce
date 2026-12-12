@@ -192,6 +192,33 @@ in the `extensions` schema.
 - If a proof says "could not draw", fix the cause (usually a missing upload) and press **Draw
   again**.
 
+## Admin modules, newsletter and content
+
+- Run the migrations after pulling CP-9 (`docker compose up -d migrate`), then seed again
+  (`docker compose exec api python -m commerce_api.seed`) so the store settings and system roles exist.
+- **Staff.** Invite people under **Staff**. The invitation email (read it in Mailpit) opens
+  `/accept-invite` on the admin site, where the invitee sets a password and scans the
+  authenticator code in one step. The link lasts 72 hours. **Resend** or **Reset access**
+  replaces it.
+- The first Super Admin still comes from the command-line bootstrap
+  (`python -m commerce_api.auth.bootstrap`, see the top of this runbook). It is also the recovery
+  path if the only Super Admin loses their authenticator.
+- **Settings** are saved one section at a time. If someone else saved first, reload and
+  apply your change again. The legal entity section needs `taxes:manage`.
+- **Newsletter:** sign up at http://127.0.0.1:3000/newsletter. The confirmation email (in
+  Mailpit) opens `/newsletter/confirm`; press the button to confirm. Every newsletter email
+  carries an unsubscribe link. Export confirmed subscribers under **Marketing → Newsletter**.
+- Newsletter links are signed with `ORDER_LINK_SECRET`. Changing that secret also breaks every
+  emailed confirm, unsubscribe and order link.
+- **Homepage:** arrange sections under **Marketing → Homepage**. With no sections saved, the
+  storefront shows categories, then new arrivals.
+- Banners need an image for hero and editorial placements. The announcement bar shows the
+  first live announcement banner.
+- **Content:** pages appear at `/pages/<path>`, journal posts at `/journal/<slug>`, FAQs at
+  `/faq`. Bodies are Markdown. Moving a published page adds a redirect from its old address.
+- Storefront changes appear within seconds through the revalidation webhook. If they don't,
+  check the worker log for `worker.revalidate_rejected` or a delivery error.
+
 ## Integration tests against live services
 
 The database tests **reset** their target, so it must be a dedicated database whose name ends

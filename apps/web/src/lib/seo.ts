@@ -174,3 +174,21 @@ export function productLd(siteUrl: string, brand: string, product: ProductPage):
         }),
   };
 }
+
+/** A journal post as a schema.org Article (the publisher is the store). */
+export function articleLd(
+  siteUrl: string,
+  brand: string,
+  post: { title: string; excerpt: string; url: string; published_at: string; updated_at: string },
+): JsonLdObject {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: post.title,
+    description: post.excerpt,
+    url: absolute(siteUrl, post.url),
+    datePublished: post.published_at,
+    dateModified: post.updated_at,
+    publisher: { "@type": "Organization", name: brand, url: siteUrl },
+  };
+}

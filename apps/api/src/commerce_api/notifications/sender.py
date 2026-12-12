@@ -23,9 +23,17 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from commerce_api.auth import account_tokens
 from commerce_api.auth.accounts import account_usable
-from commerce_api.db.enums import AuthRealm, EmailStatus, UserTokenPurpose
-from commerce_api.db.models import EmailOutbox, User
-from commerce_api.notifications.messages import AccountMessage, OrderRef, Template, parse
+from commerce_api.db.enums import AuthRealm, EmailStatus, SubscriberStatus, UserTokenPurpose
+from commerce_api.db.models import EmailOutbox, NewsletterSubscriber, User
+from commerce_api.marketing import links as newsletter_links
+from commerce_api.notifications.messages import (
+    STAFF_TEMPLATES,
+    AccountMessage,
+    NewsletterMessage,
+    OrderRef,
+    Template,
+    parse,
+)
 from commerce_api.notifications.outbox import FAILED_RETENTION_DAYS, SENT_RETENTION_DAYS
 from commerce_api.notifications.render import Links, Rendered, render
 from commerce_api.orders import access
@@ -41,9 +49,18 @@ _BASE_DELAY: Final = timedelta(minutes=1)
 _MAX_DELAY: Final = timedelta(hours=6)
 ACCOUNT_UNUSABLE: Final = "account_unusable"
 BAD_CONTEXT: Final = "bad_context"
+# Confirmed or unsubscribed before the email went out: nothing to confirm.
+NOT_PENDING: Final = "not_pending"
 _MINTED: Final[dict[Template, UserTokenPurpose]] = {
     Template.VERIFY_EMAIL: UserTokenPurpose.VERIFY_EMAIL,
     Template.ACCOUNT_RECOVERY: UserTokenPurpose.ACCOUNT_RECOVERY,
+    Template.ADMIN_INVITE: UserTokenPurpose.ADMIN_INVITE,
+}
+# Where each minted link lands. In the fragment: browsers never send it to a server.
+_LANDING: Final[dict[UserTokenPurpose, str]] = {
+    UserTokenPurpose.VERIFY_EMAIL: "/account/verify-email",
+    UserTokenPurpose.ACCOUNT_RECOVERY: "/account/reset-password",
+    UserTokenPurpose.ADMIN_INVITE: "/accept-invite",
 }
 
 
@@ -84,22 +101,39 @@ async def _links(
     db: AsyncSession, row: EmailOutbox, template: Template, config: SenderConfig, now: datetime
 ) -> Links:
     store = config.storefront_url.rstrip("/")
+    admin = config.admin_url.rstrip("/")
     model = parse(template, row.context)
     if isinstance(model, OrderRef):
         token = access.sign(config.order_link_secret, model.order_id, now)
         return Links(config.brand, store, order=f"{store}/orders/link/{quote(token)}")
+    if isinstance(model, NewsletterMessage):
+        subscriber = await db.get(NewsletterSubscriber, model.subscriber_id)
+        if subscriber is None or subscriber.status is not SubscriberStatus.PENDING:
+            raise _UndeliverableError(NOT_PENDING)
+        secret = config.order_link_secret
+        confirm = newsletter_links.CONFIRM.sign(secret, subscriber.id, now)
+        leave = newsletter_links.UNSUBSCRIBE.sign(secret, subscriber.id, now)
+        return Links(
+            config.brand,
+            store,
+            action=f"{store}/newsletter/confirm#token={confirm}",
+            unsubscribe=f"{store}/newsletter/unsubscribe#token={leave}",
+        )
     if isinstance(model, AccountMessage):
+        staff = template in STAFF_TEMPLATES
+        realm = AuthRealm.ADMIN if staff else AuthRealm.CUSTOMER
         user = await db.get(User, model.user_id)
-        if user is None or not account_usable(user, AuthRealm.CUSTOMER):
+        if user is None or not account_usable(user, realm):
             raise _UndeliverableError(ACCOUNT_UNUSABLE)
+        base = admin if staff else store
         purpose = _MINTED.get(template)
         if purpose is None:
-            return Links(config.brand, store, action=f"{store}/account/forgot-password")
+            # Staff have no self-service recovery: the notice points at sign-in.
+            fallback = "/login" if staff else "/account/forgot-password"
+            return Links(config.brand, store, action=f"{base}{fallback}")
         token = account_tokens.mint(db, user.id, purpose, now)
-        page = "verify-email" if purpose is UserTokenPurpose.VERIFY_EMAIL else "reset-password"
-        # In the fragment: browsers never send it to a server, so it stays out of logs.
-        return Links(config.brand, store, action=f"{store}/account/{page}#token={token}")
-    return Links(config.brand, store, action=f"{config.admin_url.rstrip('/')}/inventory?low=1")
+        return Links(config.brand, store, action=f"{base}{_LANDING[purpose]}#token={token}")
+    return Links(config.brand, store, action=f"{admin}/inventory?low=1")
 
 
 def compose(rendered: Rendered, recipient: str, config: SenderConfig, now: datetime) -> "Email":

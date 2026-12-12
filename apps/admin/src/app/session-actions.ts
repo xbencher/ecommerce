@@ -31,5 +31,5 @@ export async function revokeSession(form: FormData): Promise<void> {
       { params: { path: { session_id: id.data } } },
     ),
   );
-  revalidatePath("/");
+  revalidatePath("/account");
 }

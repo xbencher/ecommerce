@@ -52,6 +52,14 @@ from commerce_api.db.models.identity import (
     UserRole,
 )
 from commerce_api.db.models.inventory import InventoryItem, StockMovement
+from commerce_api.db.models.marketing import (
+    Collection,
+    CollectionProduct,
+    CustomerNote,
+    Faq,
+    HomepageSection,
+    NewsletterSubscriber,
+)
 from commerce_api.db.models.operations import (
     DesignReview,
     DesignReviewEvent,
@@ -73,8 +81,11 @@ __all__ = [
     "Category",
     "CategoryAttribute",
     "CmsPage",
+    "Collection",
+    "CollectionProduct",
     "Coupon",
     "CouponRedemption",
+    "CustomerNote",
     "CustomerUpload",
     "CustomizationOption",
     "CustomizationOptionValue",
@@ -83,9 +94,12 @@ __all__ = [
     "DesignReview",
     "DesignReviewEvent",
     "EmailOutbox",
+    "Faq",
+    "HomepageSection",
     "InventoryItem",
     "Invoice",
     "InvoiceCounter",
+    "NewsletterSubscriber",
     "Order",
     "OrderItem",
     "OrderStatusHistory",

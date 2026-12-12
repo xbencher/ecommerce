@@ -9,6 +9,7 @@
     "./qr": "./src/qr.ts",
     "./qr-svg": "./src/qr-svg.tsx",
     "./forms": "./src/forms.tsx",
+    "./fragment": "./src/fragment.ts",
     "./turnstile": "./src/turnstile.tsx"
   },
   "scripts": {

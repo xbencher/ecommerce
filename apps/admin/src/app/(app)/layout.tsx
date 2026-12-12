@@ -20,14 +20,37 @@ const SECTIONS: readonly Section[] = [
   { href: "/designs", label: "Designs", permission: "designs:read" },
   { href: "/refunds", label: "Refunds", permission: "refunds:approve" },
   { href: "/inventory", label: "Inventory", permission: "inventory:read" },
+  { href: "/customers", label: "Customers", permission: "customers:read" },
+  { href: "/marketing", label: "Marketing", permission: null },
+  { href: "/content", label: "Content", permission: null },
+  { href: "/settings", label: "Settings", permission: "settings:read" },
+  { href: "/staff", label: "Staff", permission: "admin_users:read" },
+  { href: "/audit", label: "Audit log", permission: "audit_log:read" },
+  { href: "/account", label: "Account", permission: null },
 ];
+
+// Hubs are offered when the admin can open at least one area inside them.
+const HUBS: Readonly<Record<string, readonly string[]>> = {
+  "/marketing": [
+    "homepage:manage",
+    "banners:manage",
+    "collections:manage",
+    "coupons:manage",
+    "newsletter:manage",
+  ],
+  "/content": ["cms:manage", "journal:manage", "redirects:manage"],
+};
 
 /** Signed-in shell: only the sections this admin may open are offered. */
 export default async function AppLayout({
   children,
 }: Readonly<{ children: ReactNode }>): Promise<ReactNode> {
   const profile = await adminProfile();
-  const sections = SECTIONS.filter((s) => s.permission === null || can(profile, s.permission));
+  const sections = SECTIONS.filter((s) => {
+    const hub = HUBS[s.href];
+    if (hub !== undefined) return hub.some((permission) => can(profile, permission));
+    return s.permission === null || can(profile, s.permission);
+  });
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="border-b border-border">

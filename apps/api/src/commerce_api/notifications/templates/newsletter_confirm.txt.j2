@@ -1,0 +1,12 @@
+{% extends "layout.txt.j2" %}
+{% block body %}
+Confirm your subscription.
+
+Someone, hopefully you, asked to receive {{ links.brand }} news at this address. Please confirm within 7 days:
+
+{{ links.action }}
+
+If this was not you, ignore this email: you will not be subscribed. Changed your mind later? Unsubscribe here:
+
+{{ links.unsubscribe }}
+{% endblock %}

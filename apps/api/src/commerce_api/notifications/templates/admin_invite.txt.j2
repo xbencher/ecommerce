@@ -1,0 +1,10 @@
+{% extends "layout.txt.j2" %}
+{% block body %}
+You are invited to the {{ links.brand }} admin.
+
+{{ c.customer_name }}, an administrator has given you access to the store admin. Open this link to choose a password and set up your authenticator app. It works once and expires in 72 hours:
+
+{{ links.action }}
+
+If you were not expecting this, you can ignore this email; nothing is set up until the link is used.
+{% endblock %}

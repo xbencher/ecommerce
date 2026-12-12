@@ -24,6 +24,7 @@ from commerce_api.db.models import (
     ProductVariant,
 )
 from commerce_api.domain.customization import DesignSpec, ImageSelection
+from commerce_api.store_settings.service import extra_blocked_terms
 
 # Production and dispatch dates follow the atelier's calendar.
 ATELIER_TZ: Final = ZoneInfo("Asia/Kolkata")
@@ -114,6 +115,7 @@ async def check_design(
         values=values,
         uploads=await owned_uploads(db, owner, upload_ids(spec)),
         transit_days=(shipping.transit_days_min, shipping.transit_days_max),
+        blocked_terms=await extra_blocked_terms(db),
     )
     return compute(context, spec, atelier_today()), normalise(options, spec)
 

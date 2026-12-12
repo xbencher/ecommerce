@@ -21,6 +21,8 @@ TTL: Final[dict[UserTokenPurpose, timedelta]] = {
     UserTokenPurpose.VERIFY_EMAIL: timedelta(hours=48),
     # Short: a recovery link in a mailbox is a standing way into the account.
     UserTokenPurpose.ACCOUNT_RECOVERY: timedelta(hours=1),
+    # Long enough to cross a weekend; the invitee still needs the password and authenticator.
+    UserTokenPurpose.ADMIN_INVITE: timedelta(hours=72),
 }
 # 32 random bytes, base64url without padding.
 LINK_FORMAT: Final = r"^[A-Za-z0-9_-]{43}$"

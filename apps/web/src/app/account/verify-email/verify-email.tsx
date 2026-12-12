@@ -5,7 +5,12 @@ import Link from "next/link";
 import { useState, useSyncExternalStore, useTransition, type ReactNode } from "react";
 
 import { verifyEmail } from "../actions.ts";
-import { fragmentToken, notReadYet, subscribeToHash, type FragmentToken } from "./fragment.ts";
+import {
+  fragmentToken,
+  notReadYet,
+  subscribeToHash,
+  type FragmentToken,
+} from "@repo/auth/fragment";
 
 type Outcome = "idle" | "done" | "failed";
 

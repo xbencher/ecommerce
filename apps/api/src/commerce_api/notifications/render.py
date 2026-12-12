@@ -25,6 +25,8 @@ class Links:
     order: str | None = None
     # The single-use account link (verify / reset), or the admin page for staff alerts.
     action: str | None = None
+    # Newsletter email: leave the list without signing in.
+    unsubscribe: str | None = None
 
 
 @dataclass(frozen=True, slots=True)

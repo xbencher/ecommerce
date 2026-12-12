@@ -2,9 +2,11 @@ import { connection } from "next/server";
 
 import { env } from "@/env";
 import { getSitemapIndex, getSitemapProducts } from "@/lib/catalog";
+import { getContentSitemap } from "@/lib/content";
 import { absolute } from "@/lib/seo";
 import { urlSet, xmlResponse, type UrlEntry } from "@/lib/sitemap";
 
+const STATIC_PAGES = ["/", "/journal", "/faq", "/newsletter"];
 const PRODUCTS = /^products-([1-9][0-9]{0,4})\.xml$/;
 
 function entries(
@@ -24,7 +26,19 @@ export async function GET(
   await connection();
   const { name } = await params;
   if (name === "pages.xml") {
-    return xmlResponse(urlSet([{ loc: absolute(env.SITE_URL, "/") }]));
+    return xmlResponse(urlSet(STATIC_PAGES.map((path) => ({ loc: absolute(env.SITE_URL, path) }))));
+  }
+  if (name === "content.xml") {
+    // Published CMS pages, journal posts and collections; noindex pages are left out by the API.
+    const { links } = await getContentSitemap();
+    return xmlResponse(
+      urlSet(
+        links.map((link) => ({
+          loc: absolute(env.SITE_URL, link.path),
+          lastModified: link.updated_at,
+        })),
+      ),
+    );
   }
   if (name === "categories.xml") {
     const index = await getSitemapIndex();

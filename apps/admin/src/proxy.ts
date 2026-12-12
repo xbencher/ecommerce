@@ -12,7 +12,9 @@ const auth = adminAuth(parseServerEnv(process.env));
  */
 export async function proxy(request: NextRequest): Promise<NextResponse> {
   const { response, signedIn } = await sessionProxy(auth, request);
-  if (signedIn || request.nextUrl.pathname.startsWith("/login")) return response;
+  const path = request.nextUrl.pathname;
+  // Sign-in and invitations are for people without a session yet.
+  if (signedIn || path.startsWith("/login") || path === "/accept-invite") return response;
   const redirect = NextResponse.redirect(new URL("/login", request.url));
   for (const cookie of response.cookies.getAll()) redirect.cookies.set(cookie);
   return redirect;

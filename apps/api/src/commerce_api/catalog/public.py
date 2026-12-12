@@ -273,6 +273,23 @@ def _visible_in(
     return [visible_product(), Product.category_id.in_(categories or set(shown.by_id))]
 
 
+async def cards_in_order(
+    db: AsyncSession, storage: ObjectStorage, product_ids: list[uuid.UUID]
+) -> list[ProductCard]:
+    """Cards for the visible products among these ids, in the order given (curated lists)."""
+    if not product_ids:
+        return []
+    shown = await _shown(db)
+    visible = {
+        p.id: p
+        for p in await db.scalars(
+            select(Product).where(Product.id.in_(product_ids), *_visible_in(shown))
+        )
+    }
+    ordered = [visible[i] for i in product_ids if i in visible]
+    return await _cards(db, storage, shown, ordered)
+
+
 Order = UnaryExpression[datetime] | UnaryExpression[int] | UnaryExpression[uuid.UUID]
 
 

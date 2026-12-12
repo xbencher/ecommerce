@@ -72,7 +72,8 @@ class WishlistItem(CreatedAt, Base):
 
 
 class CmsPage(UUIDPrimaryKey, Timestamps, SoftDelete, Base):
-    """CMS pages and journal posts. `body` is sanitised HTML (server-side allowlist, CP-9)."""
+    """CMS pages and journal posts. `body` is Markdown source, served as typed rich-text nodes
+    (raw HTML disabled, never sent as HTML: ADR 0017)."""
 
     __tablename__ = "cms_pages"
     __table_args__ = (
