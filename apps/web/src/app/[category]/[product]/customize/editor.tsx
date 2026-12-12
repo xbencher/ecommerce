@@ -14,6 +14,7 @@ import {
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   useCallback,
   useEffect,
@@ -41,7 +42,7 @@ import {
   type Quote,
 } from "@/lib/design";
 
-import { quoteDesign, refreshPreviews, saveDesign, setShared } from "./actions.ts";
+import { addDesignToBag, quoteDesign, refreshPreviews, saveDesign, setShared } from "./actions.ts";
 import type { SessionInfo } from "./session.tsx";
 
 const DesignCanvas = dynamic(() => import("@/components/design-canvas"), { ssr: false });
@@ -420,6 +421,8 @@ export default function Editor({
   const [notice, setNotice] = useState<string | null>(null);
   const [needsSignIn, setNeedsSignIn] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [adding, setAdding] = useState(false);
+  const router = useRouter();
   const [side, setSide] = useState<"front" | "back">("front");
   const [zoom, setZoom] = useState(1);
   const [canvasReady, setCanvasReady] = useState(false);
@@ -564,6 +567,23 @@ export default function Editor({
     const url = new URL(window.location.href);
     url.searchParams.set("design", result.data.id);
     window.history.replaceState(null, "", url);
+  }
+
+  async function addToBag(): Promise<void> {
+    setAdding(true);
+    const result = await addDesignToBag(csrf, designId, state.name, {
+      productId: data.product_id,
+      variantId: state.variantId,
+      spec,
+    });
+    setAdding(false);
+    if (!result.ok) {
+      setProblem(result.message);
+      return;
+    }
+    setDesignId(result.data);
+    setProblem(null);
+    router.push("/bag");
   }
 
   async function share(on: boolean): Promise<void> {
@@ -963,6 +983,19 @@ export default function Editor({
               <div className="flex flex-wrap gap-3">
                 <Button
                   type="button"
+                  size="lg"
+                  loading={adding}
+                  disabled={quote?.valid !== true}
+                  onClick={() => {
+                    void addToBag();
+                  }}
+                >
+                  Add to bag
+                </Button>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="lg"
                   loading={saving}
                   disabled={quote?.valid !== true}
                   onClick={() => {

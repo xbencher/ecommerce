@@ -10,6 +10,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from commerce_api.catalog.public import live_variant
+from commerce_api.checkout.store import commerce_settings
 from commerce_api.customization.owner import Owner
 from commerce_api.customization.problems import NOT_CUSTOMIZABLE
 from commerce_api.customization.quote import QuoteContext, compute, normalise
@@ -103,6 +104,7 @@ async def check_design(
     """The quote for a design, and the design as it would be saved and produced."""
     template = await template_of(db, product)
     options, values = await options_of(db, template.id)
+    shipping = (await commerce_settings(db)).shipping
     context = QuoteContext(
         product=product,
         variants=await live_variants(db, product.id),
@@ -111,6 +113,7 @@ async def check_design(
         options=options,
         values=values,
         uploads=await owned_uploads(db, owner, upload_ids(spec)),
+        transit_days=(shipping.transit_days_min, shipping.transit_days_max),
     )
     return compute(context, spec, atelier_today()), normalise(options, spec)
 

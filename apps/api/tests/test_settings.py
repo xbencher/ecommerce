@@ -65,3 +65,26 @@ def test_admin_ip_allowlist_parses_cidrs() -> None:
 def test_rejects_unknown_environment() -> None:
     with pytest.raises(ValidationError):
         make_settings(ENVIRONMENT="prod")
+
+
+def test_razorpay_keys_come_together_and_live_in_production() -> None:
+    with pytest.raises(ValidationError, match="together"):
+        make_settings(RAZORPAY_KEY_ID="rzp_test_EXAMPLEONLY0001")
+    local = make_settings()
+    assert local.RAZORPAY_KEY_ID is None
+    without = {k: v for k, v in PRODUCTION_ENV.items() if not k.startswith("RAZORPAY")}
+    with pytest.raises(ValidationError, match="required outside local"):
+        make_settings(**without)
+    with pytest.raises(ValidationError, match="live Razorpay keys"):
+        make_settings(**{**PRODUCTION_ENV, "RAZORPAY_KEY_ID": "rzp_test_EXAMPLEONLY0001"})
+    with pytest.raises(ValidationError, match="truncated"):
+        make_settings(**{**PRODUCTION_ENV, "RAZORPAY_KEY_SECRET": "short"})
+    assert make_settings(**PRODUCTION_ENV).RAZORPAY_KEY_ID == "rzp_live_EXAMPLEONLY0001"
+
+
+def test_blank_razorpay_variables_mean_unset() -> None:
+    """Compose passes unset optional variables as empty strings."""
+    blank = {"RAZORPAY_KEY_ID": "", "RAZORPAY_KEY_SECRET": " ", "RAZORPAY_WEBHOOK_SECRET": ""}
+    settings = make_settings(**blank)
+    assert settings.RAZORPAY_KEY_ID is None
+    assert settings.RAZORPAY_KEY_SECRET is None

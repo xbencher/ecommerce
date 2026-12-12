@@ -743,3 +743,35 @@ async def resolve_redirect(db: AsyncSession, resources: Resources, path: str) ->
     return await cached(
         resources.redis, f"redirect:{path}", RedirectOut, load, lambda _: [REDIRECTS_TAG]
     )
+
+
+@dataclass(frozen=True, slots=True)
+class Purchasable:
+    """A product shoppers can see, as the cart and checkout need it."""
+
+    product: Product
+    category: Category
+    path: str
+    image: PublicImage | None
+
+
+async def purchasable(
+    db: AsyncSession, storage: ObjectStorage, product_ids: set[uuid.UUID]
+) -> dict[uuid.UUID, Purchasable]:
+    """The visible ones among `product_ids` (hidden, deleted or orphaned products are absent)."""
+    if not product_ids:
+        return {}
+    shown = await _shown(db)
+    products = list(
+        await db.scalars(select(Product).where(*_visible_in(shown), Product.id.in_(product_ids)))
+    )
+    covers = await _covers(db, [p.id for p in products])
+    return {
+        p.id: Purchasable(
+            product=p,
+            category=shown.by_id[p.category_id],
+            path=product_path(shown.by_id[p.category_id], p),
+            image=_image(storage, covers.get(p.id)),
+        )
+        for p in products
+    }

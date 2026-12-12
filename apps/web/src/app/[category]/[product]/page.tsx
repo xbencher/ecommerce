@@ -3,17 +3,21 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
-import type { ReactNode } from "react";
+import { csrfToken } from "@repo/auth";
+import { Suspense, type ReactNode } from "react";
 
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { JsonLd } from "@/components/json-ld";
 import { ProductGrid } from "@/components/product-grid";
 import { RichText } from "@/components/rich-text";
 import { env } from "@/env";
+import { authConfig } from "@/lib/auth";
 import { getProductPage, getRedirect, type ProductPage } from "@/lib/catalog";
 import { getCustomizer } from "@/lib/customization";
 import { localPath, onSite, storefrontHref } from "@/lib/routes";
 import { categoryCrumbs, plainText, productLd, truncate, withSeo } from "@/lib/seo";
+
+import { AddToBag, type BagChoice } from "./add-to-bag.tsx";
 
 interface ProductProps {
   readonly params: Promise<{ category: string; product: string }>;
@@ -137,6 +141,22 @@ function Section({
   );
 }
 
+/** The per-visitor part of the buy box (its CSRF token), streamed into the cached page. */
+async function BuyBox({ choices }: { readonly choices: readonly BagChoice[] }): Promise<ReactNode> {
+  const csrf = await csrfToken(authConfig);
+  return <AddToBag choices={choices} csrf={csrf} />;
+}
+
+function bagChoices(page: ProductPage): BagChoice[] {
+  return page.variants.map((variant) => ({
+    id: variant.id,
+    label:
+      variant.options.length === 0
+        ? variant.sku
+        : variant.options.map((option) => option.label).join(" · "),
+  }));
+}
+
 export default async function ProductRoute(props: ProductProps): Promise<ReactNode> {
   const page = await load(props);
   const { category, product } = await props.params;
@@ -224,6 +244,11 @@ export default async function ProductRoute(props: ProductProps): Promise<ReactNo
             </li>
             {page.is_customizable ? <li>Can be personalised by our atelier.</li> : null}
           </ul>
+          {page.is_ready_stock && page.variants.length > 0 ? (
+            <Suspense fallback={<AddToBag choices={bagChoices(page)} csrf={null} />}>
+              <BuyBox choices={bagChoices(page)} />
+            </Suspense>
+          ) : null}
           {customizable ? (
             <Link
               href={storefrontHref(`${page.path}/customize`)}

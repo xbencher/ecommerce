@@ -1,10 +1,16 @@
 """Helpers shared by the integration suites: run the app in-process and sign staff in."""
 
+import hashlib
+import hmac
 import io
+import json
+import secrets
 import time
 import uuid
-from dataclasses import dataclass, field
+from collections.abc import Mapping
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
+from typing import override
 
 import httpx2
 import pyotp
@@ -17,8 +23,15 @@ from commerce_api.auth.passwords import hash_password
 from commerce_api.db.enums import UserKind
 from commerce_api.db.models import Role, User, UserRole
 from commerce_api.main import create_app
-from commerce_api.media.scanner import MalwareScanner, ScannerUnavailableError, Verdict
-from commerce_api.media.storage import ObjectStorage, PrivateStorage
+from commerce_api.media.scanner import ScannerUnavailableError, Verdict
+from commerce_api.payments.gateway import (
+    GatewayError,
+    PaymentState,
+    ProviderOrder,
+    ProviderPayment,
+)
+from commerce_api.payments.razorpay import RazorpayGateway
+from commerce_api.resources import Overrides
 from commerce_api.settings import Settings
 
 # Fixture credentials: deliberately not named like secrets.
@@ -39,18 +52,17 @@ class Running:
     def __init__(
         self,
         settings: Settings,
-        *,
-        outbound: httpx2.MockTransport | None = None,
-        storage: ObjectStorage | None = None,
-        uploads: PrivateStorage | None = None,
-        scanner: MalwareScanner | None = None,
+        overrides: Overrides | None = None,
     ) -> None:
+        given = overrides or Overrides()
         self.app = create_app(
             settings,
-            http_transport=outbound or httpx2.MockTransport(_offline),
-            storage=storage,
-            uploads=uploads or MemoryPrivateStorage(),
-            scanner=scanner or FakeScanner(),
+            replace(
+                given,
+                http_transport=given.http_transport or httpx2.MockTransport(_offline),
+                uploads=given.uploads or MemoryPrivateStorage(),
+                scanner=given.scanner or FakeScanner(),
+            ),
         )
         self._lifespan = self.app.router.lifespan_context(self.app)
         self._client = httpx2.AsyncClient(
@@ -207,3 +219,100 @@ async def customer_headers(api: httpx2.AsyncClient) -> dict[str, str]:
     response = await login(api, "/auth/login", email, GOOD_PHRASE)
     assert response.status_code == 200, response.text
     return bearer(response.json()["tokens"]["access_token"])
+
+
+class FakeRazorpay(RazorpayGateway):
+    """Razorpay without the network: orders and payments live in memory, while signatures
+    are made and checked by the real gateway code (with test-only secrets)."""
+
+    SIGNING_PHRASE = "test-only-key-secret-0001"
+    HOOK_PHRASE = "test-only-webhook-secret-0001"
+
+    def __init__(self) -> None:
+        super().__init__(
+            httpx2.AsyncClient(transport=httpx2.MockTransport(_offline)),
+            key_id="rzp_test_FAKEKEY000001",
+            key_secret=self.SIGNING_PHRASE,
+            webhook_secret=self.HOOK_PHRASE,
+        )
+        self.orders: dict[str, ProviderOrder] = {}
+        self.attempts: dict[str, list[ProviderPayment]] = {}
+        self.down = False
+
+    @override
+    async def create_order(
+        self, *, amount_minor: int, currency: str, receipt: str, notes: Mapping[str, str]
+    ) -> ProviderOrder:
+        if self.down:
+            raise GatewayError
+        assert receipt
+        assert "order_id" in notes
+        order = ProviderOrder(
+            id=f"order_{secrets.token_hex(7)}", amount_minor=amount_minor, currency=currency
+        )
+        self.orders[order.id] = order
+        return order
+
+    @override
+    async def payments_of(self, provider_order_id: str) -> list[ProviderPayment]:
+        if self.down:
+            raise GatewayError
+        return list(self.attempts.get(provider_order_id, []))
+
+    @override
+    async def capture(self, payment: ProviderPayment) -> ProviderPayment:
+        if self.down:
+            raise GatewayError
+        captured = replace(payment, state="captured")
+        self.attempts[payment.order_id] = [
+            captured if p.id == payment.id else p for p in self.attempts[payment.order_id]
+        ]
+        return captured
+
+    def pay(
+        self, provider_order_id: str, *, state: PaymentState = "captured", amount: int | None = None
+    ) -> ProviderPayment:
+        """A payment attempt, as the shopper's checkout would make it."""
+        order = self.orders[provider_order_id]
+        attempt = ProviderPayment(
+            id=f"pay_{secrets.token_hex(7)}",
+            order_id=provider_order_id,
+            state=state,
+            amount_minor=order.amount_minor if amount is None else amount,
+            currency=order.currency,
+            method="upi",
+            error_code="BAD_REQUEST_ERROR" if state == "failed" else None,
+            error_description="Payment declined" if state == "failed" else None,
+        )
+        self.attempts.setdefault(provider_order_id, []).append(attempt)
+        return attempt
+
+    def checkout_signature(self, provider_order_id: str, provider_payment_id: str) -> str:
+        message = f"{provider_order_id}|{provider_payment_id}".encode()
+        return hmac.new(self.SIGNING_PHRASE.encode(), message, hashlib.sha256).hexdigest()
+
+    def webhook(self, event: str, payment: ProviderPayment) -> tuple[bytes, str]:
+        """A signed webhook body for `payment`, in Razorpay's shape."""
+        body = json.dumps(
+            {
+                "entity": "event",
+                "event": event,
+                "contains": ["payment"],
+                "payload": {
+                    "payment": {
+                        "entity": {
+                            "id": payment.id,
+                            "order_id": payment.order_id,
+                            "status": payment.state,
+                            "amount": payment.amount_minor,
+                            "currency": payment.currency,
+                            "method": payment.method,
+                            "error_code": payment.error_code,
+                            "error_description": payment.error_description,
+                        }
+                    }
+                },
+            }
+        ).encode()
+        signature = hmac.new(self.HOOK_PHRASE.encode(), body, hashlib.sha256).hexdigest()
+        return body, signature

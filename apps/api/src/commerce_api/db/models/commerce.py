@@ -79,6 +79,8 @@ class CartItem(UUIDPrimaryKey, Timestamps, Base):
     __tablename__ = "cart_items"
     __table_args__ = (
         CheckConstraint("quantity BETWEEN 1 AND 20", name="quantity_range"),
+        # One line per piece: adding the same variant (and design) again raises the quantity.
+        UniqueConstraint("cart_id", "variant_id", "design_id", postgresql_nulls_not_distinct=True),
         CheckConstraint(
             "gift_message IS NULL OR gift_wrap", name="gift_message_requires_gift_wrap"
         ),
@@ -165,6 +167,26 @@ class Order(UUIDPrimaryKey, Timestamps, Base):
             name="total_balances",
         ),
         CheckConstraint("tax_minor <= total_minor", name="tax_within_total"),
+        *non_negative("cgst_minor", "sgst_minor", "igst_minor"),
+        CheckConstraint(
+            "cgst_minor + sgst_minor + igst_minor = tax_minor", name="tax_split_balances"
+        ),
+        # Within the store's state GST is split CGST + SGST; across states it is IGST only.
+        CheckConstraint("igst_minor = 0 OR cgst_minor + sgst_minor = 0", name="tax_split_kind"),
+        CheckConstraint("place_of_supply ~ '^[0-9]{2}$'", name="place_of_supply_format"),
+        CheckConstraint(
+            "guest_token_hash IS NULL OR octet_length(guest_token_hash) = 32",
+            name="guest_token_hash_sha256",
+        ),
+        CheckConstraint(
+            "status <> 'pending_payment' OR payment_due_at IS NOT NULL",
+            name="pending_has_deadline",
+        ),
+        Index(
+            "ix_orders_pending_due",
+            "payment_due_at",
+            postgresql_where=text("status = 'pending_payment'"),
+        ),
         CheckConstraint("email = lower(email)", name="email_lowercase"),
         CheckConstraint(
             "jsonb_typeof(shipping_address) = 'object'", name="shipping_address_object"
@@ -194,14 +216,23 @@ class Order(UUIDPrimaryKey, Timestamps, Base):
     shipping_minor: Mapped[int] = mapped_column(BigInteger, server_default=text("0"))
     gift_wrap_minor: Mapped[int] = mapped_column(BigInteger, server_default=text("0"))
     tax_minor: Mapped[int] = mapped_column(BigInteger, server_default=text("0"))
+    cgst_minor: Mapped[int] = mapped_column(BigInteger, server_default=text("0"))
+    sgst_minor: Mapped[int] = mapped_column(BigInteger, server_default=text("0"))
+    igst_minor: Mapped[int] = mapped_column(BigInteger, server_default=text("0"))
+    # GST state code of the delivery address (two digits, e.g. "27" Maharashtra).
+    place_of_supply: Mapped[str] = mapped_column(String(2))
     total_minor: Mapped[int] = mapped_column(BigInteger)
     coupon_code: Mapped[str | None] = mapped_column(String(40))
     # Address snapshots: the order keeps the address as it was, even if the user edits it.
     shipping_address: Mapped[JsonObject] = mapped_column(JSONB)
-    billing_address: Mapped[JsonObject | None] = mapped_column(JSONB)
+    billing_address: Mapped[JsonObject | None] = mapped_column(JSONB(none_as_null=True))
     gift_message: Mapped[str | None] = mapped_column(String(300))
+    # A guest checkout's owner (SHA-256 of the guest session token), like designs (ADR 0013).
+    guest_token_hash: Mapped[bytes | None] = mapped_column(LargeBinary, index=True)
     # Checkout idempotency: a retried submit returns the same order.
     idempotency_key: Mapped[str | None] = mapped_column(String(64), unique=True)
+    # Unpaid orders are cancelled after this, and their reserved stock released.
+    payment_due_at: Mapped[datetime | None]
     placed_at: Mapped[datetime | None]
 
 
@@ -215,6 +246,9 @@ class OrderItem(UUIDPrimaryKey, CreatedAt, Base):
         CheckConstraint("quantity BETWEEN 1 AND 20", name="quantity_range"),
         CheckConstraint(
             "line_total_minor = unit_price_minor * quantity", name="line_total_balances"
+        ),
+        CheckConstraint(
+            "reserved_quantity BETWEEN 0 AND quantity", name="reserved_within_quantity"
         ),
         CheckConstraint("gst_rate_bps BETWEEN 0 AND 10000", name="gst_rate_bps_range"),
         CheckConstraint("jsonb_typeof(snapshot) = 'object'", name="snapshot_is_object"),
@@ -245,9 +279,11 @@ class OrderItem(UUIDPrimaryKey, CreatedAt, Base):
     hsn_code: Mapped[str | None] = mapped_column(String(8))
     lead_time_days: Mapped[int] = mapped_column(Integer, server_default=text("0"))
     gift_wrap: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))
+    # Ready-stock units held for this line until it ships or the order is cancelled.
+    reserved_quantity: Mapped[int] = mapped_column(Integer, server_default=text("0"))
     # Full pricing breakdown and product facts at purchase time.
     snapshot: Mapped[JsonObject] = mapped_column(JSONB)
-    design_spec: Mapped[JsonObject | None] = mapped_column(JSONB)
+    design_spec: Mapped[JsonObject | None] = mapped_column(JSONB(none_as_null=True))
 
 
 class OrderStatusHistory(UUIDPrimaryKey, CreatedAt, Base):
@@ -351,3 +387,19 @@ class Refund(UUIDPrimaryKey, Timestamps, Base):
         ForeignKey("users.id", ondelete="RESTRICT"), index=True
     )
     provider_refund_id: Mapped[str | None] = mapped_column(String(100), unique=True)
+
+
+class WebhookEvent(UUIDPrimaryKey, CreatedAt, Base):
+    """Every payment webhook accepted, once: a replayed or retried delivery of the same event id
+    is acknowledged and ignored. Holds no payload (the provider keeps the record)."""
+
+    __tablename__ = "webhook_events"
+    __table_args__ = (
+        UniqueConstraint("provider", "event_id"),
+        CheckConstraint("octet_length(body_sha256) = 32", name="body_sha256_length"),
+    )
+
+    provider: Mapped[PaymentProvider] = mapped_column(str_enum(PaymentProvider, "webhook_provider"))
+    event_id: Mapped[str] = mapped_column(String(100))
+    event_type: Mapped[str] = mapped_column(String(100))
+    body_sha256: Mapped[bytes] = mapped_column(LargeBinary)

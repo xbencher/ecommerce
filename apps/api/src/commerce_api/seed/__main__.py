@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from commerce_api.logging import configure_logging
 from commerce_api.media.storage import s3_storage
 from commerce_api.seed.catalog import seed_catalog
+from commerce_api.seed.commerce import seed_commerce
 from commerce_api.seed.mockups import store_seed_mockups
 from commerce_api.settings import get_settings
 
@@ -26,6 +27,8 @@ async def _main() -> int:
         sessions = async_sessionmaker(engine, expire_on_commit=False)
         async with sessions.begin() as session:
             summary = await seed_catalog(session)
+        async with sessions.begin() as session:
+            added_settings, added_coupons = await seed_commerce(session)
         # Idempotent: re-running restores any missing demo mockup images.
         async with sessions() as session:
             mockups = await store_seed_mockups(session, s3_storage(settings))
@@ -40,6 +43,8 @@ async def _main() -> int:
         templates=summary.templates,
         raw_materials=summary.raw_materials,
         mockups=mockups,
+        settings_added=added_settings,
+        coupons_added=added_coupons,
         notes=list(summary.notes),
     )
     return 0

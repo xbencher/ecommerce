@@ -1,6 +1,7 @@
 "use server";
 
 import { errorMessage, reach, verifyCsrfValue } from "@repo/auth";
+import { refresh } from "next/cache";
 import { z } from "zod";
 
 import { authConfig } from "@/lib/auth";
@@ -189,4 +190,56 @@ export async function refreshPreviews(csrf: string): Promise<ActionResult<FreshP
     ok: true,
     data: result.data.map((upload) => ({ uploadId: upload.id, previewUrl: upload.preview_url })),
   };
+}
+
+/**
+ * Adds the design to the bag: saved first (a guest's design is kept with their session and
+ * moves to the account at sign-in), then added as a line the API prices from the design.
+ * Returns the design's id so the page can keep editing the same design.
+ */
+export async function addDesignToBag(
+  csrf: string,
+  designId: string | null,
+  name: string,
+  input: unknown,
+): Promise<ActionResult<string>> {
+  if (!(await verifyCsrfValue(authConfig, csrf))) return refused(STALE);
+  const parsed = designInput.safeParse(input);
+  const label = z.string().trim().max(120).safeParse(name);
+  const id = uuid.nullable().safeParse(designId);
+  if (!parsed.success || !label.success || !id.success) {
+    return refused("This design could not be read. Reload and try again.");
+  }
+  const { productId, variantId, spec } = parsed.data;
+  if (variantId === null) return refused("Choose an option first.");
+  const owner = await currentOwner(true);
+  if (owner === null) return refused(STALE);
+  const body = {
+    variant_id: variantId,
+    name: label.data === "" ? null : label.data,
+    spec: asSpec(spec),
+  };
+  const api = ownerApi(owner);
+  const saved = settle(
+    await reach(
+      id.data === null
+        ? api.POST("/customization/designs", { body: { ...body, product_id: productId } })
+        : api.PUT("/customization/designs/{design_id}", {
+            params: { path: { design_id: id.data } },
+            body,
+          }),
+    ),
+  );
+  if (!saved.ok) return saved;
+  const added = settle(
+    await reach(
+      api.POST("/cart/items", {
+        body: { variant_id: variantId, design_id: saved.data.id, quantity: 1, gift_wrap: false },
+      }),
+    ),
+  );
+  if (!added.ok) return added;
+  // The header's bag count is in the shared layout: re-render it.
+  refresh();
+  return { ok: true, data: saved.data.id };
 }

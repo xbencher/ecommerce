@@ -224,12 +224,13 @@ async def claim_guest_work(db: AsyncSession, user_id: uuid.UUID, guest: bytes) -
     """After sign-in: the guest session's uploads and designs move to the account."""
     moved = 0
     for model in (CustomerUpload, Design):
-        ids = await db.scalars(
+        claimed = (
             update(model)
             .where(model.guest_token_hash == guest, model.user_id.is_(None))
             .values(user_id=user_id, guest_token_hash=None)
             .returning(model.id)
+            .cte("claimed")
         )
-        moved += len(ids.all())
+        moved += await db.scalar(select(func.count()).select_from(claimed)) or 0
     await db.commit()
     return moved

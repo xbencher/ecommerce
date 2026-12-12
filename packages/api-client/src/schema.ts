@@ -923,6 +923,93 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/cart": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The bag, priced by the server */
+    get: operations["get_cart_cart_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/cart/coupon": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Apply a coupon code (refused with the reason if it does not apply) */
+    put: operations["apply_coupon_cart_coupon_put"];
+    post?: never;
+    /** Remove the coupon */
+    delete: operations["remove_coupon_cart_coupon_delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/cart/items": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Add a piece (or more of one already in the bag) */
+    post: operations["add_to_cart_cart_items_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/cart/items/{item_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Change quantity or gift wrap */
+    put: operations["update_cart_item_cart_items__item_id__put"];
+    post?: never;
+    /** Remove a piece */
+    delete: operations["remove_cart_item_cart_items__item_id__delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/cart/summary": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Number of pieces in the bag (badge) */
+    get: operations["cart_summary_cart_summary_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/catalog/categories/{slug}": {
     parameters: {
       query?: never;
@@ -1059,6 +1146,91 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/checkout": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Place the order and open its payment (idempotent per Idempotency-Key) */
+    post: operations["checkout_checkout_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/checkout/orders/{order_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** An order of the caller's, with its payment status */
+    get: operations["get_order_checkout_orders__order_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/checkout/orders/{order_id}/confirm": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** The browser's payment callback: verified, then checked with the provider */
+    post: operations["confirm_payment_checkout_orders__order_id__confirm_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/checkout/orders/{order_id}/payment": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Reopen the payment of an unpaid order (after a failed or abandoned attempt) */
+    post: operations["reopen_payment_checkout_orders__order_id__payment_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/checkout/quote": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** The bag priced for a delivery state (GST split) and customer email (coupon caps) */
+    post: operations["checkout_quote_checkout_quote_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/customization/claim": {
     parameters: {
       query?: never;
@@ -1068,7 +1240,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** After sign-in: move the guest session's uploads and designs to the account */
+    /** After sign-in: move the guest session's uploads, designs, bag and orders */
     post: operations["claim_customization_claim_post"];
     delete?: never;
     options?: never;
@@ -1251,6 +1423,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/payments/razorpay/webhook": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Razorpay events (HMAC-signed); duplicates are acknowledged and ignored */
+    post: operations["razorpay_webhook_payments_razorpay_webhook_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1262,6 +1451,31 @@ export interface components {
        * @constant
        */
       status: "accepted";
+    };
+    /** AddressIn */
+    AddressIn: {
+      /** City */
+      city: string;
+      /**
+       * Country Code
+       * @default IN
+       * @constant
+       */
+      country_code: "IN";
+      /** Full Name */
+      full_name: string;
+      /** Landmark */
+      landmark?: string | null;
+      /** Line1 */
+      line1: string;
+      /** Line2 */
+      line2?: string | null;
+      /** Phone */
+      phone: string;
+      /** Postal Code */
+      postal_code: string;
+      /** State Code */
+      state_code: string;
     };
     /** AdminProfile */
     AdminProfile: {
@@ -1386,6 +1600,103 @@ export interface components {
        */
       status: "authenticated";
       tokens: components["schemas"]["SessionTokens"];
+    };
+    /** CartItemIn */
+    CartItemIn: {
+      /** Design Id */
+      design_id?: string | null;
+      /** Gift Message */
+      gift_message?: string | null;
+      /**
+       * Gift Wrap
+       * @default false
+       */
+      gift_wrap: boolean;
+      /**
+       * Quantity
+       * @default 1
+       */
+      quantity: number;
+      /**
+       * Variant Id
+       * Format: uuid
+       */
+      variant_id: string;
+    };
+    /** CartItemUpdate */
+    CartItemUpdate: {
+      /** Gift Message */
+      gift_message: string | null;
+      /** Gift Wrap */
+      gift_wrap: boolean;
+      /** Quantity */
+      quantity: number;
+    };
+    /** CartLineOut */
+    CartLineOut: {
+      /** Design Id */
+      design_id: string | null;
+      /** Design Lines */
+      design_lines: string[];
+      /** Design Name */
+      design_name: string | null;
+      /** Gift Message */
+      gift_message: string | null;
+      /** Gift Wrap */
+      gift_wrap: boolean;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      image: components["schemas"]["PublicImage"] | null;
+      /** Issue */
+      issue: string | null;
+      /** Lead Time Days */
+      lead_time_days: number;
+      /** Line Total Minor */
+      line_total_minor: number;
+      /** Product Id */
+      product_id: string | null;
+      /** Product Name */
+      product_name: string;
+      /** Product Path */
+      product_path: string | null;
+      /** Quantity */
+      quantity: number;
+      /** Sku */
+      sku: string;
+      /** Unit Price Minor */
+      unit_price_minor: number;
+      /**
+       * Variant Id
+       * Format: uuid
+       */
+      variant_id: string;
+      /** Variant Label */
+      variant_label: string;
+    };
+    /** CartOut */
+    CartOut: {
+      /** Coupon Code */
+      coupon_code: string | null;
+      /** Coupon Issue */
+      coupon_issue: string | null;
+      delivery: components["schemas"]["DeliveryOut"] | null;
+      /** Gift Wrap Price Minor */
+      gift_wrap_price_minor: number;
+      /** Item Count */
+      item_count: number;
+      /** Lines */
+      lines: components["schemas"]["CartLineOut"][];
+      /** Ready */
+      ready: boolean;
+      totals: components["schemas"]["TotalsOut"];
+    };
+    /** CartSummaryOut */
+    CartSummaryOut: {
+      /** Item Count */
+      item_count: number;
     };
     /** CategoryAttributeLink */
     CategoryAttributeLink: {
@@ -1517,6 +1828,41 @@ export interface components {
       /** Slug */
       slug?: string | null;
     };
+    /** CheckoutIn */
+    CheckoutIn: {
+      billing_address?: components["schemas"]["AddressIn"] | null;
+      /** Email */
+      email: string;
+      /** Expected Total Minor */
+      expected_total_minor: number;
+      shipping_address: components["schemas"]["AddressIn"];
+      /** Turnstile Token */
+      turnstile_token: string;
+    };
+    /** CheckoutOut */
+    CheckoutOut: {
+      /**
+       * Order Id
+       * Format: uuid
+       */
+      order_id: string;
+      /** Order Number */
+      order_number: number;
+      payment: components["schemas"]["PaymentSessionOut"];
+    };
+    /** CheckoutQuoteIn */
+    CheckoutQuoteIn: {
+      /** Email */
+      email?: string | null;
+      /** State Code */
+      state_code: string;
+    };
+    /** CheckoutQuoteOut */
+    CheckoutQuoteOut: {
+      cart: components["schemas"]["CartOut"];
+      /** Place Of Supply */
+      place_of_supply: string;
+    };
     /** Claimed */
     Claimed: {
       /** Moved */
@@ -1557,6 +1903,11 @@ export interface components {
     commerce_api__customization__schemas__Reorder: {
       /** Ids */
       ids: string[];
+    };
+    /** CouponIn */
+    CouponIn: {
+      /** Code */
+      code: string;
     };
     /**
      * CustomizationAdminOut
@@ -1604,6 +1955,24 @@ export interface components {
       variants: components["schemas"]["PublicVariant"][];
       /** Zones */
       zones: components["schemas"]["Zone"][];
+    };
+    /** DeliveryOut */
+    DeliveryOut: {
+      /**
+       * Delivery From
+       * Format: date
+       */
+      delivery_from: string;
+      /**
+       * Delivery To
+       * Format: date
+       */
+      delivery_to: string;
+      /**
+       * Ships By
+       * Format: date
+       */
+      ships_by: string;
     };
     /** DesignCreate */
     DesignCreate: {
@@ -1994,6 +2363,100 @@ export interface components {
       price_modifier_minor?: number | null;
       rules?: components["schemas"]["OptionRules"] | null;
     };
+    /** OrderItemOut */
+    OrderItemOut: {
+      /** Design Id */
+      design_id: string | null;
+      /** Design Lines */
+      design_lines: string[];
+      /** Gift Wrap */
+      gift_wrap: boolean;
+      /** Line Total Minor */
+      line_total_minor: number;
+      /** Product Name */
+      product_name: string;
+      /** Product Path */
+      product_path: string | null;
+      /** Quantity */
+      quantity: number;
+      /** Sku */
+      sku: string;
+      /** Unit Price Minor */
+      unit_price_minor: number;
+      /** Variant Label */
+      variant_label: string;
+    };
+    /** OrderOut */
+    OrderOut: {
+      /** Coupon Code */
+      coupon_code: string | null;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      delivery: components["schemas"]["DeliveryOut"] | null;
+      /** Email */
+      email: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Items */
+      items: components["schemas"]["OrderItemOut"][];
+      /** Number */
+      number: number;
+      /** Payment Due At */
+      payment_due_at: string | null;
+      payment_status: components["schemas"]["PaymentStatus"] | null;
+      /** Placed At */
+      placed_at: string | null;
+      /** Shipping Address */
+      shipping_address: {
+        [key: string]: string | null;
+      };
+      status: components["schemas"]["OrderStatus"];
+      totals: components["schemas"]["OrderTotalsOut"];
+    };
+    /**
+     * OrderStatus
+     * @enum {string}
+     */
+    OrderStatus:
+      | "pending_payment"
+      | "paid"
+      | "design_review"
+      | "in_production"
+      | "quality_check"
+      | "shipped"
+      | "delivered"
+      | "cancelled"
+      | "returned"
+      | "refunded";
+    /** OrderTotalsOut */
+    OrderTotalsOut: {
+      /** Cgst Minor */
+      cgst_minor: number;
+      /** Currency */
+      currency: string;
+      /** Discount Minor */
+      discount_minor: number;
+      /** Gift Wrap Minor */
+      gift_wrap_minor: number;
+      /** Igst Minor */
+      igst_minor: number;
+      /** Sgst Minor */
+      sgst_minor: number;
+      /** Shipping Minor */
+      shipping_minor: number;
+      /** Subtotal Minor */
+      subtotal_minor: number;
+      /** Tax Minor */
+      tax_minor: number;
+      /** Total Minor */
+      total_minor: number;
+    };
     /** PasswordChangeRequest */
     PasswordChangeRequest: {
       /** Current Password */
@@ -2006,6 +2469,50 @@ export interface components {
       /** Password */
       password: string;
     };
+    /** PaymentConfirmIn */
+    PaymentConfirmIn: {
+      /** Provider Order Id */
+      provider_order_id: string;
+      /** Provider Payment Id */
+      provider_payment_id: string;
+      /** Signature */
+      signature: string;
+    };
+    /**
+     * PaymentSessionOut
+     * @description What the browser checkout needs. The key id is public; no secret leaves the server.
+     */
+    PaymentSessionOut: {
+      /** Amount Minor */
+      amount_minor: number;
+      /** Currency */
+      currency: string;
+      /** Description */
+      description: string;
+      /** Key Id */
+      key_id: string;
+      /** Name */
+      name: string;
+      /** Prefill Contact */
+      prefill_contact: string;
+      /** Prefill Email */
+      prefill_email: string;
+      /** Prefill Name */
+      prefill_name: string;
+      /**
+       * Provider
+       * @constant
+       */
+      provider: "razorpay";
+      /** Provider Order Id */
+      provider_order_id: string;
+    };
+    /**
+     * PaymentStatus
+     * @enum {string}
+     */
+    PaymentStatus:
+      "created" | "authorized" | "captured" | "failed" | "refunded" | "partially_refunded";
     /** PendingCodeRequest */
     PendingCodeRequest: {
       /** Code */
@@ -2815,6 +3322,20 @@ export interface components {
       publish_at?: string | null;
       status: components["schemas"]["ProductStatus"];
     };
+    /**
+     * TaxOut
+     * @description GST contained in the total. The split is known once the delivery state is.
+     */
+    TaxOut: {
+      /** Cgst Minor */
+      cgst_minor: number | null;
+      /** Igst Minor */
+      igst_minor: number | null;
+      /** Sgst Minor */
+      sgst_minor: number | null;
+      /** Total Minor */
+      total_minor: number;
+    };
     /** TemplateAdminOut */
     TemplateAdminOut: {
       /** Allow Custom Hex */
@@ -2910,6 +3431,24 @@ export interface components {
       text: string;
       /** Zone */
       zone: string;
+    };
+    /** TotalsOut */
+    TotalsOut: {
+      /** Currency */
+      currency: string;
+      /** Discount Minor */
+      discount_minor: number;
+      /** Free Shipping Gap Minor */
+      free_shipping_gap_minor: number | null;
+      /** Gift Wrap Minor */
+      gift_wrap_minor: number;
+      /** Shipping Minor */
+      shipping_minor: number;
+      /** Subtotal Minor */
+      subtotal_minor: number;
+      tax: components["schemas"]["TaxOut"];
+      /** Total Minor */
+      total_minor: number;
     };
     /** TotpCodeRequest */
     TotpCodeRequest: {
@@ -8498,6 +9037,554 @@ export interface operations {
       };
     };
   };
+  get_cart_cart_get: {
+    parameters: {
+      query?: never;
+      header?: {
+        "X-Guest-Token"?: string | null;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CartOut"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  apply_coupon_cart_coupon_put: {
+    parameters: {
+      query?: never;
+      header?: {
+        "X-Guest-Token"?: string | null;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CouponIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CartOut"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  remove_coupon_cart_coupon_delete: {
+    parameters: {
+      query?: never;
+      header?: {
+        "X-Guest-Token"?: string | null;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CartOut"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  add_to_cart_cart_items_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        "X-Guest-Token"?: string | null;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CartItemIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CartOut"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  update_cart_item_cart_items__item_id__put: {
+    parameters: {
+      query?: never;
+      header?: {
+        "X-Guest-Token"?: string | null;
+      };
+      path: {
+        item_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CartItemUpdate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CartOut"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  remove_cart_item_cart_items__item_id__delete: {
+    parameters: {
+      query?: never;
+      header?: {
+        "X-Guest-Token"?: string | null;
+      };
+      path: {
+        item_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CartOut"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  cart_summary_cart_summary_get: {
+    parameters: {
+      query?: never;
+      header?: {
+        "X-Guest-Token"?: string | null;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CartSummaryOut"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
   category_page_catalog_categories__slug__get: {
     parameters: {
       query?: {
@@ -8857,6 +9944,414 @@ export interface operations {
       };
       /** @description Too Many Requests */
       429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  checkout_checkout_post: {
+    parameters: {
+      query?: never;
+      header: {
+        "Idempotency-Key": string;
+        "X-Guest-Token"?: string | null;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CheckoutIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CheckoutOut"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  get_order_checkout_orders__order_id__get: {
+    parameters: {
+      query?: never;
+      header?: {
+        "X-Guest-Token"?: string | null;
+      };
+      path: {
+        order_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OrderOut"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  confirm_payment_checkout_orders__order_id__confirm_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        "X-Guest-Token"?: string | null;
+      };
+      path: {
+        order_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PaymentConfirmIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OrderOut"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  reopen_payment_checkout_orders__order_id__payment_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        "X-Guest-Token"?: string | null;
+      };
+      path: {
+        order_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CheckoutOut"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  checkout_quote_checkout_quote_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        "X-Guest-Token"?: string | null;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CheckoutQuoteIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CheckoutQuoteOut"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
         headers: {
           [name: string]: unknown;
         };
@@ -9788,6 +11283,63 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ReadinessResponse"];
+        };
+      };
+    };
+  };
+  razorpay_webhook_payments_razorpay_webhook_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        "X-Razorpay-Event-Id"?: string | null;
+        "X-Razorpay-Signature"?: string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Request Entity Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
         };
       };
     };

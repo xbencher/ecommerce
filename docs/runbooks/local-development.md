@@ -146,6 +146,29 @@ in the `extensions` schema.
   origin as `SITE_URL`. Open them on `http://localhost:3000`, not `127.0.0.1`, or the upload
   route answers 403 (cross-origin).
 
+## Bag, checkout and payments
+
+- Store settings (GST state, shipping rates, gift-wrap price, payment window) and three demo
+  codes (`WELCOME10`, `ATELIER1500`, `FREESHIP`) come from the seed. A database seeded before
+  CP-7 lacks them, and the bag answers 503 `checkout_unavailable` until you seed again:
+  `docker compose exec api python -m commerce_api.seed` (idempotent).
+- Payments need Razorpay **test** keys in `.env`: `RAZORPAY_KEY_ID` (`rzp_test_…`),
+  `RAZORPAY_KEY_SECRET` and `RAZORPAY_WEBHOOK_SECRET`, from the Razorpay dashboard in test mode.
+  Then run `docker compose up -d api worker`. Without them the shop works up to the final step,
+  which answers "We can't take payments right now", and no order is written.
+- Use Razorpay's published test cards and UPI IDs; test mode never moves money.
+- Webhooks: Razorpay cannot reach `localhost`. Locally, the checkout callback and the expiry job
+  (which asks Razorpay about every overdue unpaid order) are enough to settle orders. To try
+  webhooks, expose the storefront through a tunnel and add a webhook in the dashboard pointing
+  at `https://<tunnel>/api/webhooks/razorpay`. Subscribe to `payment.authorized`,
+  `payment.captured`, `payment.failed` and `order.paid`, using the same secret as
+  `RAZORPAY_WEBHOOK_SECRET`.
+- Unpaid orders hold stock for the payment window (30 minutes by default). The worker cancels
+  them a minute or so after the deadline and gives the stock and coupon use back.
+- An order paid after it was cancelled is logged as `checkout.payment_after_cancellation` and
+  audited as `payment.after_cancellation`. Refund it from the Razorpay dashboard until refunds
+  arrive in CP-8.
+
 ## Integration tests against live services
 
 The database tests **reset** their target, so it must be a dedicated database whose name ends

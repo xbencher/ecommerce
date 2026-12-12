@@ -12,6 +12,8 @@ from commerce_api.auth.routes_common import ERROR, Responses
 from commerce_api.catalog.deps import public_read
 from commerce_api.catalog.public import shown_product
 from commerce_api.catalog.schemas import Slug
+from commerce_api.checkout.cart import merge_guest_cart
+from commerce_api.checkout.orders import claim_guest_orders
 from commerce_api.customization import designs, storefront, uploads
 from commerce_api.customization.context import quote_for
 from commerce_api.customization.deps import (
@@ -207,9 +209,13 @@ async def shared_design(token: ShareToken, db: Db, resources: Res) -> SharedDesi
     "/claim",
     tags=_TAGS,
     responses=ERRORS,
-    summary="After sign-in: move the guest session's uploads and designs to the account",
+    summary="After sign-in: move the guest session's uploads, designs, bag and orders",
 )
-async def claim(claims: CurrentCustomer, guest: GuestHash, db: Db) -> Claimed:
+async def claim(claims: CurrentCustomer, guest: GuestHash, db: Db, resources: Res) -> Claimed:
     if guest is None:
         return Claimed(moved=0)
-    return Claimed(moved=await designs.claim_guest_work(db, claims.user_id, guest))
+    # Designs first: bag lines that reference them then belong to the same owner.
+    moved = await designs.claim_guest_work(db, claims.user_id, guest)
+    moved += await merge_guest_cart(db, resources.redis, claims.user_id, guest)
+    moved += await claim_guest_orders(db, claims.user_id, guest)
+    return Claimed(moved=moved)

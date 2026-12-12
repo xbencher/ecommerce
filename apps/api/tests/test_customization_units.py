@@ -169,6 +169,7 @@ class Shop:
             options=[self.colour, self.material, self.monogram, self.artwork, self.font],
             values=self.values,
             uploads=self.uploads,
+            transit_days=(2, 6),
         )
         return compute(context, DesignSpec.model_validate({"selections": selections}), TODAY)
 

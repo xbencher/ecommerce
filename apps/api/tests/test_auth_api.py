@@ -19,6 +19,7 @@ from commerce_api.auth import bootstrap, totp
 from commerce_api.auth.sessions import REUSE_GRACE
 from commerce_api.authz.permissions import PERMISSION_KEYS
 from commerce_api.db.models import AuditLog, Session, User
+from commerce_api.resources import Overrides
 from commerce_api.settings import Settings, get_settings
 from tests.conftest import BASE_ENV, integration_env, make_settings
 from tests.support import (
@@ -68,7 +69,7 @@ def settings(database_url: str, redis_url: str) -> Settings:
 
 @pytest.fixture
 async def api(settings: Settings) -> AsyncIterator[httpx2.AsyncClient]:
-    async with Running(settings, outbound=FAKE_OUTBOUND) as client:
+    async with Running(settings, Overrides(http_transport=FAKE_OUTBOUND)) as client:
         yield client
 
 
@@ -501,7 +502,7 @@ async def test_admin_ip_allowlist(settings: Settings, engine: AsyncEngine) -> No
     )
     secret = totp.new_secret()
     email = await staff(engine, "viewer", with_totp=secret)
-    async with Running(blocked_settings, outbound=FAKE_OUTBOUND) as api:
+    async with Running(blocked_settings, Overrides(http_transport=FAKE_OUTBOUND)) as api:
         blocked = await post_login(api, "/admin/auth/login", email, GOOD_PHRASE)
         assert blocked.status_code == 403
         # The storefront is unaffected.
@@ -511,7 +512,7 @@ async def test_admin_ip_allowlist(settings: Settings, engine: AsyncEngine) -> No
         REDIS_URL=settings.REDIS_URL.get_secret_value(),
         ADMIN_IP_ALLOWLIST="127.0.0.0/8",
     )
-    async with Running(allowed_settings, outbound=FAKE_OUTBOUND) as api:
+    async with Running(allowed_settings, Overrides(http_transport=FAKE_OUTBOUND)) as api:
         assert (await post_login(api, "/admin/auth/login", email, GOOD_PHRASE)).status_code == 200
 
 

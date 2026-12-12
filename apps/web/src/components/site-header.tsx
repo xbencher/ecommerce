@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { Suspense, type ReactNode } from "react";
 
 import { env } from "@/env";
+import { bagCount } from "@/lib/bag";
 import { getNavigation } from "@/lib/catalog";
 import { storefrontHref } from "@/lib/routes";
 
@@ -26,6 +27,21 @@ async function CategoryLinks(): Promise<ReactNode> {
       </li>
     );
   });
+}
+
+/** Per visitor, so streamed into the cached shell; reads the API's cached count. */
+async function BagCount(): Promise<ReactNode> {
+  const count = await bagCount();
+  return (
+    <>
+      <span className="sr-only">, {count === 1 ? "1 item" : `${String(count)} items`}</span>
+      {count === 0 ? null : (
+        <span aria-hidden="true" className="ml-1 tabular-nums">
+          ({count})
+        </span>
+      )}
+    </>
+  );
 }
 
 function SearchForm({ id }: { readonly id: string }): ReactNode {
@@ -73,6 +89,12 @@ export function SiteHeader(): ReactNode {
             className="label-caps inline-flex min-h-11 items-center no-underline"
           >
             Account
+          </Link>
+          <Link href="/bag" className="label-caps inline-flex min-h-11 items-center no-underline">
+            Bag
+            <Suspense fallback={null}>
+              <BagCount />
+            </Suspense>
           </Link>
           {/* Small screens: a native disclosure, no JavaScript needed. */}
           <details className="relative md:hidden">

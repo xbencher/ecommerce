@@ -1,6 +1,5 @@
 "use client";
 
-import Script from "next/script";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 interface TurnstileRenderOptions {
@@ -22,7 +21,32 @@ declare global {
   }
 }
 
+/** The hidden field the widget adds to its form (same as `TURNSTILE_FIELD` on the server). */
+export const TURNSTILE_RESPONSE_FIELD = "cf-turnstile-response";
+
 const SCRIPT_URL = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+
+let loading: Promise<boolean> | null = null;
+
+/** Injects Cloudflare's script once per page; resolves false when it cannot be loaded. */
+function loadTurnstile(): Promise<boolean> {
+  if (window.turnstile !== undefined) return Promise.resolve(true);
+  loading ??= new Promise<boolean>((resolve) => {
+    const script = document.createElement("script");
+    script.src = SCRIPT_URL;
+    script.async = true;
+    script.onload = () => {
+      resolve(window.turnstile !== undefined);
+    };
+    script.onerror = () => {
+      loading = null;
+      script.remove();
+      resolve(false);
+    };
+    document.head.append(script);
+  });
+  return loading;
+}
 
 export interface TurnstileProps {
   readonly siteKey: string;
@@ -62,16 +86,15 @@ export function Turnstile({ siteKey, action, resetKey }: TurnstileProps): ReactN
     if (resetKey > 0 && widgetId.current !== undefined) window.turnstile?.reset(widgetId.current);
   }, [resetKey]);
 
-  return (
-    <>
-      <Script
-        src={SCRIPT_URL}
-        strategy="afterInteractive"
-        onReady={() => {
-          setReady(true);
-        }}
-      />
-      <div ref={container} />
-    </>
-  );
+  useEffect(() => {
+    let live = true;
+    void loadTurnstile().then((loaded) => {
+      if (live) setReady(loaded);
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  return <div ref={container} />;
 }

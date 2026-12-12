@@ -4,6 +4,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import { env } from "@/env";
 import { authConfig } from "@/lib/auth";
 import { currentOwner } from "@/lib/customization";
+import { readCapped } from "@/lib/read-capped";
 
 /**
  * Customer image uploads, relayed to the API (which scans, re-encodes and stores them in the
@@ -28,31 +29,6 @@ function sameOrigin(request: NextRequest): boolean {
   return origin === null || origin === new URL(env.SITE_URL).origin;
 }
 
-/** Reads the body, stopping as soon as it passes the limit instead of buffering it all. */
-async function readCapped(request: NextRequest): Promise<Uint8Array<ArrayBuffer> | null> {
-  const reader = request.body?.getReader();
-  if (reader === undefined) return new Uint8Array();
-  const chunks: Uint8Array[] = [];
-  let size = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    size += value.byteLength;
-    if (size > MAX_BYTES) {
-      await reader.cancel();
-      return null;
-    }
-    chunks.push(value);
-  }
-  const body = new Uint8Array(size);
-  let offset = 0;
-  for (const chunk of chunks) {
-    body.set(chunk, offset);
-    offset += chunk.byteLength;
-  }
-  return body;
-}
-
 export async function POST(request: NextRequest): Promise<NextResponse> {
   if (
     !sameOrigin(request) ||
@@ -66,7 +42,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   if (!IMAGE_TYPES.has(contentType)) return problem(415, "Upload a JPEG, PNG or WebP image.");
   const declared = Number(request.headers.get("content-length") ?? "0");
   if (declared > MAX_BYTES) return problem(413, "Images must be 25 MB or smaller.");
-  const body = await readCapped(request);
+  const body = await readCapped(request, MAX_BYTES);
   if (body === null) return problem(413, "Images must be 25 MB or smaller.");
 
   const owner = await currentOwner(true);

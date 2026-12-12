@@ -19,10 +19,23 @@ from commerce_api.media.storage import (
     s3_private_storage,
     s3_storage,
 )
+from commerce_api.payments.gateway import PaymentGateway
+from commerce_api.payments.razorpay import RazorpayGateway
 from commerce_api.settings import Settings
 
 # Outbound calls (Turnstile, breach check) must never hold a request hostage.
 _OUTBOUND_TIMEOUT = httpx2.Timeout(5.0, connect=2.0)
+
+
+@dataclass(frozen=True, slots=True)
+class Overrides:
+    """Replacements for the outside world (tests only): network, buckets, clamd, payments."""
+
+    http_transport: httpx2.AsyncBaseTransport | None = None
+    storage: ObjectStorage | None = None
+    uploads: PrivateStorage | None = None
+    scanner: MalwareScanner | None = None
+    payments: PaymentGateway | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -39,16 +52,12 @@ class Resources:
     # Customer uploads: private bucket and the malware scanner they pass through first.
     uploads: PrivateStorage
     scanner: MalwareScanner
+    # None when no payment keys are configured: checkout then answers "payments unavailable".
+    payments: PaymentGateway | None
 
 
-def open_resources(
-    settings: Settings,
-    *,
-    http_transport: httpx2.AsyncBaseTransport | None = None,
-    storage: ObjectStorage | None = None,
-    uploads: PrivateStorage | None = None,
-    scanner: MalwareScanner | None = None,
-) -> Resources:
+def open_resources(settings: Settings, overrides: Overrides | None = None) -> Resources:
+    given = overrides or Overrides()
     engine = create_async_engine(
         settings.DATABASE_URL.get_secret_value(),
         pool_size=10,
@@ -67,7 +76,7 @@ def open_resources(
         timeout=_OUTBOUND_TIMEOUT,
         follow_redirects=False,
         headers={"User-Agent": "commerce-api"},
-        transport=http_transport,
+        transport=given.http_transport,
     )
     return Resources(
         settings=settings,
@@ -75,9 +84,26 @@ def open_resources(
         sessions=async_sessionmaker(engine, expire_on_commit=False),
         redis=redis,
         http=http,
-        storage=storage or s3_storage(settings),
-        uploads=uploads or s3_private_storage(settings),
-        scanner=scanner or ClamdScanner(settings.CLAMAV_HOST, settings.CLAMAV_PORT),
+        storage=given.storage or s3_storage(settings),
+        uploads=given.uploads or s3_private_storage(settings),
+        scanner=given.scanner or ClamdScanner(settings.CLAMAV_HOST, settings.CLAMAV_PORT),
+        payments=given.payments or _razorpay(settings, http),
+    )
+
+
+def _razorpay(settings: Settings, http: httpx2.AsyncClient) -> PaymentGateway | None:
+    key_id, secret, webhook = (
+        settings.RAZORPAY_KEY_ID,
+        settings.RAZORPAY_KEY_SECRET,
+        settings.RAZORPAY_WEBHOOK_SECRET,
+    )
+    if key_id is None or secret is None or webhook is None:
+        return None
+    return RazorpayGateway(
+        http,
+        key_id=key_id,
+        key_secret=secret.get_secret_value(),
+        webhook_secret=webhook.get_secret_value(),
     )
 
 

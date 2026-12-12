@@ -43,7 +43,22 @@ const config: NextConfig = {
     catalog: { stale: 300, revalidate: 3600, expire: 86_400 },
   },
   images,
-  headers: () => Promise.resolve([{ source: "/:path*", headers: securityHeaders }]),
+  experimental: {
+    // The container's root filesystem is read-only: regenerated pages stay in memory instead
+    // of being written under .next/server (each instance keeps its own copy either way).
+    isrFlushToDisk: false,
+  },
+  headers: () =>
+    Promise.resolve([
+      { source: "/:path*", headers: securityHeaders },
+      // Razorpay Checkout opens bank and 3-D Secure pages in pop-ups that report back to this
+      // window; only the pages that open it relax the opener policy (ADR 0014). Listed last,
+      // so it replaces the site-wide value there.
+      ...["/checkout", "/orders/:order"].map((source) => ({
+        source,
+        headers: [{ key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" }],
+      })),
+    ]),
 };
 
 // Env is validated by src/env.ts during prerender (build) and src/instrumentation.ts at boot.

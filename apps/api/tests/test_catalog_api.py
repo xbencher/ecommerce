@@ -26,6 +26,7 @@ from commerce_api.db.models import (
     User,
 )
 from commerce_api.media.images import MAX_UPLOAD_BYTES
+from commerce_api.resources import Overrides
 from commerce_api.settings import Settings
 from tests.conftest import make_settings
 from tests.support import MemoryStorage, Running, admin_headers, image_bytes, new_email
@@ -58,7 +59,7 @@ def storage() -> MemoryStorage:
 
 @pytest.fixture
 async def api(settings: Settings, storage: MemoryStorage) -> AsyncIterator[httpx2.AsyncClient]:
-    async with Running(settings, storage=storage) as client:
+    async with Running(settings, Overrides(storage=storage)) as client:
         yield client
 
 
@@ -1020,7 +1021,7 @@ async def test_storefront_cache_fills_have_their_own_budget(
     settings = make_settings(
         DATABASE_URL=database_url, REDIS_URL=redis_url, STOREFRONT_IPS="127.0.0.1"
     )
-    async with Running(settings, storage=storage) as client:
+    async with Running(settings, Overrides(storage=storage)) as client:
         assert (await client.get("/catalog/navigation")).status_code == 200
     redis = Redis.from_url(redis_url)
     try:

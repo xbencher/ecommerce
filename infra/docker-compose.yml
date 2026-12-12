@@ -184,6 +184,10 @@ services:
       UPLOAD_URL_TTL_SECONDS: ${UPLOAD_URL_TTL_SECONDS:-600}
       CLAMAV_HOST: clamav
       CLAMAV_PORT: "3310"
+      # Razorpay (ADR 0014). Optional locally: unset, checkout answers "payments unavailable".
+      RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:-}
+      RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET:-}
+      RAZORPAY_WEBHOOK_SECRET: ${RAZORPAY_WEBHOOK_SECRET:-}
     tmpfs: [/tmp]
     networks: [backend, edge, media, scan]
     ports: ["127.0.0.1:8000:8000"]
@@ -220,11 +224,17 @@ services:
       # Signed catalog-revalidation webhooks to the storefront (ADR 0011).
       REVALIDATE_URL: http://web:3000/api/revalidate
       REVALIDATE_SECRET: ${REVALIDATE_SECRET:?set REVALIDATE_SECRET in .env}
+      # Cancels unpaid orders past their deadline, as the app role (ADR 0014).
+      DATABASE_URL: postgresql+asyncpg://commerce_app:${POSTGRES_APP_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:-}
+      RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET:-}
+      RAZORPAY_WEBHOOK_SECRET: ${RAZORPAY_WEBHOOK_SECRET:-}
     tmpfs: [/tmp]
-    # edge: to reach the storefront's revalidation endpoint.
+    # edge: to reach the storefront's revalidation endpoint and the payment provider.
     networks: [backend, edge]
     depends_on:
       redis: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
     healthcheck:
       test: ["CMD", "arq", "--check", "commerce_worker.main.WorkerSettings"]
       interval: 30s

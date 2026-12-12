@@ -14,6 +14,7 @@ from pydantic import BaseModel, ValidationError
 from commerce_api.catalog.cache import REVALIDATE_JOB, cached
 from commerce_worker.config import WorkerConfig, get_worker_config
 from commerce_worker.jobs import HEARTBEAT_KEY, record_heartbeat
+from commerce_worker.orders import expire_unpaid_orders
 from commerce_worker.revalidate import (
     MAX_TRIES,
     SIGNATURE_HEADER,
@@ -24,6 +25,7 @@ from commerce_worker.revalidate import (
 
 REDIS_URL = "redis://app:secret@redis.internal:6380/2"
 REVALIDATE_URL = "http://web:3000/api/revalidate"
+DATABASE_URL = "postgresql+asyncpg://commerce_app:example@postgres:5432/commerce"
 SHARED_KEY = "k" * 40
 
 
@@ -33,6 +35,7 @@ def worker_env(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     monkeypatch.setenv("REDIS_URL", REDIS_URL)
     monkeypatch.setenv("REVALIDATE_URL", REVALIDATE_URL)
     monkeypatch.setenv("REVALIDATE_SECRET", SHARED_KEY)
+    monkeypatch.setenv("DATABASE_URL", DATABASE_URL)
     get_worker_config.cache_clear()
     yield
     get_worker_config.cache_clear()
@@ -50,6 +53,7 @@ def test_config_rejects_invalid_redis_url(monkeypatch: pytest.MonkeyPatch) -> No
     monkeypatch.setenv("REDIS_URL", "http://example.com")
     monkeypatch.setenv("REVALIDATE_URL", REVALIDATE_URL)
     monkeypatch.setenv("REVALIDATE_SECRET", SHARED_KEY)
+    monkeypatch.setenv("DATABASE_URL", DATABASE_URL)
     with pytest.raises(ValidationError):
         WorkerConfig()
 
@@ -62,10 +66,10 @@ def test_config_rejects_a_short_revalidation_secret(monkeypatch: pytest.MonkeyPa
 
 
 @pytest.mark.usefixtures("worker_env")
-def test_worker_settings_register_heartbeat_cron() -> None:
+def test_worker_settings_register_heartbeat_and_expiry_crons() -> None:
     module = importlib.import_module("commerce_worker.main")
     names = [job.name for job in module.WorkerSettings.cron_jobs]
-    assert names == ["cron:record_heartbeat"]
+    assert names == ["cron:record_heartbeat", "cron:expire_unpaid_orders"]
     assert revalidate_storefront in module.WorkerSettings.functions
     assert revalidate_storefront.__name__ == REVALIDATE_JOB
     assert module.WorkerSettings.redis_settings.host == "redis.internal"
@@ -126,6 +130,7 @@ def _config(redis_url: str) -> WorkerConfig:
             "REDIS_URL": redis_url,
             "REVALIDATE_URL": REVALIDATE_URL,
             "REVALIDATE_SECRET": SHARED_KEY,
+            "DATABASE_URL": DATABASE_URL,
         }
     )
 
@@ -191,3 +196,18 @@ async def test_rejected_requests_are_not_retried(live_redis: ArqRedis) -> None:
 async def test_job_requires_its_context() -> None:
     with pytest.raises(TypeError):
         await revalidate_storefront({}, ["catalog"])
+
+
+def test_config_requires_an_asyncpg_database_url(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("ENVIRONMENT", "test")
+    monkeypatch.setenv("REDIS_URL", REDIS_URL)
+    monkeypatch.setenv("REVALIDATE_URL", REVALIDATE_URL)
+    monkeypatch.setenv("REVALIDATE_SECRET", SHARED_KEY)
+    monkeypatch.setenv("DATABASE_URL", "postgresql://commerce_app:example@postgres/commerce")
+    with pytest.raises(ValidationError, match="asyncpg"):
+        WorkerConfig()
+
+
+async def test_order_expiry_requires_database_sessions() -> None:
+    with pytest.raises(TypeError, match="database sessions"):
+        await expire_unpaid_orders({})

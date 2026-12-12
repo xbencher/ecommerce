@@ -42,9 +42,6 @@ from commerce_api.domain.customization import (
 )
 from commerce_api.domain.moderation import is_blocked
 
-# Domestic courier transit after dispatch, until shipping zones arrive with checkout (CP-7).
-SHIPPING_DAYS_MIN: Final = 2
-SHIPPING_DAYS_MAX: Final = 6
 MM_PER_INCH: Final = 25.4
 
 
@@ -61,6 +58,8 @@ class QuoteContext:
     values: dict[uuid.UUID, list[CustomizationOptionValue]]
     # The requester's own uploads referenced by the design.
     uploads: dict[uuid.UUID, CustomerUpload]
+    # Courier transit after dispatch, in days (the store's shipping settings, as checkout).
+    transit_days: tuple[int, int]
 
 
 @dataclass(slots=True)
@@ -233,8 +232,8 @@ def compute(ctx: QuoteContext, spec: DesignSpec, today: date) -> QuoteOut:
         total_minor=base + sum(line.amount_minor for line in lines),
         production_days=production_days,
         ships_by=ships_by,
-        delivery_from=ships_by + timedelta(days=SHIPPING_DAYS_MIN),
-        delivery_to=ships_by + timedelta(days=SHIPPING_DAYS_MAX),
+        delivery_from=ships_by + timedelta(days=ctx.transit_days[0]),
+        delivery_to=ships_by + timedelta(days=ctx.transit_days[1]),
         issues=tally.issues,
         warnings=tally.warnings,
     )

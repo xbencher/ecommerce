@@ -32,8 +32,8 @@ class AuditLog(UUIDPrimaryKey, Base):
     entity_type: Mapped[str] = mapped_column(String(60))
     entity_id: Mapped[str | None] = mapped_column(String(64))
     # PII is redacted before it is written (CP-3).
-    before: Mapped[JsonObject | None] = mapped_column(JSONB)
-    after: Mapped[JsonObject | None] = mapped_column(JSONB)
+    before: Mapped[JsonObject | None] = mapped_column(JSONB(none_as_null=True))
+    after: Mapped[JsonObject | None] = mapped_column(JSONB(none_as_null=True))
     ip_address: Mapped[str | None] = mapped_column(InetString)
     user_agent: Mapped[str | None] = mapped_column(String(512))
     request_id: Mapped[str | None] = mapped_column(String(64))

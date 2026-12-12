@@ -21,8 +21,20 @@ LogLevel = Literal["DEBUG", "INFO", "WARNING", "ERROR"]
 _DEPLOYED: frozenset[Environment] = frozenset({"staging", "production"})
 
 _AES_256_KEY_HEX_LENGTH = 64
+_MIN_PAYMENT_SECRET = 16
 
 IPNetwork = ipaddress.IPv4Network | ipaddress.IPv6Network
+
+
+def _blank_to_none(value: object) -> object:
+    """Compose passes an unset optional variable as an empty string: treat it as unset."""
+    if isinstance(value, str) and not value.strip():
+        return None
+    return value
+
+
+Blank = BeforeValidator(_blank_to_none)
+RazorpayKeyId = Annotated[str, Field(pattern=r"^rzp_(test|live)_[A-Za-z0-9]{8,32}$")]
 
 
 def _split_origins(value: object) -> object:
@@ -88,6 +100,11 @@ class Settings(BaseSettings):
     # clamd (ClamAV daemon) on the internal network; every customer upload is scanned there.
     CLAMAV_HOST: Annotated[str, Field(min_length=1, max_length=253)]
     CLAMAV_PORT: Annotated[int, Field(ge=1, le=65535)] = 3310
+    # Razorpay (ADR 0014). All three or none: without them checkout answers "payments
+    # unavailable" (local stacks); deployed environments must set live keys.
+    RAZORPAY_KEY_ID: Annotated[RazorpayKeyId | None, Blank] = None
+    RAZORPAY_KEY_SECRET: Annotated[SecretStr | None, Blank] = None
+    RAZORPAY_WEBHOOK_SECRET: Annotated[SecretStr | None, Blank] = None
 
     @property
     def storefront_ips(self) -> frozenset[str]:
@@ -124,6 +141,29 @@ class Settings(BaseSettings):
             if insecure:
                 msg = "CORS_ALLOWED_ORIGINS must be https outside local environments"
                 raise ValueError(msg)
+        return self
+
+    @model_validator(mode="after")
+    def _validate_payments(self) -> Self:
+        parts = (self.RAZORPAY_KEY_ID, self.RAZORPAY_KEY_SECRET, self.RAZORPAY_WEBHOOK_SECRET)
+        configured = [part is not None for part in parts]
+        if any(configured) and not all(configured):
+            msg = "set RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET and RAZORPAY_WEBHOOK_SECRET together"
+            raise ValueError(msg)
+        secrets = [part for part in parts[1:] if isinstance(part, SecretStr)]
+        if any(len(secret.get_secret_value()) < _MIN_PAYMENT_SECRET for secret in secrets):
+            msg = "Razorpay secrets look truncated"
+            raise ValueError(msg)
+        if self.ENVIRONMENT in _DEPLOYED and not all(configured):
+            msg = "Razorpay keys are required outside local environments"
+            raise ValueError(msg)
+        if (
+            self.ENVIRONMENT == "production"
+            and self.RAZORPAY_KEY_ID is not None
+            and not self.RAZORPAY_KEY_ID.startswith("rzp_live_")
+        ):
+            msg = "production must use live Razorpay keys"
+            raise ValueError(msg)
         return self
 
     @property

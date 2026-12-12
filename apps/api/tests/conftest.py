@@ -6,10 +6,13 @@ import structlog
 from alembic import command
 from redis.asyncio import Redis
 from sqlalchemy import make_url
-from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
+from sqlalchemy.dialects.postgresql import insert as pg_insert
+from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engine
 from sqlalchemy.pool import NullPool
 
 from commerce_api.db.migrate import alembic_config
+from commerce_api.db.models import Setting
+from commerce_api.seed.commerce import SETTINGS as STORE_SETTINGS
 from commerce_api.settings import Settings, get_settings
 
 BASE_ENV: dict[str, str] = {
@@ -39,6 +42,10 @@ PRODUCTION_ENV: dict[str, str] = {
     "PASSWORD_BREACH_CHECK": "true",
     "MEDIA_PUBLIC_BASE_URL": "https://media.example.com",
     "S3_ENDPOINT_URL": "https://account.r2.example.com",
+    # Placeholders in the live-key format (no real key is ever in tests).
+    "RAZORPAY_KEY_ID": "rzp_live_EXAMPLEONLY0001",
+    "RAZORPAY_KEY_SECRET": "example-secret-not-real-0001",
+    "RAZORPAY_WEBHOOK_SECRET": "example-webhook-not-real-0001",
 }
 
 
@@ -96,6 +103,18 @@ async def engine(database_url: str) -> AsyncIterator[AsyncEngine]:
     engine = create_async_engine(database_url, poolclass=NullPool)
     yield engine
     await engine.dispose()
+
+
+@pytest.fixture
+async def store_settings(engine: AsyncEngine) -> None:
+    """The demo store settings checkout and quotes read (shipping, GST state, gift wrap)."""
+    async with AsyncSession(engine) as session, session.begin():
+        for key, value, description in STORE_SETTINGS:
+            await session.execute(
+                pg_insert(Setting)
+                .values(key=key, value=value, description=description)
+                .on_conflict_do_update(index_elements=[Setting.key], set_={"value": value})
+            )
 
 
 @pytest.fixture(autouse=True)

@@ -24,6 +24,7 @@ from commerce_api.db.models.commerce import (
     OrderStatusHistory,
     Payment,
     Refund,
+    WebhookEvent,
 )
 from commerce_api.db.models.content import (
     Banner,
@@ -94,5 +95,6 @@ __all__ = [
     "User",
     "UserRole",
     "VariantOption",
+    "WebhookEvent",
     "WishlistItem",
 ]

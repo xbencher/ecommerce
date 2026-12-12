@@ -177,6 +177,56 @@ residual risks are listed explicitly.
 - Customizer page: first-load JS 144.4 KB gzipped (budget 150 KB). Lighthouse 13.7.0 scores
   100/100/100/100 with CLS 0 and TBT 10–30 ms (three runs).
 
+## CP-7 — verified controls
+
+- Prices, discounts and stock never come from the browser (integration-tested). Every bag read
+  re-prices from live data. Checkout re-prices inside the order transaction and refuses
+  (`price_changed`) if the total differs from the one the shopper was shown.
+- Checkout requires:
+  - a valid Turnstile token (action `checkout`);
+  - CSRF on every Server Action;
+  - rate limits per owner and per IP;
+  - an `Idempotency-Key`, stored hashed with the owner and unique per order. A replayed or doubled
+    submit returns the same order (tested).
+- Without payment keys, checkout answers 503 before writing anything (tested; also checked on
+  the running stack: no order, no stock held).
+- Stock holds take row locks in a fixed order and are recorded in the stock ledger; expiry
+  gives them back (tested). The last use of a limited coupon cannot be taken twice (row lock plus
+  redemption in the same transaction).
+- Payments (integration-tested with a fake provider; client unit-tested over a mock
+  transport):
+  - The checkout callback signature is checked in constant time, and the payment is then read
+    back from Razorpay. Only a captured payment of exactly the order's amount and currency marks
+    it paid; a short payment is refused.
+  - Webhooks need a valid HMAC over the raw body. Bad signatures get 400; bodies over 256 KB get 413.
+  - Each event id is processed once (replays are acknowledged and ignored). `webhook_events` is
+    append-only for the app role.
+  - Payments for a cancelled order are recorded and audited for refund, never lost.
+- Settings: Razorpay keys are all-or-none and required outside local environments; secrets must
+  be at least 16 characters; production refuses test keys (unit-tested).
+- Database guarantees (tested):
+  - The GST split adds up to the tax and uses only one kind (CGST + SGST, or IGST).
+  - The place of supply is a two-digit code.
+  - A pending order has a payment deadline.
+  - Order items are immutable, and held stock cannot exceed the quantity.
+- Storefront:
+  - The webhook relay forwards the raw body and only well-formed signature and event-id
+    headers, with a 256 KB cap and a 10 s timeout. It is excluded from the session proxy.
+  - Razorpay Checkout loads only when paying.
+  - The `Cross-Origin-Opener-Policy` is relaxed to `same-origin-allow-popups` on `/checkout` and
+    `/orders/:order` only.
+- Lighthouse 13.7.0 (mobile):
+
+  | Page     | Performance | Accessibility | Best Practices | CLS | Simulated LCP |
+  | -------- | ----------- | ------------- | -------------- | --- | ------------- |
+  | Checkout | 100         | 100           | 100            | 0   | —             |
+  | Bag      | 94          | 100           | 100            | 0   | 3.0 s         |
+
+  On the bag, the LCP element is the streamed delivery line. SEO is 63 on both pages because
+  they are `noindex` by design.
+
+- First-load JS: 149.9 KB gz on checkout and 148.5 KB on the bag, within the 150 KB budget.
+
 ## Open risks (owner checkpoint)
 
 | Risk                                                                                                                         | Mitigation                                               | CP      |
@@ -191,13 +241,19 @@ residual risks are listed explicitly.
 | Customer uploads nobody saved stay in the private bucket until removed                                                       | retention sweep (unsaved uploads, deleted designs)       | CP-12   |
 | Text abuse list lives in code; changing it needs a deploy                                                                    | admin-editable list                                      | CP-9    |
 | Customizer preview is approximate; the atelier proof is not yet composited on the server                                     | server-side compositing at order review                  | CP-8    |
-| Delivery dates use a fixed 2–6 day courier window                                                                            | shipping zones and carrier SLAs                          | CP-7    |
 | Unknown/revoked share links answer 200 + not-found (`noindex, nofollow`) on every request, since the token check streams     | status from the proxy (token-format check) or edge       | CP-11   |
 | Uploads answer 503 while ClamAV loads signatures (~40 s after start) or if it is down                                        | readiness gate on deploy; alert on scan failures         | CP-11   |
 | No email verification or password reset yet (needs an email provider)                                                        | verify-email + reset flows                               | CP-8    |
 | New admins enrol TOTP on first sign-in (trust on first use)                                                                  | one-time invitation/enrolment links                      | CP-9    |
 | Turnstile script must be allowed by the future CSP                                                                           | add `challenges.cloudflare.com`                          | CP-11   |
 | Rotating `TOTP_ENCRYPTION_KEY` invalidates enrolled authenticators                                                           | key-versioned re-encryption job                          | CP-12   |
+| Shipping is one flat domestic rate with a free-over threshold; delivery windows are a store setting                          | shipping zones and carrier rates                         | CP-12   |
+| A payment that lands after its order was cancelled needs a manual refund                                                     | refunds in the order admin                               | CP-8    |
+| Razorpay Checkout and Turnstile must be allowed by the future CSP on checkout/order pages                                    | add Razorpay script/frame/connect sources                | CP-11   |
+| Store settings (GST state, shipping, gift wrap, payment window) are set by the seed                                          | admin settings screens                                   | CP-9    |
+| Unpaid orders hold stock for the payment window (30 min default)                                                             | bounded by checkout rate limits; tune window             | —       |
+| Shipping and gift wrap are taxed at the bag's highest GST rate                                                               | confirm with tax adviser                                 | CP-9    |
+| Semgrep registry rule `insecure-hash-algorithm-sha1` now flags the HIBP k-anonymity lookup (SHA-1 is required by that API)   | owner decision (see CP-7 report)                         | CP-7    |
 | Readiness endpoint reveals dependency status                                                                                 | block `/health/*` at the edge                            | CP-11   |
 | Dev ports bound on 127.0.0.1                                                                                                 | prod override removes them; Cloudflare Tunnel            | CP-11   |
 | 500s raised by unhandled exceptions skip the API security-header middleware (Starlette's outer error middleware)             | body is generic; edge adds headers                       | CP-11   |

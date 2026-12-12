@@ -74,8 +74,9 @@ async def _scalar(conn: AsyncConnection, sql: str, **params: object) -> object:
 async def _insert_order(conn: AsyncConnection) -> uuid.UUID:
     order_id = await _scalar(
         conn,
-        "INSERT INTO orders (email, currency, subtotal_minor, total_minor, shipping_address) "
-        "VALUES ('a@example.com', 'INR', 650000, 650000, '{}'::jsonb) RETURNING id",
+        "INSERT INTO orders (email, currency, subtotal_minor, total_minor, shipping_address, "
+        "place_of_supply, payment_due_at) VALUES ('a@example.com', 'INR', 650000, 650000, "
+        "'{}'::jsonb, '27', now() + interval '30 minutes') RETURNING id",
     )
     assert isinstance(order_id, uuid.UUID)
     return order_id
@@ -102,7 +103,7 @@ async def test_downgrade_removes_everything_and_upgrade_restores_it(
         )
     await asyncio.to_thread(command.upgrade, migrator_config, "head")
     async with migrator_engine.connect() as conn:
-        assert await _scalar(conn, count_sql) == 42
+        assert await _scalar(conn, count_sql) == 43
 
 
 async def test_schema_matches_models(migrator_config: Config) -> None:
@@ -189,7 +190,8 @@ async def test_order_totals_must_balance(seeded: AsyncEngine) -> None:
             await conn.execute(
                 text(
                     "INSERT INTO orders (email, currency, subtotal_minor, total_minor, "
-                    "shipping_address) VALUES ('a@example.com', 'INR', 100, 1, '{}'::jsonb)"
+                    "shipping_address, place_of_supply, payment_due_at) VALUES "
+                    "('a@example.com', 'INR', 100, 1, '{}'::jsonb, '27', now())"
                 )
             )
 
