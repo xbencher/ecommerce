@@ -1,0 +1,15 @@
+{% extends "layout.txt.j2" %}
+{% block body %}
+Your proof is ready.
+
+{{ c.customer_name }}, the atelier has prepared {% if c.revision > 1 %}a revised proof (version {{ c.revision }}){% else %}the proof{% endif %} of {{ c.piece }} for order {{ c.number }}.
+{% if c.message %}
+
+Note from the atelier:
+{{ c.message }}
+{% endif %}
+
+Please look it over. We begin making your piece as soon as you approve it, and you can ask for changes instead.
+
+Review your proof: {{ links.order }}
+{% endblock %}

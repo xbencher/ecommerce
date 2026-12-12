@@ -57,6 +57,8 @@ from commerce_api.db.models import (
 )
 from commerce_api.domain.json import JsonObject
 from commerce_api.media.storage import ObjectStorage
+from commerce_api.orders import operations, production, refunds
+from commerce_api.orders.production import ProductionSpec
 from commerce_api.payments.gateway import (
     GatewayError,
     PaymentGateway,
@@ -71,6 +73,7 @@ _EXPIRY_BATCH: Final = 50
 PAYMENT_EVENTS: Final = frozenset(
     {"payment.authorized", "payment.captured", "payment.failed", "order.paid"}
 )
+REFUND_EVENTS: Final = frozenset({"refund.created", "refund.processed", "refund.failed"})
 
 
 def idempotency_key(owner: Owner, key: str) -> str:
@@ -140,9 +143,12 @@ async def _hold_stock(db: AsyncSession, order_id: uuid.UUID, lines: Sequence[Pri
         )
 
 
-def _line_snapshot(line: PricedLine, share: int, tax: int) -> JsonObject:
+def _line_snapshot(
+    line: PricedLine, share: int, tax: int, production: ProductionSpec | None
+) -> JsonObject:
     info = line.info
     return {
+        "production": None if production is None else production.model_dump(mode="json"),
         "cart_item_id": str(line.item.id),
         "product_slug": None if info is None else info.product.slug,
         "product_path": None if info is None else info.path,
@@ -157,10 +163,12 @@ def _line_snapshot(line: PricedLine, share: int, tax: int) -> JsonObject:
     }
 
 
-def _order_items(order: Order, priced: PricedCart) -> list[OrderItem]:
+def _order_items(
+    order: Order, priced: PricedCart, productions: list[ProductionSpec | None]
+) -> list[OrderItem]:
     items: list[OrderItem] = []
-    for line, share, tax in zip(
-        priced.lines, priced.line_discounts, priced.line_taxes, strict=True
+    for line, share, tax, made in zip(
+        priced.lines, priced.line_discounts, priced.line_taxes, productions, strict=True
     ):
         if line.info is None or line.variant is None:
             raise CART_CHANGED.error()
@@ -183,7 +191,7 @@ def _order_items(order: Order, priced: PricedCart) -> list[OrderItem]:
                 lead_time_days=line.lead_time_days,
                 gift_wrap=line.item.gift_wrap,
                 reserved_quantity=line.stock_needed,
-                snapshot=_line_snapshot(line, share, tax),
+                snapshot=_line_snapshot(line, share, tax, made),
                 design_spec=None
                 if line.design_spec is None
                 else line.design_spec.model_dump(mode="json"),
@@ -201,6 +209,24 @@ def _check_priced(priced: PricedCart, body: CheckoutIn, coupon: Coupon | None) -
         raise COUPON_INVALID.error(reason=priced.coupon_issue)
     if priced.total_minor != body.expected_total_minor:
         raise PRICE_CHANGED.error()
+
+
+async def _productions(
+    db: AsyncSession, owner: Owner, priced: PricedCart
+) -> list[ProductionSpec | None]:
+    """Freezes what the atelier needs for every customised line (ADR 0016)."""
+    specs: list[ProductionSpec | None] = []
+    for line in priced.lines:
+        if line.design_spec is None or line.info is None:
+            specs.append(None)
+            continue
+        sources = await production.load_sources(db, owner, line.info.product, line.design_spec)
+        try:
+            specs.append(production.build(sources, line.design_spec))
+        except ValueError as exc:
+            log.warning("checkout.production_unresolved", reason=str(exc))
+            raise CART_CHANGED.error() from exc
+    return specs
 
 
 @dataclass(frozen=True, slots=True)
@@ -243,6 +269,7 @@ async def place_order(db: AsyncSession, ctx: CheckoutContext, body: CheckoutIn, 
         ),
     )
     _check_priced(priced, body, coupon)
+    productions = await _productions(db, ctx.owner, priced)
     split = priced.split
     if split is None:
         msg = "a checkout price always has a place of supply"
@@ -274,7 +301,7 @@ async def place_order(db: AsyncSession, ctx: CheckoutContext, body: CheckoutIn, 
     db.add(order)
     await db.flush()
     await _hold_stock(db, order.id, priced.lines)
-    db.add_all(_order_items(order, priced))
+    db.add_all(_order_items(order, priced, productions))
     db.add(
         OrderStatusHistory(
             id=uuid7(),
@@ -360,7 +387,8 @@ async def _mark_paid(
     payment.failure_reason = None
     if order.status is not OrderStatus.PENDING_PAYMENT:
         if order.status is OrderStatus.CANCELLED:
-            # Money arrived after the order was given up on: refund it (finance, CP-8).
+            # Money arrived after the order was given up on: support refunds it from the
+            # order page (refunds, ADR 0016); the audit entry flags it.
             log.error("checkout.payment_after_cancellation", order=str(order.id))
             record(
                 db,
@@ -391,6 +419,7 @@ async def _mark_paid(
     ids = [uuid.UUID(str(s["cart_item_id"])) for s in bought if "cart_item_id" in s]
     if ids:
         await db.execute(delete(CartItem).where(CartItem.id.in_(ids)))
+    await operations.after_payment(db, order)
     return True
 
 
@@ -492,6 +521,8 @@ async def handle_webhook(
             log.warning("checkout.webhook_unknown_order", provider_order=paid.order_id)
         else:
             await apply_payment(db, gateway, payment, paid)
+    if event.event_type in REFUND_EVENTS and event.refund is not None:
+        await refunds.apply_provider_refund(db, event.refund)
     await db.commit()
     return True
 

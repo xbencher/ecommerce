@@ -23,6 +23,7 @@ from commerce_api.customization.context import options_of, template_of
 from commerce_api.customization.owner import Owner
 from commerce_api.customization.problems import (
     SCAN_UNAVAILABLE,
+    UPLOAD_IN_ORDER,
     UPLOAD_LIMIT,
     UPLOAD_NOT_FOUND,
     UPLOAD_REJECTED,
@@ -33,7 +34,7 @@ from commerce_api.customization.problems import (
 from commerce_api.customization.schemas import UploadOut
 from commerce_api.db.enums import CustomizationKind
 from commerce_api.db.ids import uuid7
-from commerce_api.db.models import CustomerUpload
+from commerce_api.db.models import CustomerUpload, OrderItem
 from commerce_api.media.images import (
     ImageRejectedError,
     ProcessedImage,
@@ -177,6 +178,14 @@ async def delete_upload(
     )
     if upload is None:
         raise UPLOAD_NOT_FOUND.error()
+    # The print file is made from this image: an order keeps it for as long as it is kept.
+    in_order = await db.scalar(
+        select(OrderItem.id)
+        .where(OrderItem.design_spec.contains({"selections": [{"upload_id": str(upload.id)}]}))
+        .limit(1)
+    )
+    if in_order is not None:
+        raise UPLOAD_IN_ORDER.error()
     upload.deleted_at = datetime.now(UTC)
     await db.commit()
     await _discard(storage, upload)

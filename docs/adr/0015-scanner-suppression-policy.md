@@ -8,7 +8,7 @@ hex characters are sent, the hash is never stored, and it protects nothing. The 
 `usedforsecurity=False`. Password storage uses Argon2id (ADR 0010). The project rules forbid
 suppression comments unless the owner approves.
 
-**Decision.** The owner approved one exception (2026-12-12): a `# nosemgrep: insecure-hash-algorithm-sha1` comment on the
+**Decision.** The owner approved a first exception (2026-12-12): a `# nosemgrep: insecure-hash-algorithm-sha1` comment on the
 first line of the call. It names only that one rule and gives its reason in a comment beside it.
 Semgrep's other rules still apply to the line, and the rule still applies everywhere else.
 
@@ -25,9 +25,10 @@ codebase.
 
 **Approved exceptions.**
 
-| File                                       | Rule                           | Reason                                                                          |
-| ------------------------------------------ | ------------------------------ | ------------------------------------------------------------------------------- |
-| `apps/api/src/commerce_api/auth/breach.py` | `insecure-hash-algorithm-sha1` | SHA-1 is required by the HIBP k-anonymity protocol and is not used for security |
+| File                                                | Rule                           | Reason                                                                                                                                                                                     |
+| --------------------------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `apps/api/src/commerce_api/auth/breach.py`          | `insecure-hash-algorithm-sha1` | SHA-1 is required by the HIBP k-anonymity protocol and is not used for security                                                                                                            |
+| `apps/api/src/commerce_api/notifications/render.py` | `direct-use-of-jinja2`         | Flask-only audit rule; email HTML templates are always autoescaped, with `StrictUndefined`, and a unit test proves customer text arrives escaped. Approved by the owner 2026-12-12 (CP-8). |
 
 **Consequences.** CI's Semgrep gate is green again, and the exception is visible in code review.
 If HIBP ever offers another hash, remove the exception.

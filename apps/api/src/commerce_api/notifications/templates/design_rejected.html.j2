@@ -1,0 +1,9 @@
+{% extends "layout.html.j2" %}
+{% from "_macros.html.j2" import button, note %}
+{% block body %}
+<h1 style="font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:24px;margin:0 0 12px;">About your design</h1>
+<p>{{ c.customer_name }}, we are sorry: the atelier cannot make <strong>{{ c.piece }}</strong> for order {{ c.number }} as designed.</p>
+{{ note(c.message) }}
+<p>Our team will contact you about your options, including a full refund for this piece.</p>
+{{ button(links.order, "View your order") }}
+{% endblock %}

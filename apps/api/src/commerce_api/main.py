@@ -12,8 +12,11 @@ from commerce_api.checkout import routes as checkout_routes
 from commerce_api.customization import routes_admin as customization_admin
 from commerce_api.customization import routes_public as customization_public
 from commerce_api.errors import register_error_handlers
+from commerce_api.inventory import routes as inventory_routes
 from commerce_api.logging import configure_logging
 from commerce_api.middleware import RequestContextMiddleware
+from commerce_api.orders import routes_admin as orders_admin
+from commerce_api.orders import routes_customer as orders_customer
 from commerce_api.resources import Overrides, close_resources, open_resources
 from commerce_api.settings import Settings, get_settings
 
@@ -41,6 +44,9 @@ def build_app(*, expose_docs: bool, lifespan: Lifespan | None = None) -> FastAPI
     app.include_router(customization_public.router)
     app.include_router(customization_admin.router)
     app.include_router(checkout_routes.router)
+    app.include_router(orders_customer.router)
+    app.include_router(orders_admin.router)
+    app.include_router(inventory_routes.router)
     register_error_handlers(app)
     return app
 

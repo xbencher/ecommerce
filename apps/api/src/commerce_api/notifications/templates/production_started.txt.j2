@@ -1,0 +1,8 @@
+{% extends "layout.txt.j2" %}
+{% block body %}
+Now in the atelier.
+
+{{ c.customer_name }}, work on order {{ c.number }} has begun. We will write again when it is on its way.
+
+Follow your order: {{ links.order }}
+{% endblock %}

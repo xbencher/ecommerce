@@ -166,8 +166,31 @@ in the `extensions` schema.
 - Unpaid orders hold stock for the payment window (30 minutes by default). The worker cancels
   them a minute or so after the deadline and gives the stock and coupon use back.
 - An order paid after it was cancelled is logged as `checkout.payment_after_cancellation` and
-  audited as `payment.after_cancellation`. Refund it from the Razorpay dashboard until refunds
-  arrive in CP-8.
+  audited as `payment.after_cancellation`. Refund it from the order page in the admin (see
+  below).
+
+## Orders, proofs, invoices and email
+
+- `.env` needs `ORDER_LINK_SECRET` (`openssl rand -hex 32`) and `EMAIL_FROM`; the SMTP defaults
+  point at the bundled Mailpit. Read every email the stack sends at http://localhost:8025.
+- A database seeded before CP-8 has no seller for invoices, and shipping answers
+  `invoicing_unavailable` until you seed again: `docker compose exec api python -m commerce_api.seed`.
+  The demo seller is fictitious. Every invoice outside production is watermarked as a specimen.
+- Flow:
+  1. A paid order with a customised piece appears under **Designs**. The worker draws the proof
+     within about 30 seconds.
+  2. Send the proof from the design page. The customer approves it from the order page (or
+     from the link in the email), and production starts.
+  3. Move the order to quality check, then **Ship** it. Shipping issues the invoice and emails
+     the customer.
+- Ready-stock orders wait at **Paid** until someone moves them to quality check.
+- Refunds: someone with `refunds:initiate` (support) asks for the refund on the order page.
+  Someone else with `refunds:approve` (finance) approves it under **Refunds**. Without Razorpay
+  keys, approved refunds wait, and the worker sends them once keys are configured.
+- Print files: approved designs get a ZIP (PNG per zone at 300 DPI, proof, spec-sheet PDF).
+  Download it from the design page; links last a few minutes and each download is audited.
+- If a proof says "could not draw", fix the cause (usually a missing upload) and press **Draw
+  again**.
 
 ## Integration tests against live services
 

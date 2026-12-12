@@ -1,0 +1,16 @@
+{% extends "layout.txt.j2" %}
+{% block body %}
+Thank you, {{ c.customer_name }}.
+
+Your order {{ c.number }} is confirmed and paid.
+{% if c.customised %}Our atelier will review your design and send you a proof to approve before anything is made.
+{% endif %}
+
+{% for line in c.lines %}
+- {{ line.name }} ({{ line.detail }}) x {{ line.quantity }}: {{ line.total_minor | money(c.currency) }}
+{% endfor %}
+
+Total: {{ c.total_minor | money(c.currency) }} (includes {{ c.tax_minor | money(c.currency) }} GST)
+
+View your order: {{ links.order }}
+{% endblock %}

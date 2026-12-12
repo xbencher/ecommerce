@@ -4,6 +4,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
+from commerce_api.auth.account_tokens import LINK_FORMAT
 from commerce_api.auth.sessions import SessionTokens
 from commerce_api.auth.tokens import OPAQUE_ID_REGEX
 from commerce_api.auth.turnstile import MAX_TOKEN_LENGTH
@@ -36,6 +37,23 @@ class SignupRequest(_Strict):
     password: PasswordInput
     full_name: FullName
     turnstile_token: TurnstileToken
+
+
+AccountToken = Annotated[str, Field(pattern=LINK_FORMAT)]
+
+
+class EmailVerifyRequest(_Strict):
+    token: AccountToken
+
+
+class RecoveryRequest(_Strict):
+    email: Email
+    turnstile_token: TurnstileToken
+
+
+class PasswordResetRequest(_Strict):
+    token: AccountToken
+    new_password: PasswordInput
 
 
 class LoginRequest(_Strict):

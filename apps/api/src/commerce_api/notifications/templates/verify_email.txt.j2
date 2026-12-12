@@ -1,0 +1,10 @@
+{% extends "layout.txt.j2" %}
+{% block body %}
+Confirm your email.
+
+{{ c.customer_name }}, please confirm this is your email address. The link works once and expires in 48 hours:
+
+{{ links.action }}
+
+If you did not create an account, you can ignore this email.
+{% endblock %}

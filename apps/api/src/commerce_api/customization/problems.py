@@ -20,6 +20,11 @@ OPTION_NOT_FOUND: Final = Problem(_404, "not_found", "Customisation option not f
 VALUE_NOT_FOUND: Final = Problem(_404, "not_found", "Option value not found.")
 DESIGN_NOT_FOUND: Final = Problem(_404, "not_found", "Design not found.")
 UPLOAD_NOT_FOUND: Final = Problem(_404, "not_found", "Image not found.")
+UPLOAD_IN_ORDER: Final = Problem(
+    _409,
+    "upload_in_order",
+    "This image is part of an order, so the atelier keeps it with that order.",
+)
 RAW_MATERIAL_NOT_FOUND: Final = Problem(_404, "not_found", "Raw material not found.")
 
 UPLOADS_NOT_ACCEPTED: Final = Problem(

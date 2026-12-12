@@ -1,0 +1,8 @@
+{% extends "layout.html.j2" %}
+{% from "_macros.html.j2" import button %}
+{% block body %}
+<h1 style="font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:24px;margin:0 0 12px;">You already have an account</h1>
+<p>{{ c.customer_name }}, someone tried to create an account with this email address, but you already have one. If it was you, sign in, or reset your password if you have forgotten it.</p>
+{{ button(links.action, "Reset your password") }}
+<p style="color:#5E554D;font-size:13px;">If this was not you, ignore this email: nothing has changed.</p>
+{% endblock %}

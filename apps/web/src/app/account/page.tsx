@@ -10,6 +10,7 @@ import { storefrontHref } from "@/lib/routes";
 
 import { signOut } from "./actions.ts";
 import { currentCustomer } from "./current-customer.ts";
+import { ResendVerification } from "./resend-verification.tsx";
 
 export const metadata: Metadata = { title: "Your account", robots: { index: false } };
 
@@ -35,6 +36,7 @@ export default async function AccountPage(): Promise<ReactNode> {
         <h1 className="text-4xl">Welcome, {customer.full_name}</h1>
         <p className="text-fg-muted">{customer.email}</p>
       </header>
+      {customer.email_verified ? null : <ResendVerification csrf={await csrfToken(authConfig)} />}
       <nav aria-label="Account" className="flex flex-wrap gap-4">
         <Link href="/account/security" className={buttonClassName({ variant: "secondary" })}>
           Password &amp; security

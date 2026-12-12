@@ -1,0 +1,13 @@
+{% extends "layout.html.j2" %}
+{% from "_macros.html.j2" import button %}
+{% block body %}
+<h1 style="font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:24px;margin:0 0 12px;">Low stock</h1>
+<p>These items are at or below their low-stock threshold:</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:16px 0;">
+<tr><th align="left" style="padding:6px 0;border-bottom:1px solid #E8E2D9;">Item</th><th align="right" style="padding:6px 0;border-bottom:1px solid #E8E2D9;">Available</th><th align="right" style="padding:6px 0;border-bottom:1px solid #E8E2D9;">Threshold</th></tr>
+{% for line in c.lines %}
+<tr><td style="padding:6px 0;border-bottom:1px solid #E8E2D9;">{{ line.name }}</td><td align="right" style="padding:6px 0;border-bottom:1px solid #E8E2D9;">{{ line.available }} {{ line.unit }}</td><td align="right" style="padding:6px 0;border-bottom:1px solid #E8E2D9;">{{ line.threshold }} {{ line.unit }}</td></tr>
+{% endfor %}
+</table>
+{{ button(links.action, "Open inventory") }}
+{% endblock %}

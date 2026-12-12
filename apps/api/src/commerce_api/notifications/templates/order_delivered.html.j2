@@ -1,0 +1,7 @@
+{% extends "layout.html.j2" %}
+{% from "_macros.html.j2" import button %}
+{% block body %}
+<h1 style="font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:24px;margin:0 0 12px;">Delivered</h1>
+<p>{{ c.customer_name }}, order {{ c.number }} has been delivered. We hope it brings you joy.</p>
+{{ button(links.order, "View your order") }}
+{% endblock %}

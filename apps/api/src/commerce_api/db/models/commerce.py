@@ -387,6 +387,11 @@ class Refund(UUIDPrimaryKey, Timestamps, Base):
         ForeignKey("users.id", ondelete="RESTRICT"), index=True
     )
     provider_refund_id: Mapped[str | None] = mapped_column(String(100), unique=True)
+    # The approver's (or rejecter's) note, and what the provider said if it failed.
+    decision_note: Mapped[str | None] = mapped_column(String(500))
+    failure_reason: Mapped[str | None] = mapped_column(String(300))
+    decided_at: Mapped[datetime | None]
+    processed_at: Mapped[datetime | None]
 
 
 class WebhookEvent(UUIDPrimaryKey, CreatedAt, Base):

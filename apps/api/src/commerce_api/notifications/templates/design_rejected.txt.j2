@@ -1,0 +1,12 @@
+{% extends "layout.txt.j2" %}
+{% block body %}
+About your design.
+
+{{ c.customer_name }}, we are sorry: the atelier cannot make {{ c.piece }} for order {{ c.number }} as designed.
+
+{{ c.message }}
+
+Our team will contact you about your options, including a full refund for this piece.
+
+View your order: {{ links.order }}
+{% endblock %}

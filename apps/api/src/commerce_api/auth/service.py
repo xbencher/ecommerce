@@ -16,7 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from commerce_api import audit
 from commerce_api.audit import RequestMeta
-from commerce_api.auth import ratelimit, totp
+from commerce_api.auth import account_tokens, ratelimit, totp
 from commerce_api.auth.accounts import (
     account_usable,
     find_live_user,
@@ -44,6 +44,8 @@ from commerce_api.auth.ratelimit import RateLimiter
 from commerce_api.auth.schemas import (
     AuthenticatedResponse,
     LoginRequest,
+    PasswordResetRequest,
+    RecoveryRequest,
     SignupRequest,
     TotpRequiredResponse,
     TotpSetupRequiredResponse,
@@ -59,10 +61,13 @@ from commerce_api.auth.sessions import (
     utcnow,
 )
 from commerce_api.auth.turnstile import verify_turnstile
-from commerce_api.db.enums import AuthRealm, UserKind
+from commerce_api.db.enums import AuthRealm, UserKind, UserTokenPurpose
+from commerce_api.db.ids import uuid7
 from commerce_api.db.models import User
 from commerce_api.domain.json import JsonObject
 from commerce_api.errors import ApiError
+from commerce_api.notifications import outbox
+from commerce_api.notifications.messages import AccountMessage, Template
 from commerce_api.resources import Resources
 
 log = structlog.get_logger(__name__)
@@ -90,6 +95,14 @@ def _pending_invalid() -> ApiError:
         status.HTTP_401_UNAUTHORIZED,
         "pending_login_invalid",
         "Your sign-in has expired. Please start again.",
+    )
+
+
+def _link_invalid() -> ApiError:
+    return ApiError(
+        status.HTTP_400_BAD_REQUEST,
+        "link_invalid",
+        "This link has expired or was already used. Ask for a new one.",
     )
 
 
@@ -330,6 +343,7 @@ class AuthService:
         user.password_hash = await self._vet_new_password(new, user.email)
         user.password_changed_at = utcnow()
         await self._audit("auth.password.changed", user.id, after={"realm": claims.realm.value})
+        await self._tell(Template.CREDENTIALS_CHANGED, user, f"password-changed:{uuid7()}")
         await self._sessions.revoke_user(user.id, RevokeReason.CREDENTIALS_CHANGED)
         return await self._sessions.issue(user.id, claims.realm, self._meta)
 
@@ -346,6 +360,14 @@ class AuthService:
         )
         if existing is not None:
             log.info("auth.signup_existing_email")
+            # The owner hears that someone tried, with a way back in; at most once an hour.
+            owner = await self._db.get(User, existing)
+            if owner is not None and account_usable(owner, AuthRealm.CUSTOMER):
+                hour = utcnow().strftime("%Y%m%d%H")
+                await self._tell(
+                    Template.ACCOUNT_EXISTS, owner, f"account-exists:{owner.id}:{hour}"
+                )
+                await self._db.commit()
             return
         user = User(
             email=request.email,
@@ -362,6 +384,71 @@ class AuthService:
             await self._db.rollback()
             return
         await self._audit("auth.signup", user.id)
+        await self._tell(Template.VERIFY_EMAIL, user, f"verify-email:{user.id}:signup")
+        await self._db.commit()
+
+    # ------------------------------------------------------------------ account email
+
+    async def _tell(self, template: Template, user: User, dedupe_key: str) -> None:
+        """Queues an account email; any link in it is minted by the worker when it sends."""
+        context = AccountMessage(user_id=user.id, customer_name=user.full_name)
+        await outbox.enqueue(self._db, template, user.email, context, dedupe_key=dedupe_key)
+
+    async def resend_verification(self, claims: AccessClaims) -> None:
+        await self._limiter.hit(ratelimit.VERIFY_RESEND_PER_USER, str(claims.user_id))
+        user = await self.current_user(claims)
+        if user.email_verified_at is not None:
+            return
+        await self._tell(Template.VERIFY_EMAIL, user, f"verify-email:{user.id}:{uuid7()}")
+        await self._db.commit()
+
+    async def verify_email(self, token: str) -> None:
+        await self._limiter.hit(ratelimit.VERIFY_PER_IP, self._meta.ip or "unknown")
+        now = utcnow()
+        row = await account_tokens.find(self._db, token, UserTokenPurpose.VERIFY_EMAIL, now)
+        user = None if row is None else await self._db.get(User, row.user_id)
+        if row is None or user is None or not account_usable(user, AuthRealm.CUSTOMER):
+            raise _link_invalid()
+        await account_tokens.spend_all(self._db, user.id, UserTokenPurpose.VERIFY_EMAIL, now)
+        if user.email_verified_at is None:
+            user.email_verified_at = now
+            await self._audit("auth.email.verified", user.id)
+        await self._db.commit()
+
+    async def request_recovery(self, request: RecoveryRequest) -> None:
+        """Same answer whether or not the address has an account (no account oracle)."""
+        await self._limiter.hit(ratelimit.RECOVERY_PER_IP, self._meta.ip or "unknown")
+        await self._require_turnstile(request.turnstile_token, action="customer-recovery")
+        await self._limiter.hit(ratelimit.RECOVERY_PER_EMAIL, request.email)
+        user = await find_live_user(self._db, request.email, AuthRealm.CUSTOMER)
+        if user is None or not account_usable(user, AuthRealm.CUSTOMER):
+            log.info("auth.recovery_unknown_email")
+            return
+        await self._tell(Template.ACCOUNT_RECOVERY, user, f"recovery:{user.id}:{uuid7()}")
+        await self._audit("auth.recovery.requested", user.id)
+        await self._db.commit()
+
+    async def reset_password(self, request: PasswordResetRequest) -> None:
+        """Sets a new password from a recovery link. Every session ends; the customer signs in
+        again. Opening the link also proves the mailbox, so the address counts as verified."""
+        await self._limiter.hit(ratelimit.RESET_PER_IP, self._meta.ip or "unknown")
+        now = utcnow()
+        purpose = UserTokenPurpose.ACCOUNT_RECOVERY
+        row = await account_tokens.find(self._db, request.token, purpose, now)
+        user = None if row is None else await self._db.get(User, row.user_id, with_for_update=True)
+        if row is None or user is None or not account_usable(user, AuthRealm.CUSTOMER):
+            raise _link_invalid()
+        # Checked before the link is spent, so a rejected password does not burn the link.
+        user.password_hash = await self._vet_new_password(request.new_password, user.email)
+        user.password_changed_at = now
+        user.failed_login_count = 0
+        user.locked_until = None
+        if user.email_verified_at is None:
+            user.email_verified_at = now
+        await account_tokens.spend_all(self._db, user.id, purpose, now)
+        await self._audit("auth.password.reset", user.id)
+        await self._tell(Template.CREDENTIALS_CHANGED, user, f"password-changed:{uuid7()}")
+        await self._sessions.revoke_user(user.id, RevokeReason.CREDENTIALS_CHANGED)
         await self._db.commit()
 
     # ------------------------------------------------------------------ refresh / logout

@@ -1,0 +1,7 @@
+{% extends "layout.html.j2" %}
+{% from "_macros.html.j2" import button %}
+{% block body %}
+<h1 style="font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:24px;margin:0 0 12px;">Your refund is on its way</h1>
+<p>{{ c.customer_name }}, we have refunded <strong>{{ c.amount_minor | money(c.currency) }}</strong> for order {{ c.number }} to your original payment method. Banks usually take 5 to 7 working days to show it.</p>
+{{ button(links.order, "View your order") }}
+{% endblock %}

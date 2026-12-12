@@ -1,0 +1,11 @@
+{% extends "layout.txt.j2" %}
+{% block body %}
+Low stock.
+
+These items are at or below their low-stock threshold:
+{% for line in c.lines %}
+- {{ line.name }}: {{ line.available }} {{ line.unit }} available (threshold {{ line.threshold }})
+{% endfor %}
+
+Open inventory: {{ links.action }}
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "layout.html.j2" %}
+{% from "_macros.html.j2" import button %}
+{% block body %}
+<h1 style="font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:24px;margin:0 0 12px;">Your order is on its way</h1>
+<p>{{ c.customer_name }}, order {{ c.number }} has left the atelier with {{ c.carrier }}.</p>
+<p>Tracking number: <strong>{{ c.tracking_number }}</strong>{% if c.tracking_url %} &middot; <a href="{{ c.tracking_url }}" style="color:#7A5C24;">Track with {{ c.carrier }}</a>{% endif %}</p>
+<p>Your tax invoice is available on the order page.</p>
+{{ button(links.order, "View your order") }}
+{% endblock %}

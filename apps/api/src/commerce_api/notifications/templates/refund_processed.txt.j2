@@ -1,0 +1,8 @@
+{% extends "layout.txt.j2" %}
+{% block body %}
+Your refund is on its way.
+
+{{ c.customer_name }}, we have refunded {{ c.amount_minor | money(c.currency) }} for order {{ c.number }} to your original payment method. Banks usually take 5 to 7 working days to show it.
+
+View your order: {{ links.order }}
+{% endblock %}

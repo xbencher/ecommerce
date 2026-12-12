@@ -22,6 +22,7 @@ from commerce_api.db.enums import DiscountType
 from commerce_api.db.ids import uuid7
 from commerce_api.db.models import Coupon, Setting
 from commerce_api.domain.json import JsonValue
+from commerce_api.orders.invoices import LEGAL_ENTITY_KEY
 
 SETTINGS: Final[tuple[tuple[str, JsonValue, str], ...]] = (
     (STORE_STATE_KEY, "27", "GST state code of the store's registered place of business"),
@@ -37,6 +38,20 @@ SETTINGS: Final[tuple[tuple[str, JsonValue, str], ...]] = (
     ),
     (GIFT_WRAP_KEY, 35_000, "Gift wrapping, per piece"),
     (PAYMENT_WINDOW_KEY, 30, "Minutes an unpaid order holds its stock before it is cancelled"),
+    (
+        LEGAL_ENTITY_KEY,
+        {
+            # Fictitious seller: the GSTIN is made up (valid checksum, no real registration).
+            "legal_name": "Maison Demo Atelier Private Limited",
+            "gstin": "27AAACM0000Q1ZP",
+            "address_lines": ["Unit 4, Demo Industrial Estate", "Lower Parel"],
+            "city": "Mumbai",
+            "postcode": "400013",
+            "state_code": "27",
+            "email": "accounts@example.com",
+        },
+        "The seller printed on tax invoices (legal name, GSTIN, registered address)",
+    ),
 )
 
 

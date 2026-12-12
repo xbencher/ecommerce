@@ -1,0 +1,14 @@
+{% extends "layout.txt.j2" %}
+{% block body %}
+Your order has been cancelled.
+
+{{ c.customer_name }}, order {{ c.number }} has been cancelled.
+
+{{ c.reason }}
+{% if c.refund_due %}
+
+Your payment will be refunded to the original payment method. We will email you when the refund is on its way.
+{% endif %}
+
+View your order: {{ links.order }}
+{% endblock %}

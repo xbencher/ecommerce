@@ -1,0 +1,9 @@
+{% extends "layout.html.j2" %}
+{% from "_macros.html.j2" import button, note %}
+{% block body %}
+<h1 style="font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:24px;margin:0 0 12px;">Your order has been cancelled</h1>
+<p>{{ c.customer_name }}, order {{ c.number }} has been cancelled.</p>
+{{ note(c.reason) }}
+{% if c.refund_due %}<p>Your payment will be refunded to the original payment method. We will email you when the refund is on its way.</p>{% endif %}
+{{ button(links.order, "View your order") }}
+{% endblock %}

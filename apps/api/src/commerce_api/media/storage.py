@@ -58,13 +58,30 @@ class S3Storage:
         return f"{self.base_url}/{key}"
 
 
-def _client(settings: Settings, endpoint: str) -> "S3Client":
+@dataclass(frozen=True, slots=True)
+class S3Access:
+    """Credentials and region for the S3-compatible store, shared by the API and the worker."""
+
+    region: str
+    access_key_id: str
+    secret_access_key: str
+
+
+def s3_access(settings: Settings) -> S3Access:
+    return S3Access(
+        region=settings.S3_REGION,
+        access_key_id=settings.S3_ACCESS_KEY_ID.get_secret_value(),
+        secret_access_key=settings.S3_SECRET_ACCESS_KEY.get_secret_value(),
+    )
+
+
+def s3_client(access: S3Access, endpoint: str) -> "S3Client":
     return boto3.client(
         "s3",
         endpoint_url=endpoint,
-        region_name=settings.S3_REGION,
-        aws_access_key_id=settings.S3_ACCESS_KEY_ID.get_secret_value(),
-        aws_secret_access_key=settings.S3_SECRET_ACCESS_KEY.get_secret_value(),
+        region_name=access.region,
+        aws_access_key_id=access.access_key_id,
+        aws_secret_access_key=access.secret_access_key,
         config=Config(
             signature_version="s3v4",
             connect_timeout=3,
@@ -77,7 +94,7 @@ def _client(settings: Settings, endpoint: str) -> "S3Client":
 
 
 def s3_storage(settings: Settings) -> S3Storage:
-    client = _client(settings, str(settings.S3_ENDPOINT_URL).rstrip("/"))
+    client = s3_client(s3_access(settings), str(settings.S3_ENDPOINT_URL).rstrip("/"))
     return S3Storage(client=client, bucket=settings.MEDIA_BUCKET, base_url=settings.media_base_url)
 
 
@@ -93,6 +110,8 @@ class PrivateStorage(Protocol):
     async def delete(self, key: str) -> None: ...
 
     def signed_url(self, key: str) -> str: ...
+
+    def signed_download_url(self, key: str, filename: str) -> str: ...
 
 
 @dataclass(frozen=True, slots=True)
@@ -128,11 +147,61 @@ class S3PrivateStorage:
             ExpiresIn=self.ttl_seconds,
         )
 
+    def signed_download_url(self, key: str, filename: str) -> str:
+        """As `signed_url`, but the browser saves the file instead of showing it."""
+        safe = "".join(c for c in filename if c.isalnum() or c in "._-") or "download"
+        return self.presigner.generate_presigned_url(
+            "get_object",
+            Params={
+                "Bucket": self.bucket,
+                "Key": key,
+                "ResponseContentDisposition": f'attachment; filename="{safe}"',
+            },
+            ExpiresIn=self.ttl_seconds,
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class S3Bucket:
+    """Plain read/write access to one bucket, for background jobs (proofs, print files)."""
+
+    client: "S3Client"
+    bucket: str
+
+    async def get(self, key: str, max_bytes: int) -> bytes:
+        """The object's bytes; refuses objects larger than `max_bytes`."""
+        head = await anyio.to_thread.run_sync(
+            partial(self.client.head_object, Bucket=self.bucket, Key=key)
+        )
+        if head["ContentLength"] > max_bytes:
+            msg = f"object {key!r} is larger than {max_bytes} bytes"
+            raise ValueError(msg)
+        response = await anyio.to_thread.run_sync(
+            partial(self.client.get_object, Bucket=self.bucket, Key=key)
+        )
+        body = response["Body"]
+        try:
+            return await anyio.to_thread.run_sync(partial(body.read, max_bytes + 1))
+        finally:
+            body.close()
+
+    async def put(self, key: str, body: bytes, content_type: str) -> None:
+        await anyio.to_thread.run_sync(
+            partial(
+                self.client.put_object,
+                Bucket=self.bucket,
+                Key=key,
+                Body=body,
+                ContentType=content_type,
+                CacheControl=PRIVATE_CACHE,
+            )
+        )
+
 
 def s3_private_storage(settings: Settings) -> S3PrivateStorage:
     return S3PrivateStorage(
-        client=_client(settings, str(settings.S3_ENDPOINT_URL).rstrip("/")),
-        presigner=_client(settings, settings.presign_endpoint),
+        client=s3_client(s3_access(settings), str(settings.S3_ENDPOINT_URL).rstrip("/")),
+        presigner=s3_client(s3_access(settings), settings.presign_endpoint),
         bucket=settings.UPLOADS_BUCKET,
         ttl_seconds=settings.UPLOAD_URL_TTL_SECONDS,
     )

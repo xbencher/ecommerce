@@ -4,7 +4,10 @@ import importlib
 import json
 import os
 from collections.abc import AsyncIterator, Callable, Iterator
+from email.message import EmailMessage
+from typing import TYPE_CHECKING
 
+import aiosmtplib
 import httpx2
 import pytest
 from arq import Retry
@@ -12,8 +15,10 @@ from arq.connections import ArqRedis, create_pool
 from pydantic import BaseModel, ValidationError
 
 from commerce_api.catalog.cache import REVALIDATE_JOB, cached
+from commerce_api.notifications.sender import DeliveryError
 from commerce_worker.config import WorkerConfig, get_worker_config
 from commerce_worker.jobs import HEARTBEAT_KEY, record_heartbeat
+from commerce_worker.mail import SmtpMailer
 from commerce_worker.orders import expire_unpaid_orders
 from commerce_worker.revalidate import (
     MAX_TRIES,
@@ -26,7 +31,26 @@ from commerce_worker.revalidate import (
 REDIS_URL = "redis://app:secret@redis.internal:6380/2"
 REVALIDATE_URL = "http://web:3000/api/revalidate"
 DATABASE_URL = "postgresql+asyncpg://commerce_app:example@postgres:5432/commerce"
+if TYPE_CHECKING:
+    Email = EmailMessage[str, str]
+
 SHARED_KEY = "k" * 40
+# Everything else the worker needs, valid for a local environment.
+REQUIRED: dict[str, str] = {
+    "SMTP_HOST": "mailpit",
+    "SMTP_PORT": "1025",
+    "SMTP_SECURITY": "none",
+    "EMAIL_FROM": "orders@example.com",
+    "BRAND_NAME": "Maison Test",
+    "STOREFRONT_URL": "http://localhost:3000",
+    "ADMIN_URL": "http://localhost:3001",
+    "ORDER_LINK_SECRET": "o" * 40,
+    "S3_ENDPOINT_URL": "http://media:8333",
+    "S3_ACCESS_KEY_ID": "test-access-key",
+    "S3_SECRET_ACCESS_KEY": "test-secret-key",
+    "MEDIA_BUCKET": "catalog-media",
+    "UPLOADS_BUCKET": "customer-uploads",
+}
 
 
 @pytest.fixture
@@ -36,6 +60,8 @@ def worker_env(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     monkeypatch.setenv("REVALIDATE_URL", REVALIDATE_URL)
     monkeypatch.setenv("REVALIDATE_SECRET", SHARED_KEY)
     monkeypatch.setenv("DATABASE_URL", DATABASE_URL)
+    for key, value in REQUIRED.items():
+        monkeypatch.setenv(key, value)
     get_worker_config.cache_clear()
     yield
     get_worker_config.cache_clear()
@@ -48,12 +74,9 @@ def test_config_builds_arq_redis_settings() -> None:
     assert settings.username == "app"
 
 
+@pytest.mark.usefixtures("worker_env")
 def test_config_rejects_invalid_redis_url(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("ENVIRONMENT", "test")
     monkeypatch.setenv("REDIS_URL", "http://example.com")
-    monkeypatch.setenv("REVALIDATE_URL", REVALIDATE_URL)
-    monkeypatch.setenv("REVALIDATE_SECRET", SHARED_KEY)
-    monkeypatch.setenv("DATABASE_URL", DATABASE_URL)
     with pytest.raises(ValidationError):
         WorkerConfig()
 
@@ -66,13 +89,58 @@ def test_config_rejects_a_short_revalidation_secret(monkeypatch: pytest.MonkeyPa
 
 
 @pytest.mark.usefixtures("worker_env")
-def test_worker_settings_register_heartbeat_and_expiry_crons() -> None:
+def test_worker_settings_register_every_cron() -> None:
     module = importlib.import_module("commerce_worker.main")
     names = [job.name for job in module.WorkerSettings.cron_jobs]
-    assert names == ["cron:record_heartbeat", "cron:expire_unpaid_orders"]
+    assert names == [
+        "cron:record_heartbeat",
+        "cron:expire_unpaid_orders",
+        "cron:send_email",
+        "cron:render_designs",
+        "cron:sync_refunds",
+        "cron:purge_email",
+    ]
     assert revalidate_storefront in module.WorkerSettings.functions
     assert revalidate_storefront.__name__ == REVALIDATE_JOB
     assert module.WorkerSettings.redis_settings.host == "redis.internal"
+
+
+@pytest.mark.usefixtures("worker_env")
+@pytest.mark.parametrize(
+    ("changes", "complaint"),
+    [
+        ({"SMTP_SECURITY": "none"}, "SMTP_SECURITY=none"),
+        ({"SMTP_SECURITY": "starttls"}, "SMTP_USERNAME"),
+        (
+            {"SMTP_SECURITY": "tls", "SMTP_USERNAME": "relay", "SMTP_PASSWORD": "relay-password"},
+            "https",
+        ),
+    ],
+)
+def test_deployed_mail_must_be_authenticated_encrypted_and_https(
+    monkeypatch: pytest.MonkeyPatch, changes: dict[str, str], complaint: str
+) -> None:
+    monkeypatch.setenv("ENVIRONMENT", "staging")
+    for key, value in changes.items():
+        monkeypatch.setenv(key, value)
+    with pytest.raises(ValidationError, match=complaint):
+        WorkerConfig()
+
+
+@pytest.mark.usefixtures("worker_env")
+def test_deployed_mail_config_is_accepted_when_secure(monkeypatch: pytest.MonkeyPatch) -> None:
+    for key, value in {
+        "ENVIRONMENT": "production",
+        "SMTP_SECURITY": "starttls",
+        "SMTP_USERNAME": "relay",
+        "SMTP_PASSWORD": "relay-password",
+        "STOREFRONT_URL": "https://shop.example.com",
+        "ADMIN_URL": "https://admin.example.com",
+    }.items():
+        monkeypatch.setenv(key, value)
+    config = WorkerConfig()
+    assert config.SMTP_SECURITY == "starttls"
+    assert config.s3_access().region == "auto"
 
 
 async def test_heartbeat_requires_redis_in_context() -> None:
@@ -131,6 +199,7 @@ def _config(redis_url: str) -> WorkerConfig:
             "REVALIDATE_URL": REVALIDATE_URL,
             "REVALIDATE_SECRET": SHARED_KEY,
             "DATABASE_URL": DATABASE_URL,
+            **REQUIRED,
         }
     )
 
@@ -198,11 +267,8 @@ async def test_job_requires_its_context() -> None:
         await revalidate_storefront({}, ["catalog"])
 
 
+@pytest.mark.usefixtures("worker_env")
 def test_config_requires_an_asyncpg_database_url(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("ENVIRONMENT", "test")
-    monkeypatch.setenv("REDIS_URL", REDIS_URL)
-    monkeypatch.setenv("REVALIDATE_URL", REVALIDATE_URL)
-    monkeypatch.setenv("REVALIDATE_SECRET", SHARED_KEY)
     monkeypatch.setenv("DATABASE_URL", "postgresql://commerce_app:example@postgres/commerce")
     with pytest.raises(ValidationError, match="asyncpg"):
         WorkerConfig()
@@ -211,3 +277,23 @@ def test_config_requires_an_asyncpg_database_url(monkeypatch: pytest.MonkeyPatch
 async def test_order_expiry_requires_database_sessions() -> None:
     with pytest.raises(TypeError, match="database sessions"):
         await expire_unpaid_orders({})
+
+
+@pytest.mark.usefixtures("worker_env")
+async def test_an_unusable_address_fails_the_email_for_good(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def refuse(message: "Email", **_: object) -> None:
+        # What aiosmtplib raised on the running stack for an unparseable sender.
+        detail = f"Address '<>' from {message['From']} contains characters not permitted"
+        raise ValueError(detail)
+
+    monkeypatch.setattr(aiosmtplib, "send", refuse)
+    message: Email = EmailMessage()
+    message["From"] = "orders@example.com"
+    message["To"] = "asha@example.com"
+    message.set_content("hello")
+    with pytest.raises(DeliveryError) as caught:
+        await SmtpMailer(get_worker_config()).send(message)
+    assert caught.value.reason == "address_invalid"
+    assert caught.value.permanent

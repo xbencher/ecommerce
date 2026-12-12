@@ -44,6 +44,11 @@ export function LoginForm({ csrf, siteKey, notice, next }: LoginFormProps): Reac
           Create an account
         </Link>
       </p>
+      <p className="text-fg-muted">
+        <Link href="/account/forgot-password" className="text-fg underline underline-offset-4">
+          Forgotten your password?
+        </Link>
+      </p>
     </form>
   );
 }

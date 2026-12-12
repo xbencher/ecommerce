@@ -1,0 +1,11 @@
+{% extends "layout.txt.j2" %}
+{% block body %}
+Your order is on its way.
+
+{{ c.customer_name }}, order {{ c.number }} has left the atelier with {{ c.carrier }}.
+Tracking number: {{ c.tracking_number }}
+{% if c.tracking_url %}Track it: {{ c.tracking_url }}
+{% endif %}
+
+Your tax invoice is available on the order page: {{ links.order }}
+{% endblock %}

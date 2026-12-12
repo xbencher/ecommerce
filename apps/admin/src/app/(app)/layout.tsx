@@ -16,6 +16,10 @@ const SECTIONS: readonly Section[] = [
   { href: "/catalog/products", label: "Products", permission: "products:read" },
   { href: "/catalog/categories", label: "Categories", permission: "categories:read" },
   { href: "/catalog/attributes", label: "Attributes", permission: "attributes:read" },
+  { href: "/orders", label: "Orders", permission: "orders:read" },
+  { href: "/designs", label: "Designs", permission: "designs:read" },
+  { href: "/refunds", label: "Refunds", permission: "refunds:approve" },
+  { href: "/inventory", label: "Inventory", permission: "inventory:read" },
 ];
 
 /** Signed-in shell: only the sections this admin may open are offered. */

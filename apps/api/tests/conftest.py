@@ -31,6 +31,7 @@ BASE_ENV: dict[str, str] = {
     "MEDIA_PUBLIC_BASE_URL": "http://127.0.0.1:1/catalog-media",
     "UPLOADS_BUCKET": "customer-uploads",
     "CLAMAV_HOST": "127.0.0.1",
+    "ORDER_LINK_SECRET": "order-link-test-secret-0123456789abcdef",
 }
 
 

@@ -5,11 +5,14 @@ from commerce_api.auth.routes_common import ERROR, ERRORS_AUTHENTICATED, ERRORS_
 from commerce_api.auth.schemas import (
     AcceptedResponse,
     AuthenticatedResponse,
+    EmailVerifyRequest,
     LoginRequest,
     LoginResponse,
     PasswordChangeRequest,
     PasswordConfirmRequest,
+    PasswordResetRequest,
     PendingCodeRequest,
+    RecoveryRequest,
     RefreshRequest,
     SignupRequest,
     TotpCodeRequest,
@@ -111,4 +114,48 @@ async def totp_disable(
     body: TotpDisableRequest, claims: CurrentCustomer, service: Service
 ) -> Response:
     await service.disable_customer_totp(claims, body.password, body.code)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post(
+    "/email/verification",
+    status_code=status.HTTP_202_ACCEPTED,
+    responses=ERRORS_AUTHENTICATED,
+    summary="Send the verification email again",
+)
+async def resend_verification(claims: CurrentCustomer, service: Service) -> AcceptedResponse:
+    await service.resend_verification(claims)
+    return AcceptedResponse(status="accepted")
+
+
+@router.post(
+    "/email/verify",
+    status_code=status.HTTP_204_NO_CONTENT,
+    responses=ERRORS_PUBLIC,
+    summary="Confirm the email address with the link's token",
+)
+async def verify_email(body: EmailVerifyRequest, service: Service) -> Response:
+    await service.verify_email(body.token)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post(
+    "/password/recovery",
+    status_code=status.HTTP_202_ACCEPTED,
+    responses=ERRORS_PUBLIC,
+    summary="Email a password reset link (same answer whether or not the account exists)",
+)
+async def request_recovery(body: RecoveryRequest, service: Service) -> AcceptedResponse:
+    await service.request_recovery(body)
+    return AcceptedResponse(status="accepted")
+
+
+@router.post(
+    "/password/reset",
+    status_code=status.HTTP_204_NO_CONTENT,
+    responses={**ERRORS_PUBLIC, status.HTTP_422_UNPROCESSABLE_CONTENT: ERROR},
+    summary="Set a new password from a reset link; every session ends",
+)
+async def reset_password(body: PasswordResetRequest, service: Service) -> Response:
+    await service.reset_password(body)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

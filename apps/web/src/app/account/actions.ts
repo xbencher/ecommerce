@@ -15,6 +15,7 @@ import {
   startSession,
   TURNSTILE_FIELD,
   verifyCsrf,
+  verifyCsrfValue,
 } from "@repo/auth";
 import type { FormState } from "@repo/auth/forms";
 import { qrPath, type QrData } from "@repo/auth/qr";
@@ -185,4 +186,64 @@ export async function disableTotp(previous: FormState, form: FormData): Promise<
   if (result?.response.ok !== true) return failed(previous, result?.error);
   revalidatePath("/account/security");
   return { attempt: previous.attempt + 1, notice: "Two-step verification is off." };
+}
+
+const linkToken = z.string().regex(/^[A-Za-z0-9_-]{43}$/);
+
+/** Step 1 of a forgotten password: the same answer whether or not the address has an account. */
+export async function requestRecovery(previous: FormState, form: FormData): Promise<FormState> {
+  if (!(await verifyCsrf(authConfig, form))) return rejected(previous, STALE_FORM);
+  const input = z.object({ email, turnstile }).safeParse({
+    email: field(form, "email"),
+    turnstile: field(form, TURNSTILE_FIELD),
+  });
+  if (!input.success) return rejected(previous, "Enter your email and complete the check.");
+  const result = await reach(
+    (await api()).POST("/auth/password/recovery", {
+      body: { email: input.data.email, turnstile_token: input.data.turnstile },
+    }),
+  );
+  if (result?.data === undefined) return failed(previous, result?.error);
+  return {
+    attempt: previous.attempt + 1,
+    notice:
+      "If an account uses that address, we have emailed it a link to choose a new password. " +
+      "The link works for one hour.",
+  };
+}
+
+/** Step 2: a new password from the emailed link. Every session ends; sign in again after. */
+export async function resetPassword(previous: FormState, form: FormData): Promise<FormState> {
+  if (!(await verifyCsrf(authConfig, form))) return rejected(previous, STALE_FORM);
+  const input = z.object({ token: linkToken, next: password }).safeParse({
+    token: field(form, "token"),
+    next: field(form, "new_password"),
+  });
+  if (!input.success) return rejected(previous, "Open the link from your email, then try again.");
+  const result = await reach(
+    (await api()).POST("/auth/password/reset", {
+      body: { token: input.data.token, new_password: input.data.next },
+    }),
+  );
+  if (result?.response.ok !== true) return failed(previous, result?.error);
+  await endSession(authConfig);
+  redirect("/account/login?reset=1");
+}
+
+/** Confirms the address from the emailed link (called once by the verify page). */
+export async function verifyEmail(csrf: string, token: string): Promise<{ readonly ok: boolean }> {
+  if (!(await verifyCsrfValue(authConfig, csrf))) return { ok: false };
+  const parsed = linkToken.safeParse(token);
+  if (!parsed.success) return { ok: false };
+  const result = await reach(
+    (await api()).POST("/auth/email/verify", { body: { token: parsed.data } }),
+  );
+  return { ok: result?.response.ok === true };
+}
+
+export async function resendVerification(previous: FormState, form: FormData): Promise<FormState> {
+  if (!(await verifyCsrf(authConfig, form))) return rejected(previous, STALE_FORM);
+  const result = await reach((await api(true)).POST("/auth/email/verification"));
+  if (result?.data === undefined) return failed(previous, result?.error);
+  return { attempt: previous.attempt + 1, notice: "We have sent you a new link." };
 }

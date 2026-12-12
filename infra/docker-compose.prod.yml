@@ -18,6 +18,9 @@ services:
   # only starts if this profile is requested, which production never does.
   media:
     profiles: [local-media]
+  # Production mail goes to the configured relay; the local catcher never starts.
+  mailpit:
+    profiles: [local-mail]
   migrate:
     environment:
       ENVIRONMENT: production

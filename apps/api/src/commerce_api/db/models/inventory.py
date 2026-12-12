@@ -1,4 +1,5 @@
 import uuid
+from datetime import datetime
 
 from sqlalchemy import CheckConstraint, ForeignKey, Integer, String, text
 from sqlalchemy.orm import Mapped, mapped_column
@@ -27,6 +28,9 @@ class InventoryItem(UUIDPrimaryKey, Timestamps, Base):
     on_hand: Mapped[int] = mapped_column(Integer, server_default=text("0"))
     reserved: Mapped[int] = mapped_column(Integer, server_default=text("0"))
     low_stock_threshold: Mapped[int] = mapped_column(Integer, server_default=text("0"))
+    # Set when a low-stock alert went out; cleared once stock is back above the threshold, so
+    # each dip alerts once (CP-8).
+    low_stock_alerted_at: Mapped[datetime | None]
 
 
 class StockMovement(UUIDPrimaryKey, CreatedAt, Base):

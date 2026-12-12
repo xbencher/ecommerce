@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>{{ title }}</title>
+</head>
+<body style="margin:0;padding:0;background:#F7F3EC;color:#0B0B0C;font-family:Inter,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.6;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F7F3EC;">
+<tr><td align="center" style="padding:32px 16px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#FFFFFF;border:1px solid #E8E2D9;">
+<tr><td style="padding:28px 32px 8px;font-family:'Cormorant Garamond',Georgia,serif;font-size:26px;letter-spacing:0.04em;">{{ store }}</td></tr>
+<tr><td style="padding:8px 32px 28px;">
+{% block body %}{% endblock %}
+</td></tr>
+<tr><td style="padding:20px 32px;border-top:1px solid #E8E2D9;color:#5E554D;font-size:12px;">
+You are receiving this email about your account or an order with {{ store }}.
+</td></tr>
+</table>
+</td></tr>
+</table>
+</body>
+</html>

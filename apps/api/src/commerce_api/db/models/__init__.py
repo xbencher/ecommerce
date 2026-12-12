@@ -52,6 +52,15 @@ from commerce_api.db.models.identity import (
     UserRole,
 )
 from commerce_api.db.models.inventory import InventoryItem, StockMovement
+from commerce_api.db.models.operations import (
+    DesignReview,
+    DesignReviewEvent,
+    EmailOutbox,
+    Invoice,
+    InvoiceCounter,
+    Shipment,
+    UserToken,
+)
 
 __all__ = [
     "Address",
@@ -71,7 +80,12 @@ __all__ = [
     "CustomizationOptionValue",
     "CustomizationTemplate",
     "Design",
+    "DesignReview",
+    "DesignReviewEvent",
+    "EmailOutbox",
     "InventoryItem",
+    "Invoice",
+    "InvoiceCounter",
     "Order",
     "OrderItem",
     "OrderStatusHistory",
@@ -91,9 +105,11 @@ __all__ = [
     "SeoMeta",
     "Session",
     "Setting",
+    "Shipment",
     "StockMovement",
     "User",
     "UserRole",
+    "UserToken",
     "VariantOption",
     "WebhookEvent",
     "WishlistItem",

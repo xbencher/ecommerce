@@ -141,3 +141,40 @@ class SeoEntityType(StrEnum):
 class ActorType(StrEnum):
     USER = "user"
     SYSTEM = "system"
+
+
+class DesignReviewStatus(StrEnum):
+    """One customised piece on its way to production (ADR 0016)."""
+
+    AWAITING_REVIEW = "awaiting_review"
+    PROOF_SENT = "proof_sent"
+    CHANGES_REQUESTED = "changes_requested"
+    APPROVED = "approved"
+    REJECTED = "rejected"
+
+
+class DesignReviewAction(StrEnum):
+    PROOF_SENT = "proof_sent"
+    APPROVED = "approved"
+    CHANGES_REQUESTED = "changes_requested"
+    REJECTED = "rejected"
+    MESSAGE = "message"
+
+
+class ReviewParty(StrEnum):
+    """Who wrote a design-review entry: the atelier, the customer, or the system."""
+
+    ATELIER = "atelier"
+    CUSTOMER = "customer"
+    SYSTEM = "system"
+
+
+class EmailStatus(StrEnum):
+    PENDING = "pending"
+    SENT = "sent"
+    FAILED = "failed"
+
+
+class UserTokenPurpose(StrEnum):
+    VERIFY_EMAIL = "verify_email"
+    ACCOUNT_RECOVERY = "reset_password"

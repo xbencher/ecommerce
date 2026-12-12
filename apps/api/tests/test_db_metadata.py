@@ -31,7 +31,7 @@ def _check_sql(name: str) -> str:
 
 
 def test_every_model_is_registered() -> None:
-    assert len(models.__all__) == len(Base.metadata.tables) == 43
+    assert len(models.__all__) == len(Base.metadata.tables) == 50
 
 
 @pytest.mark.parametrize("name", TABLE_NAMES)

@@ -29,6 +29,8 @@ from commerce_api.payments.gateway import (
     PaymentState,
     ProviderOrder,
     ProviderPayment,
+    ProviderRefund,
+    RefundState,
 )
 from commerce_api.payments.razorpay import RazorpayGateway
 from commerce_api.resources import Overrides
@@ -179,6 +181,9 @@ class MemoryPrivateStorage:
     def signed_url(self, key: str) -> str:
         return f"https://uploads.test/{key}?X-Amz-Signature=test"
 
+    def signed_download_url(self, key: str, filename: str) -> str:
+        return f"https://uploads.test/{key}?download={filename}&X-Amz-Signature=test"
+
 
 # The standard antivirus test string, assembled at runtime so this file itself is never
 # flagged by a scanner on a developer machine or in CI.
@@ -237,7 +242,10 @@ class FakeRazorpay(RazorpayGateway):
         )
         self.orders: dict[str, ProviderOrder] = {}
         self.attempts: dict[str, list[ProviderPayment]] = {}
+        self.refunds: dict[str, list[ProviderRefund]] = {}
         self.down = False
+        # How refunds come back from the provider: "pending" until settled, as Razorpay does.
+        self.refund_state: RefundState = "pending"
 
     @override
     async def create_order(
@@ -268,6 +276,35 @@ class FakeRazorpay(RazorpayGateway):
             captured if p.id == payment.id else p for p in self.attempts[payment.order_id]
         ]
         return captured
+
+    @override
+    async def refund(
+        self, *, provider_payment_id: str, amount_minor: int, reference: str
+    ) -> ProviderRefund:
+        if self.down:
+            raise GatewayError
+        made = ProviderRefund(
+            id=f"rfnd_{secrets.token_hex(7)}",
+            payment_id=provider_payment_id,
+            state=self.refund_state,
+            amount_minor=amount_minor,
+            reference=reference,
+        )
+        self.refunds.setdefault(provider_payment_id, []).append(made)
+        return made
+
+    @override
+    async def refunds_of(self, provider_payment_id: str) -> list[ProviderRefund]:
+        if self.down:
+            raise GatewayError
+        return list(self.refunds.get(provider_payment_id, []))
+
+    def settle_refunds(self, state: RefundState = "processed") -> None:
+        """The provider finishes every refund it holds (as its later webhook would report)."""
+        self.refunds = {
+            payment: [replace(r, state=state) for r in made]
+            for payment, made in self.refunds.items()
+        }
 
     def pay(
         self, provider_order_id: str, *, state: PaymentState = "captured", amount: int | None = None

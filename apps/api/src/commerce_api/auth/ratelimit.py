@@ -34,6 +34,12 @@ SIGNUP_PER_IP: Final = Limit("signup-ip", 5, 3600)
 REFRESH_PER_IP: Final = Limit("refresh-ip", 60, 60)
 TOTP_PER_USER: Final = Limit("totp-user", 10, 300)
 PASSWORD_CHANGE_PER_USER: Final = Limit("password-user", 5, 900)
+# Account email: bounded per address too, so nobody can flood a stranger's inbox.
+VERIFY_RESEND_PER_USER: Final = Limit("verify-resend-user", 3, 3600)
+VERIFY_PER_IP: Final = Limit("verify-ip", 30, 600)
+RECOVERY_PER_IP: Final = Limit("recovery-ip", 10, 3600)
+RECOVERY_PER_EMAIL: Final = Limit("recovery-email", 3, 3600)
+RESET_PER_IP: Final = Limit("reset-ip", 20, 600)
 
 
 class RateLimiter:

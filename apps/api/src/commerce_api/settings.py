@@ -105,6 +105,9 @@ class Settings(BaseSettings):
     RAZORPAY_KEY_ID: Annotated[RazorpayKeyId | None, Blank] = None
     RAZORPAY_KEY_SECRET: Annotated[SecretStr | None, Blank] = None
     RAZORPAY_WEBHOOK_SECRET: Annotated[SecretStr | None, Blank] = None
+    # HMAC key for the signed order links in emails (guests open their order with them). The
+    # worker signs with the same key; rotating it invalidates links already sent (ADR 0016).
+    ORDER_LINK_SECRET: Annotated[SecretStr, Field(min_length=32)]
 
     @property
     def storefront_ips(self) -> frozenset[str]:

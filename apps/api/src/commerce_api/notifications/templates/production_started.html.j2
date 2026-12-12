@@ -1,0 +1,7 @@
+{% extends "layout.html.j2" %}
+{% from "_macros.html.j2" import button %}
+{% block body %}
+<h1 style="font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:24px;margin:0 0 12px;">Now in the atelier</h1>
+<p>{{ c.customer_name }}, work on order {{ c.number }} has begun. We will write again when it is on its way.</p>
+{{ button(links.order, "Follow your order") }}
+{% endblock %}

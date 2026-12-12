@@ -1,6 +1,6 @@
 """Razorpay (Orders API + Checkout), over plain HTTPS with the shared HTTP client.
 
-No SDK: the four calls used are small, and a hand-written client keeps timeouts, redirects and
+No SDK: the six calls used are small, and a hand-written client keeps timeouts, redirects and
 logging under our control. Signatures are HMAC-SHA256 and compared in constant time:
 - checkout callback: `hex(hmac(key_secret, order_id + "|" + payment_id))`;
 - webhook: `hex(hmac(webhook_secret, raw_body))` in `X-Razorpay-Signature`.
@@ -22,6 +22,8 @@ from commerce_api.payments.gateway import (
     PaymentState,
     ProviderOrder,
     ProviderPayment,
+    ProviderRefund,
+    RefundState,
 )
 
 log = structlog.get_logger(__name__)
@@ -59,8 +61,26 @@ class _PaymentEntity(_Model):
     entity: _Payment
 
 
+class _Refund(_Model):
+    id: str
+    payment_id: str
+    status: RefundState
+    amount: int
+    # Razorpay returns `[]` for empty notes and an object otherwise.
+    notes: dict[str, str] | list[str] = {}
+
+
+class _Refunds(_Model):
+    items: list[_Refund]
+
+
+class _RefundEntity(_Model):
+    entity: _Refund
+
+
 class _EventPayload(_Model):
     payment: _PaymentEntity | None = None
+    refund: _RefundEntity | None = None
 
 
 class _Event(_Model):
@@ -78,6 +98,20 @@ def _payment(raw: _Payment) -> ProviderPayment:
         method=raw.method,
         error_code=raw.error_code,
         error_description=raw.error_description,
+    )
+
+
+_REFERENCE: Final = "refund_id"
+
+
+def _refund(raw: _Refund) -> ProviderRefund:
+    reference = raw.notes.get(_REFERENCE) if isinstance(raw.notes, dict) else None
+    return ProviderRefund(
+        id=raw.id,
+        payment_id=raw.payment_id,
+        state=raw.status,
+        amount_minor=raw.amount,
+        reference=reference,
     )
 
 
@@ -146,6 +180,33 @@ class RazorpayGateway:
         except ValidationError as exc:
             raise GatewayError from exc
 
+    async def refund(
+        self, *, provider_payment_id: str, amount_minor: int, reference: str
+    ) -> ProviderRefund:
+        body = {
+            "amount": amount_minor,
+            "speed": "normal",
+            "receipt": reference[:40],
+            "notes": {_REFERENCE: reference},
+        }
+        content = await self._call("POST", f"/payments/{provider_payment_id}/refund", body)
+        try:
+            refund = _refund(_Refund.model_validate_json(content))
+        except ValidationError as exc:
+            raise GatewayError from exc
+        if refund.amount_minor != amount_minor or refund.payment_id != provider_payment_id:
+            log.error("razorpay.refund_mismatch", refund=refund.id)
+            raise GatewayError
+        return refund
+
+    async def refunds_of(self, provider_payment_id: str) -> list[ProviderRefund]:
+        content = await self._call("GET", f"/payments/{provider_payment_id}/refunds", None)
+        try:
+            refunds = _Refunds.model_validate_json(content)
+        except ValidationError as exc:
+            raise GatewayError from exc
+        return [_refund(item) for item in refunds.items]
+
     def checkout_signature_valid(
         self, provider_order_id: str, provider_payment_id: str, signature: str
     ) -> bool:
@@ -162,7 +223,9 @@ class RazorpayGateway:
         except ValidationError as exc:
             raise GatewayError from exc
         payment = event.payload.payment
+        refund = event.payload.refund
         return GatewayEvent(
             event_type=event.event,
             payment=None if payment is None else _payment(payment.entity),
+            refund=None if refund is None else _refund(refund.entity),
         )

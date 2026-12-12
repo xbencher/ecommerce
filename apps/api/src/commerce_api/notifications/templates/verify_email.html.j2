@@ -1,0 +1,8 @@
+{% extends "layout.html.j2" %}
+{% from "_macros.html.j2" import button %}
+{% block body %}
+<h1 style="font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:24px;margin:0 0 12px;">Confirm your email</h1>
+<p>{{ c.customer_name }}, please confirm this is your email address. The link works once and expires in 48 hours.</p>
+{{ button(links.action, "Confirm email") }}
+<p style="color:#5E554D;font-size:13px;">If you did not create an account, you can ignore this email.</p>
+{% endblock %}

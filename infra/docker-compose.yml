@@ -91,7 +91,8 @@ services:
       - ./seaweedfs/entrypoint.sh:/etc/seaweedfs/entrypoint.sh:ro
     tmpfs:
       - /tmp:uid=1000,gid=1000,mode=0700
-    # Its own network: SeaweedFS's internal ports are unauthenticated, so only the API joins.
+    # Its own network: SeaweedFS's internal ports are unauthenticated, so only the API and the
+    # worker join.
     networks: [media]
     # Browsers load images from here, as they would from R2's public bucket domain.
     ports: ["127.0.0.1:8333:8333"]
@@ -104,6 +105,29 @@ services:
     deploy:
       resources:
         limits: { cpus: "1", memory: 512m }
+
+  # Local mail catcher: the worker's email lands here (web UI on localhost:8025). Nothing
+  # leaves the machine. Not part of production (see docker-compose.prod.yml).
+  mailpit:
+    <<: *hardened
+    image: axllent/mailpit:v1.35.0@sha256:e8e223dffcee725fc0e54371980e4c640a8994bcc38426a381f71988ef0749ec
+    user: "1000:1000"
+    environment:
+      MP_MAX_MESSAGES: "500"
+      MP_SMTP_DISABLE_RDNS: "true"
+    tmpfs:
+      - /tmp:uid=1000,gid=1000,mode=0700
+    networks: [mail]
+    ports: ["127.0.0.1:8025:8025"]
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+      start_period: 5s
+    deploy:
+      resources:
+        limits: { cpus: "0.5", memory: 128m }
 
   # Malware scanner for customer uploads (clamd INSTREAM on 3310). Unprivileged, read-only root;
   # freshclam keeps signatures current on the volume. Its network reaches the internet (for
@@ -188,6 +212,8 @@ services:
       RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:-}
       RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET:-}
       RAZORPAY_WEBHOOK_SECRET: ${RAZORPAY_WEBHOOK_SECRET:-}
+      # Order links in emails (ADR 0016); the worker signs with the same key.
+      ORDER_LINK_SECRET: ${ORDER_LINK_SECRET:?set ORDER_LINK_SECRET in .env}
     tmpfs: [/tmp]
     networks: [backend, edge, media, scan]
     ports: ["127.0.0.1:8000:8000"]
@@ -229,12 +255,33 @@ services:
       RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:-}
       RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET:-}
       RAZORPAY_WEBHOOK_SECRET: ${RAZORPAY_WEBHOOK_SECRET:-}
+      # Transactional email and the links inside it (ADR 0016).
+      BRAND_NAME: ${BRAND_NAME:?set BRAND_NAME in .env}
+      STOREFRONT_URL: ${SITE_URL:?set SITE_URL in .env}
+      ADMIN_URL: ${ADMIN_URL:?set ADMIN_URL in .env}
+      ORDER_LINK_SECRET: ${ORDER_LINK_SECRET:?set ORDER_LINK_SECRET in .env}
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_SECURITY: ${SMTP_SECURITY:-none}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      EMAIL_FROM: ${EMAIL_FROM:?set EMAIL_FROM in .env}
+      # Proofs and print bundles: reads mockups and customer artwork, writes to the private
+      # uploads bucket.
+      S3_ENDPOINT_URL: ${S3_ENDPOINT_URL:-http://media:8333}
+      S3_REGION: ${S3_REGION:-auto}
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:?set S3_ACCESS_KEY_ID in .env}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?set S3_SECRET_ACCESS_KEY in .env}
+      MEDIA_BUCKET: ${MEDIA_BUCKET:-catalog-media}
+      UPLOADS_BUCKET: ${UPLOADS_BUCKET:-customer-uploads}
     tmpfs: [/tmp]
-    # edge: to reach the storefront's revalidation endpoint and the payment provider.
-    networks: [backend, edge]
+    # edge: the storefront's revalidation endpoint, the payment provider and the mail relay;
+    # media: the local object store; mail: the local Mailpit.
+    networks: [backend, edge, media, mail]
     depends_on:
       redis: { condition: service_healthy }
       migrate: { condition: service_completed_successfully }
+      mailpit: { condition: service_healthy, required: false }
     healthcheck:
       test: ["CMD", "arq", "--check", "commerce_worker.main.WorkerSettings"]
       interval: 30s
@@ -333,6 +380,8 @@ networks:
   media: {}
   # API <-> clamd; clamd also needs egress for signature updates.
   scan: {}
+  # Worker <-> local Mailpit.
+  mail: {}
 
 volumes:
   pgdata: {}

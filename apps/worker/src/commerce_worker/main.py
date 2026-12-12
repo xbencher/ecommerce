@@ -13,6 +13,16 @@ from commerce_api.payments.gateway import PaymentGateway
 from commerce_api.payments.razorpay import RazorpayGateway
 from commerce_worker.config import WorkerConfig, get_worker_config
 from commerce_worker.jobs import record_heartbeat
+from commerce_worker.mail import SmtpMailer
+from commerce_worker.operations import (
+    MailerHolder,
+    buckets,
+    purge_email,
+    render_designs,
+    send_email,
+    sender_config,
+    sync_refunds,
+)
 from commerce_worker.orders import PaymentGatewayHolder, expire_unpaid_orders
 from commerce_worker.revalidate import MAX_TRIES, revalidate_storefront
 
@@ -50,6 +60,9 @@ async def on_startup(ctx: dict[str, object]) -> None:
     ctx["engine"] = engine
     ctx["sessions"] = async_sessionmaker(engine, expire_on_commit=False)
     ctx["payments"] = PaymentGatewayHolder(_gateway(_config, http))
+    ctx["mailer"] = MailerHolder(SmtpMailer(_config))
+    ctx["sender"] = sender_config(_config)
+    ctx["buckets"] = buckets(_config)
 
 
 async def on_shutdown(ctx: dict[str, object]) -> None:
@@ -67,6 +80,11 @@ class WorkerSettings:
     cron_jobs: ClassVar[list[CronJob]] = [
         cron(record_heartbeat, second=0, run_at_startup=True, unique=True, timeout=10),
         cron(expire_unpaid_orders, second=30, unique=True, timeout=120),
+        # Email every 15 s: a verification or reset link should arrive while the customer waits.
+        cron(send_email, second={5, 20, 35, 50}, unique=True, timeout=240),
+        cron(render_designs, second={10, 40}, unique=True, timeout=280),
+        cron(sync_refunds, minute=set(range(0, 60, 5)), second=15, unique=True, timeout=120),
+        cron(purge_email, hour=3, minute=17, second=0, unique=True, timeout=300),
     ]
     on_startup = on_startup
     on_shutdown = on_shutdown
