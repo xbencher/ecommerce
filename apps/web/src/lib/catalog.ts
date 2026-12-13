@@ -28,6 +28,7 @@ export type SearchPage = Schemas["SearchPage"];
 export type SitemapIndex = Schemas["SitemapIndex"];
 export type SitemapProducts = Schemas["SitemapProducts"];
 export type RichNode = Schemas["RichNode"];
+export type ProductReviews = Schemas["ProductReviews"];
 /** The category listing's query string, as the API declares it. */
 export type ListingQuery = NonNullable<
   paths["/catalog/categories/{slug}"]["get"]["parameters"]["query"]
@@ -137,6 +138,22 @@ export async function getProductPage(
     ...page.related.map((related) => `product:${related.id}`),
   );
   return page;
+}
+
+/** Approved reviews of a product, newest first; refreshed when one is approved or changed. */
+export async function getProductReviews(
+  productId: string,
+  page: number,
+): Promise<ProductReviews | null> {
+  "use cache";
+  cacheLife("catalog");
+  cacheTag(CATALOG_TAG, `product:${productId}`);
+  const reviews = await found(
+    api().GET("/catalog/product-reviews/{product_id}", {
+      params: { path: { product_id: productId }, query: { page } },
+    }),
+  );
+  return reviews ?? missed();
 }
 
 /** Where an old storefront path moved, if it did. */

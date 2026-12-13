@@ -5,6 +5,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from commerce_api import health
+from commerce_api.account import routes as account_routes
 from commerce_api.audit_log import routes as audit_log_routes
 from commerce_api.auth import routes_admin, routes_customer
 from commerce_api.catalog import routes_admin as catalog_admin
@@ -65,6 +66,9 @@ def build_app(*, expose_docs: bool, lifespan: Lifespan | None = None) -> FastAPI
     app.include_router(marketing_routes.newsletter_router)
     app.include_router(content_routes.admin)
     app.include_router(content_routes.storefront)
+    app.include_router(account_routes.account)
+    app.include_router(account_routes.public)
+    app.include_router(account_routes.admin)
     register_error_handlers(app)
     return app
 

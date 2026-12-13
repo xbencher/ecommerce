@@ -219,6 +219,16 @@ in the `extensions` schema.
 - Storefront changes appear within seconds through the revalidation webhook. If they don't,
   check the worker log for `worker.revalidate_rejected` or a delivery error.
 
+## Customer account
+
+- Sign in on the storefront and open **Your account**: orders, designs, addresses, wishlist,
+  reviews, and password and security.
+- The default delivery address fills in checkout, with totals already quoted for its state.
+- Reviews can only be written once an order with the piece is **Delivered**. Move a test
+  order to Delivered in the admin first. New and edited reviews wait under **Reviews** in the
+  admin (`reviews:moderate`: Super Admin, Store Manager, Marketing Manager) until someone
+  publishes them.
+
 ## Integration tests against live services
 
 The database tests **reset** their target, so it must be a dedicated database whose name ends

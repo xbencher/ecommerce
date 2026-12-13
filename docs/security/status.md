@@ -336,6 +336,20 @@ residual risks are listed explicitly.
 - Scans: pnpm audit, pip-audit, Semgrep, gitleaks (history and changed files) and Trivy (images
   and config) pass. ZAP and Schemathesis findings are in the risk table below.
 
+## CP-10 — verified controls
+
+- Account routes need a signed-in customer and are limited per account (reads 300/min, writes
+  60/min, reviews 20/hour). Another customer's address or review is a 404 (integration-tested).
+- Saved addresses are validated by the checkout's address model. Address changes are audited
+  without the address itself.
+- Reviews (integration-tested):
+  - only after delivery, once per piece;
+  - abuse-filtered before storing;
+  - public only after a moderator approves (`reviews:moderate`);
+  - edits go back to moderation, and stale decisions get 409;
+  - the public list shows first name and last initial only.
+- The product page wishlist button and checkout prefill are per visitor and never cached.
+
 ## Open risks (owner checkpoint)
 
 | Risk                                                                                                                                                                                                                                                                                                                           | Mitigation                                                                    | CP      |
@@ -390,4 +404,7 @@ residual risks are listed explicitly.
 | Banner, collection and content changes reach the storefront through the revalidation webhook; if it fails, pages stay stale until the cache life (1 h) ends                                                                                                                                                                    | webhook failures are logged by the worker; alert on them                      | CP-11   |
 | ZAP baseline gate (every rule escalated to FAIL, ADR 0006) fails on detections present since CP-3–CP-6: 10111/10112 (login form, CSRF cookie found), 10031 (form values reflected; React escapes), 10019 (empty redirect/404 bodies), 90003 (SRI on image preloads, where SRI does not apply). No remote CI has run since CP-0 | owner decision: classify these in ADR 0006, or fix 10019                      | CP-11   |
 | Schemathesis (not run since CP-0) reports contract drift across the API: framework 400/422 bodies are `{"detail": …}` while the schema documents `{code, detail}` for every error; some statuses (400, 401) and `Allow` headers are undocumented                                                                               | one error contract for framework errors, documented statuses; then gate in CI | CP-11   |
+| Guest orders are not attached to an account later created with the same email                                                                                                                                                                                                                                                  | attach after email verification                                               | —       |
+| The review rating bars use an inline `style` (width); counts toward the `style-src-attr` CSP decision                                                                                                                                                                                                                          | decide with CSP design                                                        | CP-11   |
+| Product pages show only the ten most recent reviews                                                                                                                                                                                                                                                                            | paged review list if volume grows                                             | —       |
 | Backups/restore not yet scripted                                                                                                                                                                                                                                                                                               | encrypted pg backups + restore drill                                          | CP-12   |

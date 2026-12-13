@@ -23,6 +23,7 @@ const SECTIONS: readonly Section[] = [
   { href: "/customers", label: "Customers", permission: "customers:read" },
   { href: "/marketing", label: "Marketing", permission: null },
   { href: "/content", label: "Content", permission: null },
+  { href: "/reviews", label: "Reviews", permission: "reviews:moderate" },
   { href: "/settings", label: "Settings", permission: "settings:read" },
   { href: "/staff", label: "Staff", permission: "admin_users:read" },
   { href: "/audit", label: "Audit log", permission: "audit_log:read" },

@@ -44,6 +44,18 @@ function text(form: FormData, name: string): string {
   return typeof value === "string" ? value : "";
 }
 
+/** A saved address to start the form with (the customer's default delivery address). */
+export interface CheckoutAddress {
+  readonly full_name: string;
+  readonly phone: string;
+  readonly line1: string;
+  readonly line2: string;
+  readonly landmark: string;
+  readonly city: string;
+  readonly postal_code: string;
+  readonly state_code: string;
+}
+
 export interface CheckoutFormProps {
   readonly bag: Bag;
   readonly totals: SummaryTotals;
@@ -51,6 +63,8 @@ export interface CheckoutFormProps {
   readonly siteKey: string;
   readonly email: string;
   readonly name: string;
+  /** Totals above are already quoted for this address's state. */
+  readonly address: CheckoutAddress | null;
   /** Delivery states, from the server (kept out of the JavaScript bundle). */
   readonly states: readonly { readonly value: string; readonly label: string }[];
 }
@@ -59,7 +73,7 @@ export function CheckoutForm(props: CheckoutFormProps): ReactNode {
   const { bag, csrf, siteKey } = props;
   const router = useRouter();
   const [totals, setTotals] = useState(props.totals);
-  const [stateCode, setStateCode] = useState("");
+  const [stateCode, setStateCode] = useState(props.address?.state_code ?? "");
   const [problem, setProblem] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -176,6 +190,7 @@ export function CheckoutForm(props: CheckoutFormProps): ReactNode {
             hint="10 digits. For delivery updates only."
             pattern="(\+91)?[6-9][0-9]{9}"
             required
+            defaultValue={props.address?.phone ?? ""}
           />
         </fieldset>
         <fieldset className="flex flex-col gap-5">
@@ -184,7 +199,7 @@ export function CheckoutForm(props: CheckoutFormProps): ReactNode {
             label="Full name"
             name="full_name"
             autoComplete="name"
-            defaultValue={props.name}
+            defaultValue={props.address?.full_name ?? props.name}
             required
             maxLength={120}
           />
@@ -194,14 +209,21 @@ export function CheckoutForm(props: CheckoutFormProps): ReactNode {
             autoComplete="address-line1"
             required
             maxLength={200}
+            defaultValue={props.address?.line1 ?? ""}
           />
           <Input
             label="Apartment, suite, floor (optional)"
             name="line2"
             autoComplete="address-line2"
             maxLength={200}
+            defaultValue={props.address?.line2 ?? ""}
           />
-          <Input label="Landmark (optional)" name="landmark" maxLength={120} />
+          <Input
+            label="Landmark (optional)"
+            name="landmark"
+            maxLength={120}
+            defaultValue={props.address?.landmark ?? ""}
+          />
           <div className="grid gap-5 sm:grid-cols-2">
             <Input
               label="City"
@@ -209,6 +231,7 @@ export function CheckoutForm(props: CheckoutFormProps): ReactNode {
               autoComplete="address-level2"
               required
               maxLength={100}
+              defaultValue={props.address?.city ?? ""}
             />
             <Input
               label="PIN code"
@@ -217,6 +240,7 @@ export function CheckoutForm(props: CheckoutFormProps): ReactNode {
               inputMode="numeric"
               pattern="[1-9][0-9]{5}"
               required
+              defaultValue={props.address?.postal_code ?? ""}
             />
           </div>
           <Select

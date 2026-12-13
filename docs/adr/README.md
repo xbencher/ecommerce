@@ -19,3 +19,4 @@
 | [0015](0015-scanner-suppression-policy.md)       | Scanner suppressions: one owner-approved Semgrep exception (HIBP SHA-1) and the rule for more                       | Accepted |
 | [0016](0016-order-operations.md)                 | Orders: state machine, frozen-spec proofs, gapless GST invoices, four-eyes refunds, email outbox                    | Accepted |
 | [0017](0017-admin-modules.md)                    | Admin: invitation-only staff, guarded roles, versioned settings, Markdown-as-nodes content, signed newsletter links | Accepted |
+| [0018](0018-customer-account.md)                 | Account: order history, checkout-valid saved addresses, wishlist, verified and moderated reviews                    | Accepted |

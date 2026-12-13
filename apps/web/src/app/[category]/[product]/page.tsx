@@ -9,7 +9,9 @@ import { Suspense, type ReactNode } from "react";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { JsonLd } from "@/components/json-ld";
 import { ProductGrid } from "@/components/product-grid";
+import { ProductReviews } from "@/components/product-reviews";
 import { RichText } from "@/components/rich-text";
+import { WishlistButton } from "@/components/wishlist-button";
 import { env } from "@/env";
 import { authConfig } from "@/lib/auth";
 import { getProductPage, getRedirect, type ProductPage } from "@/lib/catalog";
@@ -205,6 +207,12 @@ export default async function ProductRoute(props: ProductProps): Promise<ReactNo
               )}
             </p>
             <p className="text-sm text-fg-muted">Inclusive of all taxes.</p>
+            {page.rating === null ? null : (
+              <a href="#reviews" className="text-sm">
+                {page.rating.average.toFixed(1)} out of 5 · {page.rating.count}{" "}
+                {page.rating.count === 1 ? "review" : "reviews"}
+              </a>
+            )}
           </header>
           {groups.length === 0 ? null : (
             <dl className="flex flex-col gap-4">
@@ -257,6 +265,7 @@ export default async function ProductRoute(props: ProductProps): Promise<ReactNo
               Personalise this piece
             </Link>
           ) : null}
+          <WishlistButton productId={page.id} path={page.path} />
           <div>
             {page.description.length === 0 ? null : (
               <section aria-labelledby="description" className="flex flex-col gap-4 pb-8">
@@ -291,6 +300,7 @@ export default async function ProductRoute(props: ProductProps): Promise<ReactNo
           </div>
         </div>
       </div>
+      <ProductReviews productId={page.id} />
       {page.related.length === 0 ? null : (
         <section aria-labelledby="related" className="flex flex-col gap-8">
           <h2 id="related" className="text-3xl">

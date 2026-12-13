@@ -12,7 +12,7 @@ import { TwoFactorSettings } from "./two-factor-settings.tsx";
 export const metadata: Metadata = { title: "Password & security", robots: { index: false } };
 
 export default async function SecurityPage(): Promise<ReactNode> {
-  const customer = await currentCustomer();
+  const customer = await currentCustomer("/account/security");
   const csrf = await csrfToken(authConfig);
   return (
     <main id="main" className="mx-auto flex max-w-2xl flex-col gap-12 px-6 py-16">
