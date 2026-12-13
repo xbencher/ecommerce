@@ -30,3 +30,9 @@ reports/
 next.config.compiled.js
 .schemathesis/
 .hypothesis/
+
+# Playwright output
+e2e/test-results/
+e2e/report/
+# Backups hold customer personal data: never in the repository
+backups/

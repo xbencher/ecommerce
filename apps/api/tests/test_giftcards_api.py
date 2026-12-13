@@ -405,3 +405,36 @@ async def test_the_card_ledger_is_append_only(api: httpx2.AsyncClient, engine: A
     async with engine.connect() as conn:
         with pytest.raises(DBAPIError):
             await conn.execute(text("UPDATE gift_cards SET balance_minor = initial_minor + 1"))
+
+
+async def test_a_card_paid_order_needs_no_payment_provider(
+    settings: Settings, engine: AsyncEngine
+) -> None:
+    # No Razorpay keys: an order the card pays for in full is still placed and paid, while an
+    # order that leaves anything to pay is refused before it exists (so no stock is held).
+    unconfigured = settings.model_copy(
+        update={
+            "RAZORPAY_KEY_ID": None,
+            "RAZORPAY_KEY_SECRET": None,
+            "RAZORPAY_WEBHOOK_SECRET": None,
+        }
+    )
+    async with Running(unconfigured, Overrides(storage=MemoryStorage())) as client:
+        marketing = await admin(client, engine, "marketing_manager")
+        small = await issue(marketing, 1_000)
+        large = await issue(marketing, 1_000_000)
+        piece = await stocked_piece(engine)
+        me = shopper(client)
+        await add(me, piece)
+
+        await with_card(me, str(small["code"]))
+        partial = checkout_body(BAG_TOTAL, expected_amount_due_minor=BAG_TOTAL - 1_000)
+        refused = await me.error("POST", "/checkout", 503, json=partial, headers=key())
+        assert refused == "payments_unavailable"
+        assert (await card_row(engine, obj(small["card"])["id"])).balance_minor == 1_000
+
+        await with_card(me, str(large["code"]))
+        body = checkout_body(BAG_TOTAL, expected_amount_due_minor=0)
+        session = await me.json("POST", "/checkout", 201, json=body, headers=key())
+        assert session["payment"] is None
+        assert (await order_row(engine, session["order_id"])).status is OrderStatus.PAID

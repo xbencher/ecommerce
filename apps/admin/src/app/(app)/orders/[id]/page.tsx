@@ -8,6 +8,7 @@ import { ActionForm } from "@/components/action-form";
 import { PageHeader, Section } from "@/components/page-header";
 import { adminApi, can, must, requirePermission, type Schemas } from "@/lib/admin-api";
 import { authConfig } from "@/lib/auth";
+import { totalRows } from "@/lib/order-totals";
 import {
   MOVE_LABEL,
   ORDER_STATUS,
@@ -69,32 +70,15 @@ function Address({
 }
 
 function Totals({ order }: { readonly order: Order }): ReactNode {
-  const rows: [string, number][] = [
-    ["Subtotal", order.subtotal_minor],
-    ["Discount", -order.discount_minor],
-    ["Shipping", order.shipping_minor],
-    ["Gift wrap", order.gift_wrap_minor],
-    ["Total (incl. GST)", order.total_minor],
-    ...(order.gift_card_minor > 0
-      ? ([
-          ["Paid by gift card", -order.gift_card_minor],
-          ["Paid by card / UPI", order.total_minor - order.gift_card_minor],
-        ] satisfies [string, number][])
-      : []),
-  ];
-  const tax: [string, number][] =
-    order.igst_minor > 0
-      ? [["IGST", order.igst_minor]]
-      : [
-          ["CGST", order.cgst_minor],
-          ["SGST", order.sgst_minor],
-        ];
   return (
     <dl className="grid grid-cols-[1fr_auto] gap-x-6 gap-y-1">
-      {[...rows, ...tax].map(([label, value]) => (
+      {totalRows(order).map(({ label, amountMinor, deducted }) => (
         <div key={label} className="contents">
           <dt className="text-fg-muted">{label}</dt>
-          <dd className="text-right tabular-nums">{rupees(value, order.currency)}</dd>
+          <dd className="text-right tabular-nums">
+            {deducted ? "−" : ""}
+            {rupees(amountMinor, order.currency)}
+          </dd>
         </div>
       ))}
     </dl>

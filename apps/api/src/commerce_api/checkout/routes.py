@@ -244,12 +244,11 @@ async def checkout_quote(
     return CheckoutQuoteOut(cart=cart_out(priced, code), place_of_supply=body.state_code)
 
 
-async def _session(
-    db: Db, resources: Resources, gateway: PaymentGateway, order: Order
-) -> CheckoutOut:
+async def _session(db: Db, resources: Resources, order: Order) -> CheckoutOut:
     if amount_due(order) == 0:
         # A gift card paid for all of it: the order is already paid.
         return CheckoutOut(order_id=order.id, order_number=order.number, payment=None)
+    gateway = _gateway(resources)
     payment = await payment_for(db, gateway, order)
     name = order.shipping_address.get("full_name")
     return CheckoutOut(
@@ -284,7 +283,18 @@ async def checkout(
     resources: Res,
     idempotency_key: Annotated[IdempotencyKey, Header(alias="Idempotency-Key")],
 ) -> CheckoutOut:
-    gateway = _gateway(resources)
+    if resources.payments is None:
+        # Without a payment provider only an order a gift card pays for in full can be placed;
+        # refusing the rest here keeps unpayable orders (and their reserved stock) from existing.
+        priced, _ = await _priced(
+            db,
+            resources,
+            caller.owner,
+            place_of_supply=body.shipping_address.state_code,
+            email=body.email,
+        )
+        if priced.amount_due_minor > 0:
+            raise PAYMENTS_UNAVAILABLE.error()
     passed = await verify_turnstile(
         resources.http,
         secret=resources.settings.TURNSTILE_SECRET_KEY.get_secret_value(),
@@ -300,7 +310,7 @@ async def checkout(
     )
     order = await place_order(db, context, body, idempotency_key)
     await bag.forget_summary(resources.redis, caller.owner)
-    return await _session(db, resources, gateway, order)
+    return await _session(db, resources, order)
 
 
 @router.post(
@@ -310,12 +320,11 @@ async def checkout(
     summary="Reopen the payment of an unpaid order (after a failed or abandoned attempt)",
 )
 async def reopen_payment(order_id: OrderId, owner: Payer, db: Db, resources: Res) -> CheckoutOut:
-    gateway = _gateway(resources)
     order = await owned_order(db, owner, order_id)
     if amount_due(order) == 0:
         # Paid in full by gift card when it was placed: nothing to reopen.
         raise ORDER_CLOSED.error()
-    return await _session(db, resources, gateway, order)
+    return await _session(db, resources, order)
 
 
 async def _order(db: Db, order: Order) -> OrderOut:

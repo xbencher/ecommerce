@@ -278,6 +278,21 @@ TEST_REDIS_URL="redis://app:$REDIS_PASSWORD@127.0.0.1:6379/1" uv run pytest --co
 
 Rotating secrets, answering alerts and the retention sweeps are in
 [operations.md](operations.md).
+Backups and the restore drill are in [backup-restore.md](backup-restore.md); going live and
+later releases in [production-deploy.md](production-deploy.md).
+
+## Browser journeys (Playwright)
+
+With the stack up and seeded, run the end-to-end journey (admin, customisation, purchase):
+
+```sh
+pnpm --filter @repo/e2e exec playwright install chromium   # once
+pnpm --filter @repo/e2e e2e
+```
+
+It creates its own admin and gift card, so it can run against any local or CI stack.
+`E2E_STOREFRONT_URL`, `E2E_ADMIN_URL` and `E2E_COMPOSE` override the defaults. The HTML report
+is written to `e2e/report/`.
 
 ## Security scans locally
 

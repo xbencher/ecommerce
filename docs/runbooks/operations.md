@@ -60,13 +60,12 @@ The worker signs catalog-change webhooks to the storefront with this secret.
 
 ### Set up the monitor
 
-1. Set `ALERTS_TOKEN` in `.env` (`openssl rand -hex 32`) and restart the API.
-2. Point an uptime monitor (Cloudflare health checks, UptimeRobot or similar) at
-   `https://<api host>/health/alerts`, with the header `Authorization: Bearer <ALERTS_TOKEN>`.
-3. Have it page on any status other than 200, checking every minute.
+The API is not reachable from the internet, so the monitor is a heartbeat: a host timer runs
+`infra/scripts/alert-heartbeat.sh` every minute, and it pings the monitor only while nothing
+is firing. Setup is in `production-deploy.md`, "Alerts".
 
-Without a token the endpoint answers 404 and alerts appear only in the logs, as `alert.firing`
-and `alert.resolved` events.
+Without `ALERTS_TOKEN` the endpoint answers 404, the heartbeat is withheld, and alerts appear
+only in the logs, as `alert.firing` and `alert.resolved` events.
 
 ### What each alert means
 
