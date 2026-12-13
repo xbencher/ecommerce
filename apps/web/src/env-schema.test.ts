@@ -61,6 +61,26 @@ describe("parseRuntimeSecrets", () => {
     expect(() => parseRuntimeSecrets({ REVALIDATE_SECRET: "short" })).toThrow(/REVALIDATE_SECRET/);
   });
 
+  it("takes an optional previous secret during a rotation", () => {
+    const current = "r".repeat(40);
+    expect(
+      parseRuntimeSecrets({ REVALIDATE_SECRET: current, REVALIDATE_SECRET_PREVIOUS: "" })
+        .REVALIDATE_SECRET_PREVIOUS,
+    ).toBeUndefined();
+    expect(
+      parseRuntimeSecrets({
+        REVALIDATE_SECRET: current,
+        REVALIDATE_SECRET_PREVIOUS: "p".repeat(40),
+      }).REVALIDATE_SECRET_PREVIOUS,
+    ).toBe("p".repeat(40));
+    expect(() =>
+      parseRuntimeSecrets({ REVALIDATE_SECRET: current, REVALIDATE_SECRET_PREVIOUS: current }),
+    ).toThrow(/must differ/);
+    expect(() =>
+      parseRuntimeSecrets({ REVALIDATE_SECRET: current, REVALIDATE_SECRET_PREVIOUS: "short" }),
+    ).toThrow(/REVALIDATE_SECRET_PREVIOUS/);
+  });
+
   it("is not needed by the build-time configuration", () => {
     expect(() => parseServerEnv(valid)).not.toThrow();
     expect(() => parseRuntimeSecrets({})).toThrow(/REVALIDATE_SECRET/);

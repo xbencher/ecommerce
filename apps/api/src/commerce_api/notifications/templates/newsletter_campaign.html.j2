@@ -1,0 +1,8 @@
+{% extends "layout.html.j2" %}
+{% block body %}
+<h1 style="font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:24px;margin:0 0 12px;">{{ c.subject }}</h1>
+{% for paragraph in c.paragraphs %}
+<p>{{ paragraph }}</p>
+{% endfor %}
+<p style="color:#5E554D;font-size:13px;margin-top:24px;">You receive this because you subscribed to {{ links.brand }} news.{% if links.unsubscribe %} <a href="{{ links.unsubscribe }}" style="color:#5E554D;">Unsubscribe</a> at any time.{% else %} (Test send: subscribers see an unsubscribe link here.){% endif %}</p>
+{% endblock %}

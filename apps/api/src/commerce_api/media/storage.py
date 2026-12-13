@@ -3,7 +3,9 @@
 boto3 is synchronous; calls run in a worker thread so the event loop never blocks.
 """
 
+from collections.abc import AsyncIterator
 from dataclasses import dataclass
+from datetime import datetime
 from functools import partial
 from typing import TYPE_CHECKING, Final, Protocol
 
@@ -186,6 +188,13 @@ class S3Bucket:
             body.close()
 
     async def put(self, key: str, body: bytes, content_type: str) -> None:
+        await self._put(key, body, content_type, PRIVATE_CACHE)
+
+    async def put_public(self, key: str, body: bytes, content_type: str) -> None:
+        """For the public catalog bucket: the key never changes content, so cache forever."""
+        await self._put(key, body, content_type, IMMUTABLE_CACHE)
+
+    async def _put(self, key: str, body: bytes, content_type: str, cache: str) -> None:
         await anyio.to_thread.run_sync(
             partial(
                 self.client.put_object,
@@ -193,9 +202,31 @@ class S3Bucket:
                 Key=key,
                 Body=body,
                 ContentType=content_type,
-                CacheControl=PRIVATE_CACHE,
+                CacheControl=cache,
             )
         )
+
+    async def delete(self, key: str) -> None:
+        await anyio.to_thread.run_sync(
+            partial(self.client.delete_object, Bucket=self.bucket, Key=key)
+        )
+
+    async def pages(self, prefix: str, before: datetime) -> AsyncIterator[list[str]]:
+        """Keys under `prefix` last written before `before`, one listing page at a time."""
+        token: str | None = None
+        while True:
+            listing = partial(self.client.list_objects_v2, Bucket=self.bucket, Prefix=prefix)
+            if token is not None:
+                listing = partial(listing, ContinuationToken=token)
+            page = await anyio.to_thread.run_sync(listing)
+            yield [
+                item["Key"]
+                for item in page.get("Contents", [])
+                if "Key" in item and "LastModified" in item and item["LastModified"] < before
+            ]
+            token = page.get("NextContinuationToken")
+            if not page.get("IsTruncated") or token is None:
+                return
 
 
 def s3_private_storage(settings: Settings) -> S3PrivateStorage:

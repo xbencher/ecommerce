@@ -1,0 +1,14 @@
+{% extends "layout.txt.j2" %}
+{% block body %}
+A gift card for you.
+
+{% if c.recipient_name %}{{ c.recipient_name }}, you{% else %}You{% endif %} have a {{ c.amount_minor | money(c.currency) }} gift card for {{ links.brand }}.
+{% if c.message %}
+"{{ c.message }}"
+{% endif %}
+Your code: {{ c.code }}
+
+Enter it in your bag at checkout. It can be used over several orders until {{ c.expires_on.day }} {{ c.expires_on.strftime("%B %Y") }}. Keep this email private: anyone with the code can spend the card.
+
+Shop now: {{ links.action }}
+{% endblock %}

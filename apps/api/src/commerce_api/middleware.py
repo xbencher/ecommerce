@@ -1,6 +1,7 @@
 import re
 import time
 import uuid
+from collections.abc import Awaitable, Callable
 
 import structlog
 from starlette.datastructures import Headers, MutableHeaders
@@ -11,6 +12,7 @@ from commerce_api.errors import INTERNAL_ERROR, error_response
 log = structlog.get_logger("commerce_api.access")
 
 _REQUEST_ID_HEADER = "x-request-id"
+_SERVER_ERROR = 500
 _VALID_REQUEST_ID = re.compile(r"^[A-Za-z0-9-]{8,64}$")
 
 SECURITY_HEADERS: dict[str, str] = {
@@ -39,9 +41,17 @@ class RequestContextMiddleware:
     outside every middleware, so its 500s would otherwise leave without these headers.
     """
 
-    def __init__(self, app: ASGIApp, *, enable_hsts: bool) -> None:
+    def __init__(
+        self,
+        app: ASGIApp,
+        *,
+        enable_hsts: bool,
+        on_server_error: Callable[[Scope], Awaitable[None]] | None = None,
+    ) -> None:
         self._app = app
         self._enable_hsts = enable_hsts
+        # Counts 5xx answers for alerting; must never raise.
+        self._on_server_error = on_server_error
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http":
@@ -89,3 +99,5 @@ class RequestContextMiddleware:
                 duration_ms=round((time.perf_counter() - started) * 1000, 2),
             )
             structlog.contextvars.clear_contextvars()
+            if status_code >= _SERVER_ERROR and self._on_server_error is not None:
+                await self._on_server_error(scope)

@@ -34,6 +34,7 @@ from commerce_api.orders.documents import invoice_filename, invoice_for
 from commerce_api.orders.operations import Actor, Change, Dispatch
 from commerce_api.orders.problems import (
     FILE_NOT_READY,
+    FILE_PURGED,
     ORDER_NOT_FOUND,
     REFUND_NOT_FOUND,
     REVIEW_NOT_FOUND,
@@ -251,7 +252,7 @@ async def redraw_design(
 @router.post(
     "/designs/{review_id}/print-file",
     tags=_DESIGNS,
-    responses=ERRORS,
+    responses={**ERRORS, status.HTTP_410_GONE: ERROR},
     summary="A short-lived download link for the print-ready bundle (audited)",
 )
 async def print_file(review_id: uuid.UUID, ctx: OrdersExport) -> FileLinkOut:
@@ -266,6 +267,8 @@ async def print_file(review_id: uuid.UUID, ctx: OrdersExport) -> FileLinkOut:
     if found is None:
         raise REVIEW_NOT_FOUND.error()
     review, number, sku = found
+    if review.print_file_purged_at is not None:
+        raise FILE_PURGED.error()
     if review.print_file_key is None:
         raise FILE_NOT_READY.error()
     record(

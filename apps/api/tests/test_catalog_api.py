@@ -10,16 +10,19 @@ from typing import TypedDict, Unpack
 
 import httpx2
 import pytest
+from botocore.exceptions import ClientError
 from redis.asyncio import Redis
 from sqlalchemy import insert, select, update
-from sqlalchemy.ext.asyncio import AsyncEngine
+from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker
 
 from commerce_api.authz.permissions import PERMISSION_KEYS
 from commerce_api.catalog.cache import REVALIDATE_JOB
+from commerce_api.catalog.cards import backfill_cards
 from commerce_api.db.models import (
     AuditLog,
     Permission,
     Product,
+    ProductMedia,
     Review,
     Role,
     RolePermission,
@@ -866,6 +869,80 @@ async def test_seo_overrides(api: httpx2.AsyncClient, engine: AsyncEngine) -> No
     assert page.json()["seo"]["meta_title"] == "Silk carré"
     cleared = await admin.json("PUT", path, json={})
     assert cleared["meta_title"] is None
+
+
+@dataclass
+class MemoryMedia:
+    """The worker's view of the media bucket, over the test storage's objects."""
+
+    objects: dict[str, tuple[bytes, str]]
+
+    async def get(self, key: str, max_bytes: int) -> bytes:
+        if key not in self.objects:
+            # What S3 answers (a photo left by another test lives in another store).
+            raise ClientError({"Error": {"Code": "NoSuchKey", "Message": key}}, "GetObject")
+        body = self.objects[key][0]
+        assert len(body) <= max_bytes
+        return body
+
+    async def put_public(self, key: str, body: bytes, content_type: str) -> None:
+        self.objects[key] = (body, content_type)
+
+
+async def test_webp_photos_get_a_jpeg_share_card(
+    api: httpx2.AsyncClient, engine: AsyncEngine, storage: MemoryStorage
+) -> None:
+    admin = await _admin(api, engine, "store_manager")
+    fx = await _fixture(admin)
+    product = await _publish(admin, await _publishable(admin, fx))
+    page_path = f"/catalog/products/{fx.category['slug']}/{product['slug']}"
+    first = (await api.get(page_path)).json()
+    # A PNG photo is used as it is.
+    assert first["card_image_url"] == first["images"][0]["url"]
+
+    media_path = f"/products/{product['id']}/media"
+    added = await admin.items(
+        "POST",
+        media_path,
+        201,
+        params={"alt_text": "Detail"},
+        content=image_bytes(1600, 900, fmt="WEBP"),
+        headers={**admin.headers, "Content-Type": "image/webp"},
+    )
+    webp = added[-1]
+    cards = [k for k in storage.objects if k.endswith("-card.jpg")]
+    assert len(cards) == 1
+    assert storage.objects[cards[0]][1] == "image/jpeg"
+    await admin.json(
+        "PUT", f"/products/{product['id']}/seo", json={"og_image_media_id": webp["id"]}
+    )
+    chosen = (await api.get(page_path)).json()
+    assert chosen["card_image_url"] == f"https://media.test/{cards[0]}"
+
+    # A photo uploaded before copies existed gets one from the worker.
+    async with engine.begin() as conn:
+        await conn.execute(
+            update(ProductMedia).where(ProductMedia.id == webp["id"]).values(card_key=None)
+        )
+    del storage.objects[cards[0]]
+    sessions = async_sessionmaker(engine, expire_on_commit=False)
+    tags: set[str] = set()
+    for _ in range(20):
+        async with sessions() as db:
+            tags |= await backfill_cards(db, MemoryMedia(storage.objects))
+        if f"product:{product['id']}" in tags:
+            break
+    assert f"product:{product['id']}" in tags
+    async with engine.connect() as conn:
+        card_key = await conn.scalar(
+            select(ProductMedia.card_key).where(ProductMedia.id == webp["id"])
+        )
+    assert card_key is not None
+    assert card_key in storage.objects
+
+    # Deleting the photo removes its copy too.
+    await admin.items("DELETE", f"{media_path}/{webp['id']}", 200)
+    assert card_key not in storage.objects
 
 
 # ================================================================ storefront listing, search

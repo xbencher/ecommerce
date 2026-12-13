@@ -193,6 +193,7 @@ services:
       # The web container: its catalog reads without a shopper IP are page-cache fills.
       STOREFRONT_IPS: 172.31.250.10
       TOTP_ENCRYPTION_KEY: ${TOTP_ENCRYPTION_KEY:?set TOTP_ENCRYPTION_KEY in .env}
+      TOTP_ENCRYPTION_KEY_PREVIOUS: ${TOTP_ENCRYPTION_KEY_PREVIOUS:-}
       TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:?set TURNSTILE_SECRET_KEY in .env}
       PASSWORD_BREACH_CHECK: ${PASSWORD_BREACH_CHECK:-true}
       ADMIN_IP_ALLOWLIST: ${ADMIN_IP_ALLOWLIST:-}
@@ -216,6 +217,7 @@ services:
       RAZORPAY_WEBHOOK_SECRET: ${RAZORPAY_WEBHOOK_SECRET:-}
       # Order links in emails (ADR 0016); the worker signs with the same key.
       ORDER_LINK_SECRET: ${ORDER_LINK_SECRET:?set ORDER_LINK_SECRET in .env}
+      ALERTS_TOKEN: ${ALERTS_TOKEN:-}
     tmpfs: [/tmp]
     networks: [backend, edge, media, scan]
     ports: ["127.0.0.1:8000:8000"]
@@ -315,6 +317,7 @@ services:
       API_INTERNAL_URL: http://api:8000
       TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY}
       REVALIDATE_SECRET: ${REVALIDATE_SECRET:?set REVALIDATE_SECRET in .env}
+      REVALIDATE_SECRET_PREVIOUS: ${REVALIDATE_SECRET_PREVIOUS:-}
       # Image hosts the browser loads from, for the Content-Security-Policy (ADR 0019).
       MEDIA_PUBLIC_BASE_URL: ${MEDIA_PUBLIC_BASE_URL:-http://localhost:8333/catalog-media}
       S3_PRESIGN_ENDPOINT_URL: ${S3_PRESIGN_ENDPOINT_URL:-http://localhost:8333}

@@ -103,7 +103,7 @@ async def test_downgrade_removes_everything_and_upgrade_restores_it(
         )
     await asyncio.to_thread(command.upgrade, migrator_config, "head")
     async with migrator_engine.connect() as conn:
-        assert await _scalar(conn, count_sql) == 56
+        assert await _scalar(conn, count_sql) == 61
 
 
 async def test_schema_matches_models(migrator_config: Config) -> None:

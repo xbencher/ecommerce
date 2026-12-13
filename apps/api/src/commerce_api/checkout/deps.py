@@ -21,6 +21,9 @@ CHECKOUT_PER_OWNER: Final = Limit("checkout", 10, 600)
 CHECKOUT_PER_IP: Final = Limit("checkout-ip", 30, 600)
 PAYMENT_PER_OWNER: Final = Limit("checkout-payment", 30, 60)
 WEBHOOK_PER_IP: Final = Limit("payment-webhook-ip", 600, 60)
+# Gift card codes are 80 random bits, so guessing is hopeless; the limit keeps it that way.
+GIFT_CARD_PER_OWNER: Final = Limit("gift-card", 10, 600)
+GIFT_CARD_PER_IP: Final = Limit("gift-card-ip", 30, 600)
 
 
 async def webhook_limit(meta: Meta, resources: Res) -> None:
@@ -31,6 +34,7 @@ CartReader = Annotated[Owner, Depends(limited_owner(CART_READ))]
 CartWriter = Annotated[Owner, Depends(limited_owner(CART_WRITE))]
 Shopper = Annotated[Owner, Depends(limited_owner(CHECKOUT_PER_OWNER, CHECKOUT_PER_IP))]
 Payer = Annotated[Owner, Depends(limited_owner(PAYMENT_PER_OWNER))]
+GiftCardEntrant = Annotated[Owner, Depends(limited_owner(GIFT_CARD_PER_OWNER, GIFT_CARD_PER_IP))]
 
 
 @dataclass(frozen=True, slots=True)

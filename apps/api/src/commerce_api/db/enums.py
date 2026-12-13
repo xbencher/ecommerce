@@ -85,6 +85,29 @@ class OrderStatus(StrEnum):
     REFUNDED = "refunded"
 
 
+class GiftCardStatus(StrEnum):
+    ACTIVE = "active"
+    DISABLED = "disabled"
+
+
+class GiftCardEntryKind(StrEnum):
+    """Ledger entries: issued (+), redeemed by an order (-), released when that order was
+    cancelled unpaid (+), restored by a refund to the card (+)."""
+
+    ISSUED = "issued"
+    REDEEMED = "redeemed"
+    RELEASED = "released"
+    RESTORED = "restored"
+
+
+class GiftCardRestoreStatus(StrEnum):
+    """A refund to a card: asked by one admin, decided by another (four eyes)."""
+
+    REQUESTED = "requested"
+    APPROVED = "approved"
+    REJECTED = "rejected"
+
+
 class PaymentProvider(StrEnum):
     RAZORPAY = "razorpay"
     STRIPE = "stripe"
@@ -196,3 +219,20 @@ class SubscriberStatus(StrEnum):
     PENDING = "pending"
     SUBSCRIBED = "subscribed"
     UNSUBSCRIBED = "unsubscribed"
+
+
+class CampaignStatus(StrEnum):
+    """Draft (editable), sending (being queued and delivered), sent, or cancelled mid-send."""
+
+    DRAFT = "draft"
+    SENDING = "sending"
+    SENT = "sent"
+    CANCELLED = "cancelled"
+
+
+class SuppressionReason(StrEnum):
+    """Why marketing email no longer goes to an address."""
+
+    BOUNCE = "bounce"
+    COMPLAINT = "complaint"
+    MANUAL = "manual"

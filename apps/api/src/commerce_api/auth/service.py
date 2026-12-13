@@ -218,14 +218,18 @@ class AuthService:
     async def _check_code(self, user: User, code: str) -> bool:
         if user.totp_secret_encrypted is None:
             return False
+        keys = self._res.settings.totp_keys
         try:
-            secret = totp.decrypt_secret(
-                self._res.settings.totp_key, user.id, user.totp_secret_encrypted
-            )
+            opened = totp.decrypt_secret(keys, user.id, user.totp_secret_encrypted)
         except totp.TotpSecretError:
             log.exception("security.totp_secret_undecryptable", user_id=str(user.id))
             return False
-        return await totp.verify_code(self._res.redis, user.id, secret, code)
+        if not await totp.verify_code(self._res.redis, user.id, opened.secret, code):
+            return False
+        if opened.stale:
+            # Mid-rotation: move this secret onto the current key; the caller commits.
+            user.totp_secret_encrypted = totp.encrypt_secret(keys.current, user.id, opened.secret)
+        return True
 
     async def complete_totp_login(
         self, realm: AuthRealm, pending_token: str, code: str
@@ -272,7 +276,7 @@ class AuthService:
         it has been verified, so an abandoned setup changes nothing."""
         secret = totp.new_secret()
         user.totp_secret_encrypted = totp.encrypt_secret(
-            self._res.settings.totp_key, user.id, secret
+            self._res.settings.totp_keys.current, user.id, secret
         )
         await self._db.commit()
         issuer = self._res.settings.BRAND_NAME + issuer_suffix

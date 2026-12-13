@@ -15,12 +15,15 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from commerce_api import audit
 from commerce_api.catalog.common import Ctx
 from commerce_api.catalog.problems import STALE
+from commerce_api.checkout.gst import STATES
 from commerce_api.checkout.store import (
     GIFT_WRAP_KEY,
     PAYMENT_WINDOW_KEY,
     SHIPPING_KEY,
+    SHIPPING_ZONES_KEY,
     STORE_STATE_KEY,
     ShippingRates,
+    ShippingZones,
 )
 from commerce_api.db.models import Setting
 from commerce_api.domain.json import JsonObject, JsonValue
@@ -28,6 +31,7 @@ from commerce_api.orders.invoices import LEGAL_ENTITY_KEY, LegalEntity
 from commerce_api.resources import Resources
 from commerce_api.store_settings.schemas import (
     CheckoutOptions,
+    GstState,
     Moderation,
     PaymentProviderStatus,
     Section,
@@ -45,6 +49,7 @@ _ALL_KEYS: Final = (
     LEGAL_ENTITY_KEY,
     STORE_STATE_KEY,
     SHIPPING_KEY,
+    SHIPPING_ZONES_KEY,
     GIFT_WRAP_KEY,
     PAYMENT_WINDOW_KEY,
     MODERATION_KEY,
@@ -117,9 +122,16 @@ async def read(ctx: Ctx) -> StoreSettings:
         contact=_section(StoreContact, value(CONTACT_KEY), rows, [CONTACT_KEY]),
         legal_entity=_section(LegalEntity, value(LEGAL_ENTITY_KEY), rows, [LEGAL_ENTITY_KEY]),
         shipping=_section(ShippingRates, value(SHIPPING_KEY), rows, [SHIPPING_KEY]),
+        shipping_zones=_section(
+            ShippingZones, value(SHIPPING_ZONES_KEY), rows, [SHIPPING_ZONES_KEY]
+        ),
         checkout=_section(CheckoutOptions, checkout, rows, checkout_keys),
         moderation=_section(Moderation, moderation, rows, [MODERATION_KEY]),
         payments=_payments(ctx.resources),
+        gst_states=[
+            GstState(code=code, name=name)
+            for code, name in sorted(STATES.items(), key=lambda state: state[1])
+        ],
     )
 
 
@@ -186,6 +198,10 @@ async def save_legal_entity(ctx: Ctx, value: LegalEntity, version: datetime | No
 
 async def save_shipping(ctx: Ctx, value: ShippingRates, version: datetime | None) -> None:
     await _save(ctx, "shipping", {SHIPPING_KEY: _json(value)}, version)
+
+
+async def save_shipping_zones(ctx: Ctx, value: ShippingZones, version: datetime | None) -> None:
+    await _save(ctx, "shipping_zones", {SHIPPING_ZONES_KEY: _json(value)}, version)
 
 
 async def save_checkout(ctx: Ctx, value: CheckoutOptions, version: datetime | None) -> None:

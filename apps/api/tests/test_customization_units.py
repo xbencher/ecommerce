@@ -25,7 +25,12 @@ from commerce_api.db.models import (
 from commerce_api.domain.customization import DesignSpec
 from commerce_api.domain.json import JsonArray, JsonObject
 from commerce_api.domain.moderation import is_blocked
-from commerce_api.media.images import ImageFormat, ProcessedImage, preview_rendition
+from commerce_api.media.images import (
+    ImageFormat,
+    ProcessedImage,
+    card_rendition,
+    preview_rendition,
+)
 from commerce_api.media.scanner import ClamdScanner, ScannerUnavailableError, Verdict, parse_reply
 from tests.conftest import PRODUCTION_ENV, make_settings
 from tests.support import EICAR
@@ -415,6 +420,23 @@ def test_preview_rendition_shrinks_and_keeps_transparency() -> None:
     assert preview.format is ImageFormat.PNG
     with Image.open(io.BytesIO(preview.data)) as image:
         assert image.mode == "RGBA"
+
+
+def test_card_rendition_is_a_flattened_jpeg_of_webp_only() -> None:
+    buffer = io.BytesIO()
+    Image.new("RGBA", (2400, 1200), (10, 20, 30, 0)).save(buffer, "WEBP", lossless=True)
+    webp = ProcessedImage(buffer.getvalue(), ImageFormat.WEBP, 2400, 1200)
+    card = card_rendition(webp)
+    assert card is not None
+    assert (card.format, card.width, card.height) == (ImageFormat.JPEG, 1200, 600)
+    with Image.open(io.BytesIO(card.data)) as image:
+        assert image.format == "JPEG"
+        assert image.mode == "RGB"
+        # Transparent pixels come out white, as the storefront shows them.
+        assert image.getpixel((600, 300)) == (255, 255, 255)
+    jpeg = io.BytesIO()
+    Image.new("RGB", (800, 600)).save(jpeg, "JPEG")
+    assert card_rendition(ProcessedImage(jpeg.getvalue(), ImageFormat.JPEG, 800, 600)) is None
 
 
 def test_uploads_bucket_must_be_separate_from_public_media() -> None:

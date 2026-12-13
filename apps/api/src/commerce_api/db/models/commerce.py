@@ -30,6 +30,9 @@ from commerce_api.db.base import (
 from commerce_api.db.enums import (
     CartStatus,
     DiscountType,
+    GiftCardEntryKind,
+    GiftCardRestoreStatus,
+    GiftCardStatus,
     OrderStatus,
     PaymentProvider,
     PaymentStatus,
@@ -72,6 +75,9 @@ class Cart(UUIDPrimaryKey, Timestamps, Base):
     coupon_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("coupons.id", ondelete="SET NULL"), index=True
     )
+    gift_card_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("gift_cards.id", ondelete="SET NULL"), index=True
+    )
     expires_at: Mapped[datetime]
 
 
@@ -98,6 +104,116 @@ class CartItem(UUIDPrimaryKey, Timestamps, Base):
     quantity: Mapped[int] = mapped_column(Integer)
     gift_wrap: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))
     gift_message: Mapped[str | None] = mapped_column(String(300))
+
+
+class GiftCard(UUIDPrimaryKey, Timestamps, Base):
+    """Store credit issued by the admin (ADR 0020). The code is shown once and only its
+    SHA-256 is kept; `balance_minor` changes only together with a `GiftCardEntry`."""
+
+    __tablename__ = "gift_cards"
+    __table_args__ = (
+        currency_code(),
+        CheckConstraint("octet_length(code_hash) = 32", name="code_hash_sha256"),
+        CheckConstraint("code_last4 ~ '^[0-9A-Z]{4}$'", name="code_last4_format"),
+        CheckConstraint("initial_minor BETWEEN 1 AND 10000000", name="initial_range"),
+        CheckConstraint("balance_minor BETWEEN 0 AND initial_minor", name="balance_range"),
+        CheckConstraint(
+            "recipient_email IS NULL OR recipient_email = lower(recipient_email)",
+            name="recipient_email_lowercase",
+        ),
+        CheckConstraint(
+            "(status = 'disabled') = (disabled_at IS NOT NULL)", name="disabled_has_time"
+        ),
+        Index("ix_gift_cards_created_at", "created_at"),
+    )
+
+    code_hash: Mapped[bytes] = mapped_column(LargeBinary, unique=True)
+    code_last4: Mapped[str] = mapped_column(String(4), index=True)
+    currency: Mapped[str] = mapped_column(String(3), server_default="INR")
+    initial_minor: Mapped[int] = mapped_column(BigInteger)
+    balance_minor: Mapped[int] = mapped_column(BigInteger)
+    status: Mapped[GiftCardStatus] = mapped_column(
+        str_enum(GiftCardStatus, "gift_card_status"),
+        server_default=GiftCardStatus.ACTIVE.value,
+    )
+    expires_at: Mapped[datetime]
+    recipient_name: Mapped[str | None] = mapped_column(String(120))
+    recipient_email: Mapped[str | None] = mapped_column(String(254), index=True)
+    note: Mapped[str] = mapped_column(String(300), server_default="")
+    issued_by_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), index=True
+    )
+    disabled_at: Mapped[datetime | None]
+
+
+class GiftCardEntry(UUIDPrimaryKey, CreatedAt, Base):
+    """Append-only ledger of a card's balance (the app role cannot update or delete it)."""
+
+    __tablename__ = "gift_card_entries"
+    __table_args__ = (
+        CheckConstraint("amount_minor <> 0", name="amount_nonzero"),
+        CheckConstraint("balance_after_minor >= 0", name="balance_after_nonneg"),
+        CheckConstraint(
+            "(kind IN ('issued', 'released', 'restored')) = (amount_minor > 0)",
+            name="sign_matches_kind",
+        ),
+        CheckConstraint("kind = 'issued' OR order_id IS NOT NULL", name="order_entries_have_order"),
+        Index("ix_gift_card_entries_card_created", "gift_card_id", "created_at"),
+    )
+
+    gift_card_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("gift_cards.id", ondelete="RESTRICT")
+    )
+    kind: Mapped[GiftCardEntryKind] = mapped_column(
+        str_enum(GiftCardEntryKind, "gift_card_entry_kind")
+    )
+    amount_minor: Mapped[int] = mapped_column(BigInteger)
+    balance_after_minor: Mapped[int] = mapped_column(BigInteger)
+    order_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("orders.id", ondelete="RESTRICT"), index=True
+    )
+    actor_user_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), index=True
+    )
+    note: Mapped[str] = mapped_column(String(300), server_default="")
+
+
+class GiftCardRestore(UUIDPrimaryKey, CreatedAt, Base):
+    """A refund of the part of an order paid by gift card, credited back to that card. Four
+    eyes, like `Refund`: the database refuses a decision by the person who asked."""
+
+    __tablename__ = "gift_card_restores"
+    __table_args__ = (
+        CheckConstraint("amount_minor > 0", name="amount_positive"),
+        CheckConstraint(
+            "decided_by_id IS NULL OR decided_by_id <> requested_by_id", name="four_eyes"
+        ),
+        CheckConstraint(
+            "(status = 'requested') = (decided_by_id IS NULL AND decided_at IS NULL)",
+            name="decision_recorded",
+        ),
+    )
+
+    order_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("orders.id", ondelete="RESTRICT"), index=True
+    )
+    gift_card_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("gift_cards.id", ondelete="RESTRICT"), index=True
+    )
+    amount_minor: Mapped[int] = mapped_column(BigInteger)
+    reason: Mapped[str] = mapped_column(String(300))
+    status: Mapped[GiftCardRestoreStatus] = mapped_column(
+        str_enum(GiftCardRestoreStatus, "gift_card_restore_status"),
+        server_default=GiftCardRestoreStatus.REQUESTED.value,
+    )
+    requested_by_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="RESTRICT"), index=True
+    )
+    decided_by_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="RESTRICT"), index=True
+    )
+    decision_note: Mapped[str | None] = mapped_column(String(300))
+    decided_at: Mapped[datetime | None]
 
 
 class Coupon(UUIDPrimaryKey, Timestamps, SoftDelete, Base):
@@ -167,6 +283,11 @@ class Order(UUIDPrimaryKey, Timestamps, Base):
             name="total_balances",
         ),
         CheckConstraint("tax_minor <= total_minor", name="tax_within_total"),
+        # Part of the total paid with a gift card; the rest is paid through the provider.
+        CheckConstraint("gift_card_minor BETWEEN 0 AND total_minor", name="gift_card_within_total"),
+        CheckConstraint(
+            "gift_card_minor = 0 OR gift_card_id IS NOT NULL", name="gift_card_has_card"
+        ),
         *non_negative("cgst_minor", "sgst_minor", "igst_minor"),
         CheckConstraint(
             "cgst_minor + sgst_minor + igst_minor = tax_minor", name="tax_split_balances"
@@ -223,6 +344,10 @@ class Order(UUIDPrimaryKey, Timestamps, Base):
     place_of_supply: Mapped[str] = mapped_column(String(2))
     total_minor: Mapped[int] = mapped_column(BigInteger)
     coupon_code: Mapped[str | None] = mapped_column(String(40))
+    gift_card_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("gift_cards.id", ondelete="RESTRICT"), index=True
+    )
+    gift_card_minor: Mapped[int] = mapped_column(BigInteger, server_default=text("0"))
     # Address snapshots: the order keeps the address as it was, even if the user edits it.
     shipping_address: Mapped[JsonObject] = mapped_column(JSONB)
     billing_address: Mapped[JsonObject | None] = mapped_column(JSONB(none_as_null=True))

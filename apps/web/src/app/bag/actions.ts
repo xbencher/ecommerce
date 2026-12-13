@@ -7,6 +7,7 @@ import { z } from "zod";
 import { refused, settle, STALE, type ActionResult } from "@/lib/action-result";
 import { authConfig } from "@/lib/auth";
 import type { Bag } from "@/lib/bag";
+import { couponCode, giftCardCode } from "@/lib/bag-codes";
 import { currentOwner, ownerApi } from "@/lib/customization";
 
 /**
@@ -20,11 +21,6 @@ const giftMessage = z.string().trim().max(300);
 
 const addInput = z.object({ variantId: uuid, quantity });
 const lineInput = z.object({ quantity, giftWrap: z.boolean(), giftMessage });
-const couponCode = z
-  .string()
-  .trim()
-  .regex(/^[A-Za-z0-9][A-Za-z0-9_-]{2,39}$/);
-
 const UNREADABLE = "That could not be read. Reload the page and try again.";
 
 function done(result: ActionResult<Bag>): ActionResult<Bag> {
@@ -97,15 +93,30 @@ export async function removeLine(csrf: string, lineId: string): Promise<ActionRe
   );
 }
 
-export async function applyCoupon(csrf: string, code: string): Promise<ActionResult<Bag>> {
+/**
+ * One field takes both kinds of code. One shaped like a gift card goes to the gift card first
+ * (the API reads O, I and L as 0, 1 and 1); if no card has it, it is tried as an offer code.
+ */
+export async function applyCode(csrf: string, code: string): Promise<ActionResult<Bag>> {
   if (!(await verifyCsrfValue(authConfig, csrf))) return refused(STALE);
-  const parsed = couponCode.safeParse(code);
-  if (!parsed.success) return refused("This code is not valid.");
   const owner = await currentOwner(false);
   if (owner === null) return refused(STALE);
-  return done(
-    settle(await reach(ownerApi(owner).PUT("/cart/coupon", { body: { code: parsed.data } }))),
-  );
+  const api = ownerApi(owner);
+  const card = giftCardCode.safeParse(code);
+  const coupon = couponCode.safeParse(code);
+  if (card.success) {
+    const result = settle(await reach(api.PUT("/cart/gift-card", { body: { code: card.data } })));
+    if (result.ok || !coupon.success || result.code !== "gift_card_invalid") return done(result);
+  }
+  if (!coupon.success) return refused("This code is not valid.");
+  return done(settle(await reach(api.PUT("/cart/coupon", { body: { code: coupon.data } }))));
+}
+
+export async function removeGiftCard(csrf: string): Promise<ActionResult<Bag>> {
+  if (!(await verifyCsrfValue(authConfig, csrf))) return refused(STALE);
+  const owner = await currentOwner(false);
+  if (owner === null) return refused(STALE);
+  return done(settle(await reach(ownerApi(owner).DELETE("/cart/gift-card"))));
 }
 
 export async function removeCoupon(csrf: string): Promise<ActionResult<Bag>> {

@@ -7,11 +7,13 @@ from typing import override
 
 import httpx2
 import pytest
+from pydantic import TypeAdapter, ValidationError
 
 from commerce_api.auth import bootstrap, passwords, totp
 from commerce_api.auth.accounts import LOCKOUT_THRESHOLD, lockout_duration, normalize_email
 from commerce_api.auth.breach import is_breached
 from commerce_api.auth.deps import require_permission
+from commerce_api.auth.schemas import Email
 from commerce_api.auth.tokens import TokenKind, new_token, token_digest, token_kind
 from commerce_api.auth.turnstile import verify_turnstile
 
@@ -168,11 +170,24 @@ def test_totp_secret_encryption_is_bound_to_the_user() -> None:
     secret = totp.new_secret()
     blob = totp.encrypt_secret(key, owner, secret)
     assert secret.encode() not in blob
-    assert totp.decrypt_secret(key, owner, blob) == secret
+    assert totp.decrypt_secret(totp.TotpKeys(key), owner, blob) == totp.Opened(secret, stale=False)
     with pytest.raises(totp.TotpSecretError):
-        totp.decrypt_secret(key, other, blob)
+        totp.decrypt_secret(totp.TotpKeys(key), other, blob)
     with pytest.raises(totp.TotpSecretError):
-        totp.decrypt_secret(bytes(32), owner, blob)
+        totp.decrypt_secret(totp.TotpKeys(bytes(32)), owner, blob)
+
+
+def test_totp_secret_opens_with_the_previous_key_during_rotation() -> None:
+    old, new = bytes(range(32)), bytes(range(1, 33))
+    owner, secret = uuid.uuid4(), totp.new_secret()
+    blob = totp.encrypt_secret(old, owner, secret)
+    rotating = totp.TotpKeys(current=new, previous=old)
+    assert totp.decrypt_secret(rotating, owner, blob) == totp.Opened(secret, stale=True)
+    resealed = totp.encrypt_secret(rotating.current, owner, secret)
+    assert totp.decrypt_secret(rotating, owner, resealed) == totp.Opened(secret, stale=False)
+    # Once the previous key is retired, only resealed secrets open.
+    with pytest.raises(totp.TotpSecretError):
+        totp.decrypt_secret(totp.TotpKeys(new), owner, blob)
 
 
 def test_provisioning_uri() -> None:
@@ -208,3 +223,17 @@ def test_bootstrap_cli_prompts_twice_and_rejects_a_mismatch(
     monkeypatch.setattr("getpass.getpass", lambda _prompt: next(answers))
     assert bootstrap.main(["--email", "a@b.co", "--name", "Owner"]) == 1
     assert "do not match" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("address", ["jane@example.com", "jäne@exämple.in"])
+def test_email_addresses_are_accepted(address: str) -> None:
+    assert TypeAdapter(Email).validate_python(address) == address.lower()
+
+
+@pytest.mark.parametrize(
+    "address",
+    ["x<y@example.com", "a,b@example.com", 'a"b@example.com', "a b@example.com", "ab@example"],
+)
+def test_addresses_no_mail_header_can_carry_are_refused(address: str) -> None:
+    with pytest.raises(ValidationError):
+        TypeAdapter(Email).validate_python(address)

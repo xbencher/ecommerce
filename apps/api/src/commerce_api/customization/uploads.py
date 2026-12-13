@@ -18,6 +18,7 @@ import structlog
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from commerce_api import ops
 from commerce_api.catalog.public import shown_product
 from commerce_api.customization.context import options_of, template_of
 from commerce_api.customization.owner import Owner
@@ -81,6 +82,7 @@ async def _scan(resources: Resources, owner: Owner, data: bytes) -> None:
         verdict = await resources.scanner.scan(data)
     except ScannerUnavailableError as exc:
         log.exception("security.scanner_unavailable")
+        await ops.count(resources.redis, ops.Signal.SCANNER_UNAVAILABLE, datetime.now(UTC))
         raise SCAN_UNAVAILABLE.error() from exc
     if verdict is Verdict.INFECTED:
         log.warning("security.upload_infected", owner=owner.key, size=len(data))

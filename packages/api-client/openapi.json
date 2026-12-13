@@ -446,6 +446,32 @@
         "title": "AdminReviewPage",
         "type": "object"
       },
+      "AlertsResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "alerts": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Alerts",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "alerting"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "alerts"
+        ],
+        "title": "AlertsResponse",
+        "type": "object"
+      },
       "AttributeCreate": {
         "additionalProperties": false,
         "properties": {
@@ -1200,6 +1226,247 @@
         "title": "BlockChange",
         "type": "object"
       },
+      "CampaignDelivery": {
+        "additionalProperties": false,
+        "description": "Where the queued emails stand (sent and failed rows are purged after 30 and 90 days).",
+        "properties": {
+          "failed": {
+            "title": "Failed",
+            "type": "integer"
+          },
+          "pending": {
+            "title": "Pending",
+            "type": "integer"
+          },
+          "queued": {
+            "title": "Queued",
+            "type": "integer"
+          },
+          "sent": {
+            "title": "Sent",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "queued",
+          "pending",
+          "sent",
+          "failed"
+        ],
+        "title": "CampaignDelivery",
+        "type": "object"
+      },
+      "CampaignIn": {
+        "additionalProperties": false,
+        "properties": {
+          "body": {
+            "maxLength": 20000,
+            "minLength": 1,
+            "title": "Body",
+            "type": "string"
+          },
+          "subject": {
+            "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
+            "maxLength": 150,
+            "minLength": 1,
+            "title": "Subject",
+            "type": "string"
+          }
+        },
+        "required": [
+          "subject",
+          "body"
+        ],
+        "title": "CampaignIn",
+        "type": "object"
+      },
+      "CampaignOut": {
+        "additionalProperties": false,
+        "properties": {
+          "audience": {
+            "title": "Audience",
+            "type": "integer"
+          },
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "delivery": {
+            "$ref": "#/components/schemas/CampaignDelivery"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "sending_started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sending Started At"
+          },
+          "sent_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sent By"
+          },
+          "status": {
+            "$ref": "#/components/schemas/CampaignStatus"
+          },
+          "subject": {
+            "title": "Subject",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "subject",
+          "body",
+          "status",
+          "created_at",
+          "updated_at",
+          "sending_started_at",
+          "finished_at",
+          "sent_by",
+          "audience",
+          "delivery"
+        ],
+        "title": "CampaignOut",
+        "type": "object"
+      },
+      "CampaignSend": {
+        "additionalProperties": false,
+        "properties": {
+          "version": {
+            "format": "date-time",
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version"
+        ],
+        "title": "CampaignSend",
+        "type": "object"
+      },
+      "CampaignStatus": {
+        "description": "Draft (editable), sending (being queued and delivered), sent, or cancelled mid-send.",
+        "enum": [
+          "draft",
+          "sending",
+          "sent",
+          "cancelled"
+        ],
+        "title": "CampaignStatus",
+        "type": "string"
+      },
+      "CampaignSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "queued": {
+            "title": "Queued",
+            "type": "integer"
+          },
+          "status": {
+            "$ref": "#/components/schemas/CampaignStatus"
+          },
+          "subject": {
+            "title": "Subject",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "subject",
+          "status",
+          "created_at",
+          "finished_at",
+          "queued"
+        ],
+        "title": "CampaignSummary",
+        "type": "object"
+      },
+      "CartGiftCardOut": {
+        "additionalProperties": false,
+        "properties": {
+          "balance_minor": {
+            "title": "Balance Minor",
+            "type": "integer"
+          },
+          "code_last4": {
+            "title": "Code Last4",
+            "type": "string"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code_last4",
+          "balance_minor",
+          "expires_at"
+        ],
+        "title": "CartGiftCardOut",
+        "type": "object"
+      },
       "CartItemIn": {
         "additionalProperties": false,
         "properties": {
@@ -1478,6 +1745,27 @@
               }
             ]
           },
+          "gift_card": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CartGiftCardOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "gift_card_issue": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gift Card Issue"
+          },
           "gift_wrap_price_minor": {
             "title": "Gift Wrap Price Minor",
             "type": "integer"
@@ -1506,6 +1794,8 @@
           "item_count",
           "coupon_code",
           "coupon_issue",
+          "gift_card",
+          "gift_card_issue",
           "totals",
           "delivery",
           "gift_wrap_price_minor",
@@ -1924,9 +2214,21 @@
             "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
             "maxLength": 254,
             "minLength": 3,
-            "pattern": "^[^@\\s\\x00-\\x1f\\x7f-\\x9f]+@[^@\\s\\x00-\\x1f\\x7f-\\x9f]+\\.[^@\\s\\x00-\\x1f\\x7f-\\x9f]+$",
+            "pattern": "^[^@\\s\\x00-\\x1f\\x7f-\\x9f<>()\\[\\]\\\\,;:\"]+@[^@\\s\\x00-\\x1f\\x7f-\\x9f<>()\\[\\]\\\\,;:\"]+\\.[^@\\s\\x00-\\x1f\\x7f-\\x9f<>()\\[\\]\\\\,;:\"]+$",
             "title": "Email",
             "type": "string"
+          },
+          "expected_amount_due_minor": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Amount Due Minor"
           },
           "expected_total_minor": {
             "minimum": 0.0,
@@ -1988,7 +2290,14 @@
             "type": "integer"
           },
           "payment": {
-            "$ref": "#/components/schemas/PaymentSessionOut"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PaymentSessionOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -2008,7 +2317,7 @@
                 "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
                 "maxLength": 254,
                 "minLength": 3,
-                "pattern": "^[^@\\s\\x00-\\x1f\\x7f-\\x9f]+@[^@\\s\\x00-\\x1f\\x7f-\\x9f]+\\.[^@\\s\\x00-\\x1f\\x7f-\\x9f]+$",
+                "pattern": "^[^@\\s\\x00-\\x1f\\x7f-\\x9f<>()\\[\\]\\\\,;:\"]+@[^@\\s\\x00-\\x1f\\x7f-\\x9f<>()\\[\\]\\\\,;:\"]+\\.[^@\\s\\x00-\\x1f\\x7f-\\x9f<>()\\[\\]\\\\,;:\"]+$",
                 "type": "string"
               },
               {
@@ -3631,6 +3940,25 @@
         "title": "Edit[BannerIn]",
         "type": "object"
       },
+      "Edit_CampaignIn_": {
+        "additionalProperties": false,
+        "properties": {
+          "value": {
+            "$ref": "#/components/schemas/CampaignIn"
+          },
+          "version": {
+            "format": "date-time",
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "value",
+          "version"
+        ],
+        "title": "Edit[CampaignIn]",
+        "type": "object"
+      },
       "Edit_CollectionIn_": {
         "additionalProperties": false,
         "properties": {
@@ -4143,6 +4471,507 @@
           "value"
         ],
         "title": "FontSelection",
+        "type": "object"
+      },
+      "GiftCardCodeIn": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "title": "GiftCardCodeIn",
+        "type": "object"
+      },
+      "GiftCardDetail": {
+        "additionalProperties": false,
+        "properties": {
+          "card": {
+            "$ref": "#/components/schemas/GiftCardOut"
+          },
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/GiftCardEntryOut"
+            },
+            "title": "Entries",
+            "type": "array"
+          }
+        },
+        "required": [
+          "card",
+          "entries"
+        ],
+        "title": "GiftCardDetail",
+        "type": "object"
+      },
+      "GiftCardEntryKind": {
+        "description": "Ledger entries: issued (+), redeemed by an order (-), released when that order was\ncancelled unpaid (+), restored by a refund to the card (+).",
+        "enum": [
+          "issued",
+          "redeemed",
+          "released",
+          "restored"
+        ],
+        "title": "GiftCardEntryKind",
+        "type": "string"
+      },
+      "GiftCardEntryOut": {
+        "additionalProperties": false,
+        "properties": {
+          "amount_minor": {
+            "title": "Amount Minor",
+            "type": "integer"
+          },
+          "balance_after_minor": {
+            "title": "Balance After Minor",
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/GiftCardEntryKind"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "order_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Order Id"
+          },
+          "order_number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Order Number"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "amount_minor",
+          "balance_after_minor",
+          "order_id",
+          "order_number",
+          "note",
+          "created_at"
+        ],
+        "title": "GiftCardEntryOut",
+        "type": "object"
+      },
+      "GiftCardIssueIn": {
+        "additionalProperties": false,
+        "properties": {
+          "amount_minor": {
+            "maximum": 10000000.0,
+            "minimum": 100.0,
+            "title": "Amount Minor",
+            "type": "integer"
+          },
+          "expires_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires On"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
+                "maxLength": 300,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "note": {
+            "default": "",
+            "maxLength": 300,
+            "title": "Note",
+            "type": "string"
+          },
+          "recipient_email": {
+            "anyOf": [
+              {
+                "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
+                "maxLength": 254,
+                "minLength": 3,
+                "pattern": "^[^@\\s\\x00-\\x1f\\x7f-\\x9f<>()\\[\\]\\\\,;:\"]+@[^@\\s\\x00-\\x1f\\x7f-\\x9f<>()\\[\\]\\\\,;:\"]+\\.[^@\\s\\x00-\\x1f\\x7f-\\x9f<>()\\[\\]\\\\,;:\"]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recipient Email"
+          },
+          "recipient_name": {
+            "anyOf": [
+              {
+                "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
+                "maxLength": 120,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recipient Name"
+          },
+          "send_email": {
+            "default": false,
+            "title": "Send Email",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "amount_minor"
+        ],
+        "title": "GiftCardIssueIn",
+        "type": "object"
+      },
+      "GiftCardIssued": {
+        "additionalProperties": false,
+        "properties": {
+          "card": {
+            "$ref": "#/components/schemas/GiftCardOut"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "emailed": {
+            "title": "Emailed",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "card",
+          "code",
+          "emailed"
+        ],
+        "title": "GiftCardIssued",
+        "type": "object"
+      },
+      "GiftCardOut": {
+        "additionalProperties": false,
+        "properties": {
+          "balance_minor": {
+            "title": "Balance Minor",
+            "type": "integer"
+          },
+          "code_last4": {
+            "title": "Code Last4",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "disabled_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Disabled At"
+          },
+          "expired": {
+            "title": "Expired",
+            "type": "boolean"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "initial_minor": {
+            "title": "Initial Minor",
+            "type": "integer"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "recipient_email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recipient Email"
+          },
+          "recipient_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recipient Name"
+          },
+          "status": {
+            "$ref": "#/components/schemas/GiftCardStatus"
+          }
+        },
+        "required": [
+          "id",
+          "code_last4",
+          "currency",
+          "initial_minor",
+          "balance_minor",
+          "status",
+          "expires_at",
+          "expired",
+          "recipient_name",
+          "recipient_email",
+          "note",
+          "created_at",
+          "disabled_at"
+        ],
+        "title": "GiftCardOut",
+        "type": "object"
+      },
+      "GiftCardPage": {
+        "additionalProperties": false,
+        "properties": {
+          "cards": {
+            "items": {
+              "$ref": "#/components/schemas/GiftCardOut"
+            },
+            "title": "Cards",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "cards",
+          "next_cursor"
+        ],
+        "title": "GiftCardPage",
+        "type": "object"
+      },
+      "GiftCardRestoreIn": {
+        "additionalProperties": false,
+        "properties": {
+          "amount_minor": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 10000000.0,
+            "title": "Amount Minor",
+            "type": "integer"
+          },
+          "reason": {
+            "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
+            "maxLength": 300,
+            "minLength": 3,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "amount_minor",
+          "reason"
+        ],
+        "title": "GiftCardRestoreIn",
+        "type": "object"
+      },
+      "GiftCardRestoreOut": {
+        "additionalProperties": false,
+        "properties": {
+          "amount_minor": {
+            "title": "Amount Minor",
+            "type": "integer"
+          },
+          "can_decide": {
+            "title": "Can Decide",
+            "type": "boolean"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "decided_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided By"
+          },
+          "decision_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decision Note"
+          },
+          "gift_card_id": {
+            "format": "uuid",
+            "title": "Gift Card Id",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "order_id": {
+            "format": "uuid",
+            "title": "Order Id",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "requested_by": {
+            "title": "Requested By",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/GiftCardRestoreStatus"
+          }
+        },
+        "required": [
+          "id",
+          "order_id",
+          "gift_card_id",
+          "status",
+          "amount_minor",
+          "reason",
+          "requested_by",
+          "decided_by",
+          "decision_note",
+          "created_at",
+          "decided_at",
+          "can_decide"
+        ],
+        "title": "GiftCardRestoreOut",
+        "type": "object"
+      },
+      "GiftCardRestoreStatus": {
+        "description": "A refund to a card: asked by one admin, decided by another (four eyes).",
+        "enum": [
+          "requested",
+          "approved",
+          "rejected"
+        ],
+        "title": "GiftCardRestoreStatus",
+        "type": "string"
+      },
+      "GiftCardStatus": {
+        "enum": [
+          "active",
+          "disabled"
+        ],
+        "title": "GiftCardStatus",
+        "type": "string"
+      },
+      "GstState": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name"
+        ],
+        "title": "GstState",
         "type": "object"
       },
       "HistoryOut": {
@@ -4694,7 +5523,7 @@
             "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
             "maxLength": 254,
             "minLength": 3,
-            "pattern": "^[^@\\s\\x00-\\x1f\\x7f-\\x9f]+@[^@\\s\\x00-\\x1f\\x7f-\\x9f]+\\.[^@\\s\\x00-\\x1f\\x7f-\\x9f]+$",
+            "pattern": "^[^@\\s\\x00-\\x1f\\x7f-\\x9f<>()\\[\\]\\\\,;:\"]+@[^@\\s\\x00-\\x1f\\x7f-\\x9f<>()\\[\\]\\\\,;:\"]+\\.[^@\\s\\x00-\\x1f\\x7f-\\x9f<>()\\[\\]\\\\,;:\"]+$",
             "title": "Email",
             "type": "string"
           },
@@ -5636,6 +6465,10 @@
             "title": "Email",
             "type": "string"
           },
+          "gift_card_minor": {
+            "title": "Gift Card Minor",
+            "type": "integer"
+          },
           "gift_wrap_minor": {
             "title": "Gift Wrap Minor",
             "type": "integer"
@@ -5807,6 +6640,7 @@
           "sgst_minor",
           "igst_minor",
           "total_minor",
+          "gift_card_minor",
           "coupon_code",
           "place_of_supply",
           "shipping_address",
@@ -5825,6 +6659,64 @@
           "can_ship"
         ],
         "title": "OrderDetail",
+        "type": "object"
+      },
+      "OrderGiftCardOut": {
+        "additionalProperties": false,
+        "description": "The gift card side of an order: what it paid, and what can still go back.",
+        "properties": {
+          "code_last4": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code Last4"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "gift_card_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gift Card Id"
+          },
+          "paid_minor": {
+            "title": "Paid Minor",
+            "type": "integer"
+          },
+          "restorable_minor": {
+            "title": "Restorable Minor",
+            "type": "integer"
+          },
+          "restores": {
+            "items": {
+              "$ref": "#/components/schemas/GiftCardRestoreOut"
+            },
+            "title": "Restores",
+            "type": "array"
+          }
+        },
+        "required": [
+          "gift_card_id",
+          "code_last4",
+          "currency",
+          "paid_minor",
+          "restorable_minor",
+          "restores"
+        ],
+        "title": "OrderGiftCardOut",
         "type": "object"
       },
       "OrderHistory": {
@@ -6327,6 +7219,10 @@
       "OrderTotalsOut": {
         "additionalProperties": false,
         "properties": {
+          "amount_due_minor": {
+            "title": "Amount Due Minor",
+            "type": "integer"
+          },
           "cgst_minor": {
             "title": "Cgst Minor",
             "type": "integer"
@@ -6337,6 +7233,10 @@
           },
           "discount_minor": {
             "title": "Discount Minor",
+            "type": "integer"
+          },
+          "gift_card_minor": {
+            "title": "Gift Card Minor",
             "type": "integer"
           },
           "gift_wrap_minor": {
@@ -6378,7 +7278,9 @@
           "tax_minor",
           "cgst_minor",
           "sgst_minor",
-          "igst_minor"
+          "igst_minor",
+          "gift_card_minor",
+          "amount_due_minor"
         ],
         "title": "OrderTotalsOut",
         "type": "object"
@@ -7661,6 +8563,17 @@
             "title": "Breadcrumbs",
             "type": "array"
           },
+          "card_image_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Card Image Url"
+          },
           "care": {
             "items": {
               "$ref": "#/components/schemas/RichNode"
@@ -7816,6 +8729,7 @@
           "variants",
           "attributes",
           "images",
+          "card_image_url",
           "related",
           "rating",
           "seo",
@@ -8946,7 +9860,7 @@
             "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
             "maxLength": 254,
             "minLength": 3,
-            "pattern": "^[^@\\s\\x00-\\x1f\\x7f-\\x9f]+@[^@\\s\\x00-\\x1f\\x7f-\\x9f]+\\.[^@\\s\\x00-\\x1f\\x7f-\\x9f]+$",
+            "pattern": "^[^@\\s\\x00-\\x1f\\x7f-\\x9f<>()\\[\\]\\\\,;:\"]+@[^@\\s\\x00-\\x1f\\x7f-\\x9f<>()\\[\\]\\\\,;:\"]+\\.[^@\\s\\x00-\\x1f\\x7f-\\x9f<>()\\[\\]\\\\,;:\"]+$",
             "title": "Email",
             "type": "string"
           },
@@ -9472,6 +10386,10 @@
             "title": "Events",
             "type": "array"
           },
+          "files_purged": {
+            "title": "Files Purged",
+            "type": "boolean"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -9554,6 +10472,7 @@
           "proof_revision",
           "proof_url",
           "print_file_ready",
+          "files_purged",
           "render_error",
           "choices",
           "events",
@@ -10023,6 +10942,32 @@
           "version"
         ],
         "title": "Save[ShippingRates]",
+        "type": "object"
+      },
+      "Save_ShippingZones_": {
+        "additionalProperties": false,
+        "properties": {
+          "value": {
+            "$ref": "#/components/schemas/ShippingZones-Input"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          }
+        },
+        "required": [
+          "value",
+          "version"
+        ],
+        "title": "Save[ShippingZones]",
         "type": "object"
       },
       "Save_StoreContact_": {
@@ -10591,6 +11536,39 @@
         "title": "Section[ShippingRates]",
         "type": "object"
       },
+      "Section_ShippingZones_": {
+        "additionalProperties": false,
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ShippingZones-Output"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "version": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          }
+        },
+        "required": [
+          "value",
+          "version"
+        ],
+        "title": "Section[ShippingZones]",
+        "type": "object"
+      },
       "Section_StoreContact_": {
         "additionalProperties": false,
         "properties": {
@@ -11093,6 +12071,169 @@
         "title": "ShippingRates",
         "type": "object"
       },
+      "ShippingZone-Input": {
+        "additionalProperties": false,
+        "description": "Rates for a group of states (GST state codes), e.g. the north-east or the islands.",
+        "properties": {
+          "flat_rate_minor": {
+            "maximum": 10000000.0,
+            "minimum": 0.0,
+            "title": "Flat Rate Minor",
+            "type": "integer"
+          },
+          "free_over_minor": {
+            "anyOf": [
+              {
+                "maximum": 10000000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Free Over Minor"
+          },
+          "name": {
+            "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "states": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 36,
+            "minItems": 1,
+            "title": "States",
+            "type": "array"
+          },
+          "transit_days_max": {
+            "maximum": 60.0,
+            "minimum": 0.0,
+            "title": "Transit Days Max",
+            "type": "integer"
+          },
+          "transit_days_min": {
+            "maximum": 30.0,
+            "minimum": 0.0,
+            "title": "Transit Days Min",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "flat_rate_minor",
+          "free_over_minor",
+          "transit_days_min",
+          "transit_days_max",
+          "name",
+          "states"
+        ],
+        "title": "ShippingZone",
+        "type": "object"
+      },
+      "ShippingZone-Output": {
+        "additionalProperties": false,
+        "description": "Rates for a group of states (GST state codes), e.g. the north-east or the islands.",
+        "properties": {
+          "flat_rate_minor": {
+            "maximum": 10000000.0,
+            "minimum": 0.0,
+            "title": "Flat Rate Minor",
+            "type": "integer"
+          },
+          "free_over_minor": {
+            "anyOf": [
+              {
+                "maximum": 10000000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Free Over Minor"
+          },
+          "name": {
+            "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "states": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 36,
+            "minItems": 1,
+            "title": "States",
+            "type": "array"
+          },
+          "transit_days_max": {
+            "maximum": 60.0,
+            "minimum": 0.0,
+            "title": "Transit Days Max",
+            "type": "integer"
+          },
+          "transit_days_min": {
+            "maximum": 30.0,
+            "minimum": 0.0,
+            "title": "Transit Days Min",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "flat_rate_minor",
+          "free_over_minor",
+          "transit_days_min",
+          "transit_days_max",
+          "name",
+          "states"
+        ],
+        "title": "ShippingZone",
+        "type": "object"
+      },
+      "ShippingZones-Input": {
+        "additionalProperties": false,
+        "description": "Zones checked in order; a state belongs to at most one.",
+        "properties": {
+          "zones": {
+            "items": {
+              "$ref": "#/components/schemas/ShippingZone-Input"
+            },
+            "maxItems": 20,
+            "title": "Zones",
+            "type": "array"
+          }
+        },
+        "required": [
+          "zones"
+        ],
+        "title": "ShippingZones",
+        "type": "object"
+      },
+      "ShippingZones-Output": {
+        "additionalProperties": false,
+        "description": "Zones checked in order; a state belongs to at most one.",
+        "properties": {
+          "zones": {
+            "items": {
+              "$ref": "#/components/schemas/ShippingZone-Output"
+            },
+            "maxItems": 20,
+            "title": "Zones",
+            "type": "array"
+          }
+        },
+        "required": [
+          "zones"
+        ],
+        "title": "ShippingZones",
+        "type": "object"
+      },
       "SignupRequest": {
         "additionalProperties": false,
         "properties": {
@@ -11100,7 +12241,7 @@
             "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
             "maxLength": 254,
             "minLength": 3,
-            "pattern": "^[^@\\s\\x00-\\x1f\\x7f-\\x9f]+@[^@\\s\\x00-\\x1f\\x7f-\\x9f]+\\.[^@\\s\\x00-\\x1f\\x7f-\\x9f]+$",
+            "pattern": "^[^@\\s\\x00-\\x1f\\x7f-\\x9f<>()\\[\\]\\\\,;:\"]+@[^@\\s\\x00-\\x1f\\x7f-\\x9f<>()\\[\\]\\\\,;:\"]+\\.[^@\\s\\x00-\\x1f\\x7f-\\x9f<>()\\[\\]\\\\,;:\"]+$",
             "title": "Email",
             "type": "string"
           },
@@ -11301,7 +12442,7 @@
             "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
             "maxLength": 254,
             "minLength": 3,
-            "pattern": "^[^@\\s\\x00-\\x1f\\x7f-\\x9f]+@[^@\\s\\x00-\\x1f\\x7f-\\x9f]+\\.[^@\\s\\x00-\\x1f\\x7f-\\x9f]+$",
+            "pattern": "^[^@\\s\\x00-\\x1f\\x7f-\\x9f<>()\\[\\]\\\\,;:\"]+@[^@\\s\\x00-\\x1f\\x7f-\\x9f<>()\\[\\]\\\\,;:\"]+\\.[^@\\s\\x00-\\x1f\\x7f-\\x9f<>()\\[\\]\\\\,;:\"]+$",
             "title": "Email",
             "type": "string"
           },
@@ -11581,7 +12722,7 @@
             "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
             "maxLength": 254,
             "minLength": 3,
-            "pattern": "^[^@\\s\\x00-\\x1f\\x7f-\\x9f]+@[^@\\s\\x00-\\x1f\\x7f-\\x9f]+\\.[^@\\s\\x00-\\x1f\\x7f-\\x9f]+$",
+            "pattern": "^[^@\\s\\x00-\\x1f\\x7f-\\x9f<>()\\[\\]\\\\,;:\"]+@[^@\\s\\x00-\\x1f\\x7f-\\x9f<>()\\[\\]\\\\,;:\"]+\\.[^@\\s\\x00-\\x1f\\x7f-\\x9f<>()\\[\\]\\\\,;:\"]+$",
             "title": "Support Email",
             "type": "string"
           },
@@ -11610,7 +12751,7 @@
           "support_email": {
             "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
             "minLength": 3,
-            "pattern": "^[^@\\s\\x00-\\x1f\\x7f-\\x9f]+@[^@\\s\\x00-\\x1f\\x7f-\\x9f]+\\.[^@\\s\\x00-\\x1f\\x7f-\\x9f]+$",
+            "pattern": "^[^@\\s\\x00-\\x1f\\x7f-\\x9f<>()\\[\\]\\\\,;:\"]+@[^@\\s\\x00-\\x1f\\x7f-\\x9f<>()\\[\\]\\\\,;:\"]+\\.[^@\\s\\x00-\\x1f\\x7f-\\x9f<>()\\[\\]\\\\,;:\"]+$",
             "title": "Support Email",
             "type": "string"
           },
@@ -11651,6 +12792,13 @@
             "title": "Currency",
             "type": "string"
           },
+          "gst_states": {
+            "items": {
+              "$ref": "#/components/schemas/GstState"
+            },
+            "title": "Gst States",
+            "type": "array"
+          },
           "legal_entity": {
             "$ref": "#/components/schemas/Section_LegalEntity_"
           },
@@ -11662,6 +12810,9 @@
           },
           "shipping": {
             "$ref": "#/components/schemas/Section_ShippingRates_"
+          },
+          "shipping_zones": {
+            "$ref": "#/components/schemas/Section_ShippingZones_"
           }
         },
         "required": [
@@ -11670,9 +12821,11 @@
           "contact",
           "legal_entity",
           "shipping",
+          "shipping_zones",
           "checkout",
           "moderation",
-          "payments"
+          "payments",
+          "gst_states"
         ],
         "title": "StoreSettings",
         "type": "object"
@@ -11713,7 +12866,7 @@
             "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
             "maxLength": 254,
             "minLength": 3,
-            "pattern": "^[^@\\s\\x00-\\x1f\\x7f-\\x9f]+@[^@\\s\\x00-\\x1f\\x7f-\\x9f]+\\.[^@\\s\\x00-\\x1f\\x7f-\\x9f]+$",
+            "pattern": "^[^@\\s\\x00-\\x1f\\x7f-\\x9f<>()\\[\\]\\\\,;:\"]+@[^@\\s\\x00-\\x1f\\x7f-\\x9f<>()\\[\\]\\\\,;:\"]+\\.[^@\\s\\x00-\\x1f\\x7f-\\x9f<>()\\[\\]\\\\,;:\"]+$",
             "title": "Email",
             "type": "string"
           },
@@ -11852,6 +13005,75 @@
         "title": "SubscriberStatus",
         "type": "string"
       },
+      "SuppressionIn": {
+        "additionalProperties": false,
+        "properties": {
+          "detail": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Detail",
+            "type": "string"
+          },
+          "email": {
+            "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
+            "maxLength": 254,
+            "minLength": 3,
+            "pattern": "^[^@\\s\\x00-\\x1f\\x7f-\\x9f<>()\\[\\]\\\\,;:\"]+@[^@\\s\\x00-\\x1f\\x7f-\\x9f<>()\\[\\]\\\\,;:\"]+\\.[^@\\s\\x00-\\x1f\\x7f-\\x9f<>()\\[\\]\\\\,;:\"]+$",
+            "title": "Email",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "title": "SuppressionIn",
+        "type": "object"
+      },
+      "SuppressionOut": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/SuppressionReason"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "reason",
+          "detail",
+          "created_at"
+        ],
+        "title": "SuppressionOut",
+        "type": "object"
+      },
+      "SuppressionReason": {
+        "description": "Why marketing email no longer goes to an address.",
+        "enum": [
+          "bounce",
+          "complaint",
+          "manual"
+        ],
+        "title": "SuppressionReason",
+        "type": "string"
+      },
       "TaxOut": {
         "additionalProperties": false,
         "description": "GST contained in the total. The split is known once the delivery state is.",
@@ -11920,7 +13142,9 @@
           "low_stock",
           "admin_invite",
           "staff_credentials_changed",
-          "newsletter_confirm"
+          "newsletter_confirm",
+          "gift_card",
+          "newsletter_campaign"
         ],
         "title": "Template",
         "type": "string"
@@ -12285,6 +13509,10 @@
       "TotalsOut": {
         "additionalProperties": false,
         "properties": {
+          "amount_due_minor": {
+            "title": "Amount Due Minor",
+            "type": "integer"
+          },
           "currency": {
             "title": "Currency",
             "type": "string"
@@ -12304,6 +13532,10 @@
             ],
             "title": "Free Shipping Gap Minor"
           },
+          "gift_card_minor": {
+            "title": "Gift Card Minor",
+            "type": "integer"
+          },
           "gift_wrap_minor": {
             "title": "Gift Wrap Minor",
             "type": "integer"
@@ -12311,6 +13543,17 @@
           "shipping_minor": {
             "title": "Shipping Minor",
             "type": "integer"
+          },
+          "shipping_zone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shipping Zone"
           },
           "subtotal_minor": {
             "title": "Subtotal Minor",
@@ -12332,7 +13575,10 @@
           "gift_wrap_minor",
           "total_minor",
           "tax",
-          "free_shipping_gap_minor"
+          "free_shipping_gap_minor",
+          "shipping_zone",
+          "gift_card_minor",
+          "amount_due_minor"
         ],
         "title": "TotalsOut",
         "type": "object"
@@ -25195,6 +26441,16 @@
             },
             "description": "Conflict"
           },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Gone"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -25578,6 +26834,778 @@
         "summary": "Reject a design that cannot be produced (the customer is told why)",
         "tags": [
           "admin-designs"
+        ]
+      }
+    },
+    "/admin/gift-card-restores/{restore_id}/approve": {
+      "post": {
+        "operationId": "approve_gift_card_restore_admin_gift_card_restores__restore_id__approve_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "restore_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Restore Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefundDecisionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderGiftCardOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Some values in the request are not valid"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Approve someone else's refund to a gift card; the card is credited at once",
+        "tags": [
+          "admin-gift-cards"
+        ]
+      }
+    },
+    "/admin/gift-card-restores/{restore_id}/reject": {
+      "post": {
+        "operationId": "reject_gift_card_restore_admin_gift_card_restores__restore_id__reject_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "restore_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Restore Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefundRejectIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderGiftCardOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Some values in the request are not valid"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Decline someone else's refund to a gift card",
+        "tags": [
+          "admin-gift-cards"
+        ]
+      }
+    },
+    "/admin/gift-cards": {
+      "get": {
+        "operationId": "list_gift_cards_admin_gift_cards_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 120,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/GiftCardStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GiftCardPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Some values in the request are not valid"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Gift cards, newest first",
+        "tags": [
+          "admin-gift-cards"
+        ]
+      },
+      "post": {
+        "operationId": "issue_gift_card_admin_gift_cards_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GiftCardIssueIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GiftCardIssued"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Some values in the request are not valid"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Issue a gift card; its code is returned once and never stored",
+        "tags": [
+          "admin-gift-cards"
+        ]
+      }
+    },
+    "/admin/gift-cards/{card_id}": {
+      "get": {
+        "operationId": "gift_card_admin_gift_cards__card_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "card_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Card Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GiftCardDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Some values in the request are not valid"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "A gift card and its ledger",
+        "tags": [
+          "admin-gift-cards"
+        ]
+      }
+    },
+    "/admin/gift-cards/{card_id}/disable": {
+      "post": {
+        "operationId": "disable_gift_card_admin_gift_cards__card_id__disable_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "card_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Card Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GiftCardDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Some values in the request are not valid"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Cancel a gift card: it can no longer be added to a bag",
+        "tags": [
+          "admin-gift-cards"
+        ]
+      }
+    },
+    "/admin/gift-cards/{card_id}/enable": {
+      "post": {
+        "operationId": "enable_gift_card_admin_gift_cards__card_id__enable_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "card_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Card Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GiftCardDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Some values in the request are not valid"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Re-enable a cancelled gift card",
+        "tags": [
+          "admin-gift-cards"
         ]
       }
     },
@@ -26847,6 +28875,817 @@
         "summary": "Set the banner image: the raw JPEG, PNG or WebP bytes as the request body",
         "tags": [
           "admin-marketing-banners"
+        ]
+      }
+    },
+    "/admin/marketing/campaigns": {
+      "get": {
+        "operationId": "list_campaigns_admin_marketing_campaigns_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CampaignSummary"
+                  },
+                  "title": "Response List Campaigns Admin Marketing Campaigns Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Some values in the request are not valid"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Campaigns, newest first",
+        "tags": [
+          "admin-marketing-campaigns"
+        ]
+      },
+      "post": {
+        "operationId": "create_campaign_admin_marketing_campaigns_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CampaignIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampaignOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Some values in the request are not valid"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Write a campaign (a draft until it is sent)",
+        "tags": [
+          "admin-marketing-campaigns"
+        ]
+      }
+    },
+    "/admin/marketing/campaigns/{campaign_id}": {
+      "delete": {
+        "operationId": "delete_campaign_admin_marketing_campaigns__campaign_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "campaign_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Campaign Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Some values in the request are not valid"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete a draft",
+        "tags": [
+          "admin-marketing-campaigns"
+        ]
+      },
+      "get": {
+        "operationId": "get_campaign_admin_marketing_campaigns__campaign_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "campaign_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Campaign Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampaignOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Some values in the request are not valid"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "A campaign, who it would reach, and how its emails stand",
+        "tags": [
+          "admin-marketing-campaigns"
+        ]
+      },
+      "put": {
+        "operationId": "update_campaign_admin_marketing_campaigns__campaign_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "campaign_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Campaign Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Edit_CampaignIn_"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampaignOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Some values in the request are not valid"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Edit a draft",
+        "tags": [
+          "admin-marketing-campaigns"
+        ]
+      }
+    },
+    "/admin/marketing/campaigns/{campaign_id}/cancel": {
+      "post": {
+        "operationId": "cancel_campaign_admin_marketing_campaigns__campaign_id__cancel_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "campaign_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Campaign Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampaignOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Some values in the request are not valid"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Stop a send in progress; emails not yet sent are dropped",
+        "tags": [
+          "admin-marketing-campaigns"
+        ]
+      }
+    },
+    "/admin/marketing/campaigns/{campaign_id}/send": {
+      "post": {
+        "operationId": "send_campaign_admin_marketing_campaigns__campaign_id__send_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "campaign_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Campaign Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CampaignSend"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampaignOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Some values in the request are not valid"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Send the version you reviewed to every confirmed subscriber",
+        "tags": [
+          "admin-marketing-campaigns"
+        ]
+      }
+    },
+    "/admin/marketing/campaigns/{campaign_id}/test": {
+      "post": {
+        "operationId": "test_campaign_admin_marketing_campaigns__campaign_id__test_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "campaign_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Campaign Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampaignOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Some values in the request are not valid"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Email one copy to yourself",
+        "tags": [
+          "admin-marketing-campaigns"
         ]
       }
     },
@@ -28235,6 +31074,314 @@
         ]
       }
     },
+    "/admin/marketing/suppressions": {
+      "get": {
+        "operationId": "list_suppressions_admin_marketing_suppressions_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 254,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SuppressionOut"
+                  },
+                  "title": "Response List Suppressions Admin Marketing Suppressions Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Some values in the request are not valid"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Addresses marketing email no longer goes to, newest first",
+        "tags": [
+          "admin-marketing-campaigns"
+        ]
+      },
+      "post": {
+        "operationId": "add_suppression_admin_marketing_suppressions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SuppressionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SuppressionOut"
+                  },
+                  "title": "Response Add Suppression Admin Marketing Suppressions Post",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Some values in the request are not valid"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Stop marketing email to an address",
+        "tags": [
+          "admin-marketing-campaigns"
+        ]
+      }
+    },
+    "/admin/marketing/suppressions/{suppression_id}": {
+      "delete": {
+        "operationId": "remove_suppression_admin_marketing_suppressions__suppression_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "suppression_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Suppression Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Some values in the request are not valid"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Allow marketing email to an address again",
+        "tags": [
+          "admin-marketing-campaigns"
+        ]
+      }
+    },
     "/admin/orders": {
       "get": {
         "operationId": "list_orders_admin_orders_get",
@@ -28475,6 +31622,222 @@
         "summary": "One order in full",
         "tags": [
           "admin-orders"
+        ]
+      }
+    },
+    "/admin/orders/{order_id}/gift-card": {
+      "get": {
+        "operationId": "order_gift_card_admin_orders__order_id__gift_card_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "order_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Order Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderGiftCardOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Some values in the request are not valid"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "What an order paid by gift card, and its refunds to the card",
+        "tags": [
+          "admin-gift-cards"
+        ]
+      }
+    },
+    "/admin/orders/{order_id}/gift-card/restores": {
+      "post": {
+        "operationId": "request_gift_card_restore_admin_orders__order_id__gift_card_restores_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "order_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Order Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GiftCardRestoreIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderGiftCardOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Some values in the request are not valid"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ask for part of the gift card payment to go back to the card (four eyes)",
+        "tags": [
+          "admin-gift-cards"
         ]
       }
     },
@@ -30675,6 +34038,105 @@
           }
         ],
         "summary": "Flat shipping",
+        "tags": [
+          "admin-settings"
+        ]
+      }
+    },
+    "/admin/settings/shipping-zones": {
+      "put": {
+        "operationId": "save_shipping_zones_admin_settings_shipping_zones_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Save_ShippingZones_"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Some values in the request are not valid"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Shipping zones: rates by delivery state; other states use the flat rates",
         "tags": [
           "admin-settings"
         ]
@@ -32943,6 +36405,234 @@
           }
         ],
         "summary": "Apply a coupon code (refused with the reason if it does not apply)",
+        "tags": [
+          "cart"
+        ]
+      }
+    },
+    "/cart/gift-card": {
+      "delete": {
+        "operationId": "remove_gift_card_cart_gift_card_delete",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Guest-Token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Guest-Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CartOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Some values in the request are not valid"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Remove the gift card",
+        "tags": [
+          "cart"
+        ]
+      },
+      "put": {
+        "operationId": "apply_gift_card_cart_gift_card_put",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Guest-Token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Guest-Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GiftCardCodeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CartOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Some values in the request are not valid"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Pay with a gift card (refused with the reason if it cannot pay); rate-limited",
         "tags": [
           "cart"
         ]
@@ -36525,6 +40215,80 @@
         "summary": "Delete one of your uploaded images",
         "tags": [
           "customization"
+        ]
+      }
+    },
+    "/health/alerts": {
+      "get": {
+        "operationId": "alerts_health_alerts_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 300,
+              "title": "Authorization",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlertsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Some values in the request are not valid"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlertsResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Firing alerts, for an uptime monitor (bearer token)",
+        "tags": [
+          "health"
         ]
       }
     },

@@ -1,6 +1,6 @@
 import uuid
 from datetime import datetime
-from typing import Annotated, Literal
+from typing import Annotated, Final, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -11,6 +11,8 @@ from commerce_api.auth.tokens import OPAQUE_ID_REGEX
 from commerce_api.auth.turnstile import MAX_TOKEN_LENGTH
 from commerce_api.domain.text import Trimmed
 
+# One run of characters an address may hold: no @, whitespace, control or RFC 5322 special.
+_ADDRESS_PART: Final = r'[^@\s\x00-\x1f\x7f-\x9f<>()\[\]\\,;:"]+'
 Email = Annotated[
     str,
     Trimmed(
@@ -18,11 +20,10 @@ Email = Annotated[
         min_length=3,
         max_length=254,
         # C0 and C1 controls listed explicitly: Python's \s covers U+0085 but JSON Schema's
-        # (ECMAScript) does not, and the documented pattern must mean the same in both.
-        pattern=(
-            r"^[^@\s\x00-\x1f\x7f-\x9f]+@[^@\s\x00-\x1f\x7f-\x9f]+"
-            r"\.[^@\s\x00-\x1f\x7f-\x9f]+$"
-        ),
+        # (ECMAScript) does not, and the documented pattern must mean the same in both. The
+        # RFC 5322 specials are refused too: unquoted they make an address no mail header
+        # can carry, and an accepted address must be one the outbox can send to.
+        pattern=rf"^{_ADDRESS_PART}@{_ADDRESS_PART}\.{_ADDRESS_PART}$",
     ),
 ]
 # Bounded input: the policy (12-128) is checked separately to return a helpful message, and

@@ -5,6 +5,7 @@ from datetime import timedelta
 
 from commerce_api.checkout.pricing import PricedCart
 from commerce_api.checkout.schemas import (
+    CartGiftCardOut,
     CartLineOut,
     CartOut,
     DeliveryOut,
@@ -14,7 +15,7 @@ from commerce_api.checkout.schemas import (
     TaxOut,
     TotalsOut,
 )
-from commerce_api.checkout.store import ShippingRates
+from commerce_api.checkout.store import CommerceSettings
 from commerce_api.db.models import Order, OrderItem, Payment
 
 
@@ -58,6 +59,14 @@ def cart_out(priced: PricedCart, coupon_code: str | None) -> CartOut:
         item_count=priced.item_count,
         coupon_code=coupon_code,
         coupon_issue=priced.coupon_issue,
+        gift_card=None
+        if priced.gift_card is None
+        else CartGiftCardOut(
+            code_last4=priced.gift_card.code_last4,
+            balance_minor=priced.gift_card.balance_minor,
+            expires_at=priced.gift_card.expires_at,
+        ),
+        gift_card_issue=priced.gift_card_issue,
         totals=TotalsOut(
             currency=priced.currency,
             subtotal_minor=priced.subtotal_minor,
@@ -72,6 +81,9 @@ def cart_out(priced: PricedCart, coupon_code: str | None) -> CartOut:
                 igst_minor=None if split is None else split.igst_minor,
             ),
             free_shipping_gap_minor=priced.free_shipping_gap_minor,
+            shipping_zone=priced.shipping_zone,
+            gift_card_minor=priced.gift_card_minor,
+            amount_due_minor=priced.amount_due_minor,
         ),
         delivery=delivery,
         gift_wrap_price_minor=priced.gift_wrap_price_minor,
@@ -93,10 +105,12 @@ def order_out(
     order: Order,
     items: Sequence[OrderItem],
     payment: Payment | None,
-    shipping: ShippingRates | None,
+    settings: CommerceSettings | None,
 ) -> OrderOut:
     delivery = None
-    if items and shipping is not None:
+    if items and settings is not None:
+        state = order.shipping_address.get("state_code")
+        shipping, _zone = settings.rates_for(state if isinstance(state, str) else None)
         start = (order.placed_at or order.created_at).date()
         ships_by = start + timedelta(days=max(item.lead_time_days for item in items))
         delivery = DeliveryOut(
@@ -129,6 +143,8 @@ def order_out(
             cgst_minor=order.cgst_minor,
             sgst_minor=order.sgst_minor,
             igst_minor=order.igst_minor,
+            gift_card_minor=order.gift_card_minor,
+            amount_due_minor=order.total_minor - order.gift_card_minor,
         ),
         items=[
             OrderItemOut(

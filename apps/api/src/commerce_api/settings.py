@@ -1,3 +1,4 @@
+import hmac
 import ipaddress
 from functools import lru_cache
 from typing import Annotated, Literal, Self
@@ -13,6 +14,7 @@ from pydantic import (
 )
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
+from commerce_api.auth.totp import TotpKeys
 from commerce_api.auth.turnstile import TEST_SECRETS as TURNSTILE_TEST_SECRETS
 
 Environment = Literal["development", "test", "ci", "staging", "production"]
@@ -21,6 +23,7 @@ LogLevel = Literal["DEBUG", "INFO", "WARNING", "ERROR"]
 _DEPLOYED: frozenset[Environment] = frozenset({"staging", "production"})
 
 _AES_256_KEY_HEX_LENGTH = 64
+_MIN_TOKEN_LENGTH = 32
 _MIN_PAYMENT_SECRET = 16
 
 IPNetwork = ipaddress.IPv4Network | ipaddress.IPv6Network
@@ -35,6 +38,13 @@ def _blank_to_none(value: object) -> object:
 
 Blank = BeforeValidator(_blank_to_none)
 RazorpayKeyId = Annotated[str, Field(pattern=r"^rzp_(test|live)_[A-Za-z0-9]{8,32}$")]
+
+
+def _check_aes_key(name: str, value: SecretStr) -> None:
+    key = value.get_secret_value()
+    if len(key) != _AES_256_KEY_HEX_LENGTH or not all(c in "0123456789abcdef" for c in key):
+        msg = f"{name} must be 64 lowercase hex characters (256 bits)"
+        raise ValueError(msg)
 
 
 def _split_origins(value: object) -> object:
@@ -65,6 +75,9 @@ class Settings(BaseSettings):
     LOG_LEVEL: LogLevel = "INFO"
     # AES-256-GCM key (64 hex chars) encrypting TOTP secrets at rest.
     TOTP_ENCRYPTION_KEY: SecretStr
+    # Set only while rotating: the key being replaced, until `commerce_api.auth.rotate_totp`
+    # has re-encrypted every secret (docs/runbooks/operations.md).
+    TOTP_ENCRYPTION_KEY_PREVIOUS: Annotated[SecretStr | None, Blank] = None
     TURNSTILE_SECRET_KEY: SecretStr
     # k-anonymity check against Have I Been Pwned on signup and password change.
     PASSWORD_BREACH_CHECK: bool = True
@@ -100,6 +113,9 @@ class Settings(BaseSettings):
     # clamd (ClamAV daemon) on the internal network; every customer upload is scanned there.
     CLAMAV_HOST: Annotated[str, Field(min_length=1, max_length=253)]
     CLAMAV_PORT: Annotated[int, Field(ge=1, le=65535)] = 3310
+    # Bearer token an uptime monitor sends to GET /health/alerts (ADR 0020); unset, that
+    # endpoint answers 404. At least 32 characters (`openssl rand -hex 32`).
+    ALERTS_TOKEN: Annotated[SecretStr | None, Blank] = None
     # Razorpay (ADR 0014). All three or none: without them checkout answers "payments
     # unavailable" (local stacks); deployed environments must set live keys.
     RAZORPAY_KEY_ID: Annotated[RazorpayKeyId | None, Blank] = None
@@ -114,6 +130,23 @@ class Settings(BaseSettings):
         return frozenset(str(address) for address in self.STOREFRONT_IPS)
 
     @model_validator(mode="after")
+    def _validate_keys(self) -> Self:
+        alerts = self.ALERTS_TOKEN
+        if alerts is not None and len(alerts.get_secret_value()) < _MIN_TOKEN_LENGTH:
+            msg = "ALERTS_TOKEN must be at least 32 characters"
+            raise ValueError(msg)
+        _check_aes_key("TOTP_ENCRYPTION_KEY", self.TOTP_ENCRYPTION_KEY)
+        if self.TOTP_ENCRYPTION_KEY_PREVIOUS is not None:
+            _check_aes_key("TOTP_ENCRYPTION_KEY_PREVIOUS", self.TOTP_ENCRYPTION_KEY_PREVIOUS)
+            if hmac.compare_digest(
+                self.TOTP_ENCRYPTION_KEY_PREVIOUS.get_secret_value(),
+                self.TOTP_ENCRYPTION_KEY.get_secret_value(),
+            ):
+                msg = "TOTP_ENCRYPTION_KEY_PREVIOUS must differ from TOTP_ENCRYPTION_KEY"
+                raise ValueError(msg)
+        return self
+
+    @model_validator(mode="after")
     def _validate_urls(self) -> Self:
         db = PostgresDsn(self.DATABASE_URL.get_secret_value())
         if db.scheme != "postgresql+asyncpg":
@@ -122,10 +155,6 @@ class Settings(BaseSettings):
         RedisDsn(self.REDIS_URL.get_secret_value())
         if self.UPLOADS_BUCKET == self.MEDIA_BUCKET:
             msg = "UPLOADS_BUCKET must be a separate, private bucket, not MEDIA_BUCKET"
-            raise ValueError(msg)
-        key = self.TOTP_ENCRYPTION_KEY.get_secret_value()
-        if len(key) != _AES_256_KEY_HEX_LENGTH or not all(c in "0123456789abcdef" for c in key):
-            msg = "TOTP_ENCRYPTION_KEY must be 64 lowercase hex characters (256 bits)"
             raise ValueError(msg)
         if self.ENVIRONMENT in _DEPLOYED:
             if self.TURNSTILE_SECRET_KEY.get_secret_value() in TURNSTILE_TEST_SECRETS:
@@ -175,8 +204,12 @@ class Settings(BaseSettings):
         return self.ENVIRONMENT not in _DEPLOYED
 
     @property
-    def totp_key(self) -> bytes:
-        return bytes.fromhex(self.TOTP_ENCRYPTION_KEY.get_secret_value())
+    def totp_keys(self) -> TotpKeys:
+        previous = self.TOTP_ENCRYPTION_KEY_PREVIOUS
+        return TotpKeys(
+            current=bytes.fromhex(self.TOTP_ENCRYPTION_KEY.get_secret_value()),
+            previous=None if previous is None else bytes.fromhex(previous.get_secret_value()),
+        )
 
     @property
     def media_base_url(self) -> str:

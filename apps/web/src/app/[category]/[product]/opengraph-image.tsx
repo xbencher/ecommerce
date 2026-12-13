@@ -23,7 +23,8 @@ export default async function ProductOgImage({
   if (!SLUG.test(category) || !SLUG.test(product)) notFound();
   const page = await getProductPage(category, product);
   if (page === null) notFound();
-  const source = page.seo.og_image_url ?? page.images[0]?.url ?? null;
+  // A JPEG or PNG (WebP photos have a JPEG copy); null leaves the card typographic.
+  const source = page.card_image_url;
   const photo = source === null ? null : await ogPhoto(source, page.id);
   const currency = isCurrencyCode(page.currency) ? page.currency : "INR";
   const prices = page.variants.map((variant) => variant.price_minor);

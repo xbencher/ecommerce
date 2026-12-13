@@ -280,6 +280,8 @@ class ProductMedia(UUIDPrimaryKey, Timestamps, Base):
     kind: Mapped[MediaKind] = mapped_column(str_enum(MediaKind, "media_kind"))
     # Object key in the public media bucket (R2, CP-4); never a client-supplied URL.
     storage_key: Mapped[str] = mapped_column(String(512), unique=True)
+    # JPEG copy of a WebP photo for social share cards (null for JPEG and PNG photos).
+    card_key: Mapped[str | None] = mapped_column(String(512), unique=True)
     # Required: every product image needs a text alternative.
     alt_text: Mapped[str] = mapped_column(String(300))
     width: Mapped[int] = mapped_column(Integer)

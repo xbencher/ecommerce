@@ -65,7 +65,7 @@ from commerce_api.catalog.public_schemas import (
     SitemapIndex,
     SitemapProducts,
 )
-from commerce_api.catalog.schemas import ListingQuery, ProductAttributeOut, Sort
+from commerce_api.catalog.schemas import ListingQuery, ProductAttributeOut, SeoOut, Sort
 from commerce_api.catalog.seo import get_seo
 from commerce_api.catalog.text import rich_text
 from commerce_api.db.enums import AttributeKind, ReviewStatus, SeoEntityType
@@ -194,6 +194,22 @@ def from_price() -> ColumnElement[int]:
         .scalar_subquery()
     )
     return func.coalesce(lowest, Product.base_price_minor)
+
+
+def _card_image(storage: ObjectStorage, media: list[ProductMedia], seo: SeoOut) -> str | None:
+    """The share-card photo: the one SEO chose (else the first), as JPEG or PNG. A WebP photo
+    uses its JPEG copy; until the worker has made one, the card is typographic."""
+    chosen = next(
+        (m for m in media if storage.public_url(m.storage_key) == seo.og_image_url),
+        media[0] if media else None,
+    )
+    if chosen is None:
+        return None
+    if chosen.card_key is not None:
+        return storage.public_url(chosen.card_key)
+    if chosen.storage_key.endswith((".jpg", ".png")):
+        return storage.public_url(chosen.storage_key)
+    return None
 
 
 def _image(storage: ObjectStorage, media: ProductMedia | None) -> PublicImage | None:
@@ -649,11 +665,14 @@ async def product_page(
             raise PRODUCT_NOT_FOUND.error()
         category = shown.by_id[product.category_id]
         storage = resources.storage
-        media = await db.scalars(
-            select(ProductMedia)
-            .where(ProductMedia.product_id == product.id)
-            .order_by(ProductMedia.position)
+        media = list(
+            await db.scalars(
+                select(ProductMedia)
+                .where(ProductMedia.product_id == product.id)
+                .order_by(ProductMedia.position)
+            )
         )
+        seo = await get_seo(db, storage, SeoEntityType.PRODUCT, product.id)
         related_order = await related_ids(db, product.id)
         related = {
             p.id: p
@@ -684,11 +703,12 @@ async def product_page(
                 for a in await attributes_out(db, product.id)
             ],
             images=[i for m in media if (i := _image(storage, m)) is not None],
+            card_image_url=_card_image(storage, media, seo),
             related=await _cards(
                 db, storage, shown, [related[i] for i in related_order if i in related]
             ),
             rating=await _rating(db, product.id),
-            seo=await get_seo(db, storage, SeoEntityType.PRODUCT, product.id),
+            seo=seo,
             published_at=product.published_at,
             updated_at=product.updated_at,
         )

@@ -17,8 +17,10 @@ import {
   saveLegalEntity,
   saveModeration,
   saveShipping,
+  saveShippingZones,
 } from "./actions.ts";
 import { TEMPLATES } from "./templates.ts";
+import { ZoneFields } from "./zone-fields.tsx";
 
 export const metadata: Metadata = { title: "Settings" };
 
@@ -29,6 +31,7 @@ export default async function SettingsPage(): Promise<ReactNode> {
   const editable = can(profile, "settings:update");
   const taxes = can(profile, "taxes:manage");
   const { contact, legal_entity: legal, shipping, checkout, moderation, payments } = settings;
+  const zones = settings.shipping_zones;
   return (
     <main id="main" className="mx-auto flex w-full max-w-6xl flex-col gap-12 px-6 py-12">
       <PageHeader
@@ -151,7 +154,7 @@ export default async function SettingsPage(): Promise<ReactNode> {
       <Section
         id="shipping"
         title="Shipping"
-        description="One flat rate across India, free above a bag total if you set one."
+        description="The standard rate across India, free above a bag total if you set one. States in a shipping zone use the zone's rates instead."
       >
         <ActionForm
           action={saveShipping}
@@ -190,6 +193,26 @@ export default async function SettingsPage(): Promise<ReactNode> {
             inputMode="numeric"
             defaultValue={countField(shipping.value?.transit_days_max)}
             required
+            disabled={!editable}
+          />
+        </ActionForm>
+      </Section>
+
+      <Section
+        id="shipping-zones"
+        title="Shipping zones"
+        description="Different rates and delivery times for chosen states, such as the north-east or the islands. Shoppers see the zone's rate once they enter a delivery address."
+      >
+        <ActionForm
+          action={saveShippingZones}
+          csrf={csrf}
+          submitLabel="Save shipping zones"
+          className="flex flex-col gap-6"
+        >
+          <input type="hidden" name="version" value={zones.version ?? ""} />
+          <ZoneFields
+            zones={zones.value?.zones ?? []}
+            states={settings.gst_states}
             disabled={!editable}
           />
         </ActionForm>

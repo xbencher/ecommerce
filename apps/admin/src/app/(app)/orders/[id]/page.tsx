@@ -17,11 +17,27 @@ import {
   when,
 } from "@/lib/operations";
 
-import { approveRefund, changeStatus, rejectRefund, requestRefund, shipOrder } from "../actions.ts";
+import {
+  approveCardRestore,
+  approveRefund,
+  changeStatus,
+  rejectCardRestore,
+  rejectRefund,
+  requestCardRestore,
+  requestRefund,
+  shipOrder,
+} from "../actions.ts";
 
 export const metadata: Metadata = { title: "Order" };
 
 type Order = Schemas["OrderDetail"];
+type OrderGiftCard = Schemas["OrderGiftCardOut"];
+
+const RESTORE_STATUS: Record<Schemas["GiftCardRestoreStatus"], string> = {
+  requested: "Awaiting approval",
+  approved: "Credited to the card",
+  rejected: "Rejected",
+};
 
 function Hidden({ values }: { readonly values: Readonly<Record<string, string>> }): ReactNode {
   return Object.entries(values).map(([name, value]) => (
@@ -59,6 +75,12 @@ function Totals({ order }: { readonly order: Order }): ReactNode {
     ["Shipping", order.shipping_minor],
     ["Gift wrap", order.gift_wrap_minor],
     ["Total (incl. GST)", order.total_minor],
+    ...(order.gift_card_minor > 0
+      ? ([
+          ["Paid by gift card", -order.gift_card_minor],
+          ["Paid by card / UPI", order.total_minor - order.gift_card_minor],
+        ] satisfies [string, number][])
+      : []),
   ];
   const tax: [string, number][] =
     order.igst_minor > 0
@@ -187,6 +209,83 @@ function Refunds({
   );
 }
 
+function GiftCard({
+  order,
+  card,
+  csrf,
+  canInitiate,
+}: {
+  readonly order: Order;
+  readonly card: OrderGiftCard;
+  readonly csrf: string;
+  readonly canInitiate: boolean;
+}): ReactNode {
+  return (
+    <Section
+      id="gift-card"
+      title="Gift card"
+      description={`${rupees(card.paid_minor, card.currency)} was paid with gift card …${card.code_last4 ?? ""}. ${rupees(card.restorable_minor, card.currency)} can still go back to the card; a second person must approve it.`}
+    >
+      {card.gift_card_id === null ? null : (
+        <Link href={`/marketing/gift-cards/${card.gift_card_id}`} className="text-sm">
+          Open the card&apos;s ledger
+        </Link>
+      )}
+      {card.restores.length === 0 ? null : (
+        <ul className="flex flex-col divide-y divide-border border-y border-border">
+          {card.restores.map((restore) => (
+            <li key={restore.id} className="flex flex-col gap-3 py-4">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <span className="tabular-nums">{rupees(restore.amount_minor, card.currency)}</span>
+                <Badge>{RESTORE_STATUS[restore.status]}</Badge>
+              </div>
+              <p className="text-sm text-fg-muted">
+                {restore.reason} — asked by {restore.requested_by}, {when(restore.created_at)}
+                {restore.decided_by === null ? "" : `; decided by ${restore.decided_by}`}
+                {restore.decision_note === null ? "" : ` (${restore.decision_note})`}
+              </p>
+              {restore.can_decide ? (
+                <div className="grid gap-6 md:grid-cols-2">
+                  <ActionForm
+                    action={approveCardRestore}
+                    csrf={csrf}
+                    submitLabel="Approve and credit the card"
+                  >
+                    <Hidden values={{ order_id: order.id, restore_id: restore.id }} />
+                    <Input label="Note (optional)" name="note" maxLength={300} />
+                  </ActionForm>
+                  <ActionForm
+                    action={rejectCardRestore}
+                    csrf={csrf}
+                    submitLabel="Reject"
+                    variant="secondary"
+                  >
+                    <Hidden values={{ order_id: order.id, restore_id: restore.id }} />
+                    <Input label="Reason" name="note" minLength={5} maxLength={300} required />
+                  </ActionForm>
+                </div>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      )}
+      {canInitiate && card.restorable_minor > 0 ? (
+        <ActionForm
+          action={requestCardRestore}
+          csrf={csrf}
+          submitLabel="Request refund to the gift card"
+          variant="secondary"
+          resetOnSuccess
+        >
+          <Hidden values={{ order_id: order.id }} />
+          <Input label="Amount (₹)" name="amount" inputMode="decimal" required />
+          <Input label="Reason" name="reason" minLength={5} maxLength={300} required />
+        </ActionForm>
+      ) : null}
+    </Section>
+  );
+}
+
 export default async function OrderPage({
   params,
 }: {
@@ -200,6 +299,14 @@ export default async function OrderPage({
     }),
   );
   const csrf = await csrfToken(authConfig);
+  const card =
+    order.gift_card_minor > 0
+      ? await must(
+          (await adminApi()).GET("/admin/orders/{order_id}/gift-card", {
+            params: { path: { order_id: order.id } },
+          }),
+        )
+      : null;
   return (
     <main id="main" className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-6 py-12">
       <PageHeader
@@ -281,6 +388,14 @@ export default async function OrderPage({
             </ol>
           </Section>
           <Refunds order={order} csrf={csrf} canInitiate={can(profile, "refunds:initiate")} />
+          {card === null ? null : (
+            <GiftCard
+              order={order}
+              card={card}
+              csrf={csrf}
+              canInitiate={can(profile, "refunds:initiate")}
+            />
+          )}
         </div>
         <aside className="flex flex-col gap-10">
           <Section id="next" title="Next step">

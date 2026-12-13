@@ -27,6 +27,8 @@ class Links:
     action: str | None = None
     # Newsletter email: leave the list without signing in.
     unsubscribe: str | None = None
+    # Marketing email: the RFC 8058 one-click address mail clients POST to (List-Unsubscribe).
+    one_click: str | None = None
 
 
 @dataclass(frozen=True, slots=True)

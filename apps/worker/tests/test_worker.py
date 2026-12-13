@@ -94,11 +94,15 @@ def test_worker_settings_register_every_cron() -> None:
     names = [job.name for job in module.WorkerSettings.cron_jobs]
     assert names == [
         "cron:record_heartbeat",
+        "cron:check_alerts",
         "cron:expire_unpaid_orders",
         "cron:send_email",
         "cron:render_designs",
+        "cron:queue_campaigns",
         "cron:sync_refunds",
         "cron:purge_email",
+        "cron:sweep_storage",
+        "cron:backfill_share_cards",
     ]
     assert revalidate_storefront in module.WorkerSettings.functions
     assert revalidate_storefront.__name__ == REVALIDATE_JOB

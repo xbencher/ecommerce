@@ -1,7 +1,8 @@
 """Prices a bag from the live catalog, every time (ADR 0014).
 
 Nothing stored in the cart is a price. Each line is priced from its variant, or from a fresh
-quote of its design; then the coupon, gift wrap, shipping and GST are applied. A line that can
+quote of its design; then the coupon, gift wrap, shipping and GST are applied, and last any
+gift card, which pays part of the total rather than lowering it. A line that can
 no longer be bought as it is (hidden product, retired variant, invalid design, too little
 stock) carries an `issue`, and checkout refuses the bag until it is resolved.
 """
@@ -23,7 +24,7 @@ from commerce_api.checkout.coupons import (
     usage_of,
 )
 from commerce_api.checkout.gst import TaxSplit, allocate, included_tax, split
-from commerce_api.checkout.store import CommerceSettings
+from commerce_api.checkout.store import CommerceSettings, ShippingRates
 from commerce_api.customization.context import check_design
 from commerce_api.customization.owner import Owner
 from commerce_api.db.models import (
@@ -31,12 +32,14 @@ from commerce_api.db.models import (
     CartItem,
     Coupon,
     Design,
+    GiftCard,
     InventoryItem,
     Product,
     ProductVariant,
     VariantOption,
 )
 from commerce_api.domain.customization import DesignSpec
+from commerce_api.giftcards.service import unusable_reason
 from commerce_api.media.storage import ObjectStorage
 
 GONE = "This piece is no longer available."
@@ -89,15 +92,26 @@ class PricedCart:
     line_taxes: list[int] = field(default_factory=list)
     split: TaxSplit | None = None
     free_shipping_gap_minor: int | None = None
+    # The shipping zone that priced this bag; None for the domestic rates.
+    shipping_zone: str | None = None
     ships_by: date | None = None
     delivery_from: date | None = None
     delivery_to: date | None = None
+    # Paid by gift card (a payment: prices and GST are unchanged).
+    gift_card: GiftCard | None = None
+    gift_card_issue: str | None = None
+    gift_card_minor: int = 0
 
     @property
     def total_minor(self) -> int:
         return (
             self.subtotal_minor - self.discount_minor + self.shipping_minor + self.gift_wrap_minor
         )
+
+    @property
+    def amount_due_minor(self) -> int:
+        """What is left to pay through the payment provider."""
+        return self.total_minor - self.gift_card_minor
 
     @property
     def item_count(self) -> int:
@@ -237,6 +251,8 @@ class PriceRequest:
     email: str | None
     today: date
     now: datetime
+    # A gift card on the bag pays part or all of the total; it is not a discount.
+    gift_card: GiftCard | None = None
 
 
 async def _apply_coupon(
@@ -267,8 +283,7 @@ async def _apply_coupon(
     return outcome.free_shipping
 
 
-def _shipping(cart: PricedCart, settings: CommerceSettings, *, free_shipping: bool) -> None:
-    rates = settings.shipping
+def _shipping(cart: PricedCart, rates: ShippingRates, *, free_shipping: bool) -> None:
     after_discount = cart.subtotal_minor - cart.discount_minor
     if not cart.lines:
         cart.shipping_minor = 0
@@ -301,13 +316,23 @@ def _tax(cart: PricedCart, settings: CommerceSettings, place_of_supply: str | No
         )
 
 
-def _delivery(cart: PricedCart, settings: CommerceSettings, today: date) -> None:
+def _delivery(cart: PricedCart, rates: ShippingRates, today: date) -> None:
     if not cart.lines:
         return
     production = max(line.lead_time_days for line in cart.lines)
     cart.ships_by = today + timedelta(days=production)
-    cart.delivery_from = cart.ships_by + timedelta(days=settings.shipping.transit_days_min)
-    cart.delivery_to = cart.ships_by + timedelta(days=settings.shipping.transit_days_max)
+    cart.delivery_from = cart.ships_by + timedelta(days=rates.transit_days_min)
+    cart.delivery_to = cart.ships_by + timedelta(days=rates.transit_days_max)
+
+
+def _apply_gift_card(cart: PricedCart, card: GiftCard, now: datetime) -> None:
+    """After everything else: the card pays as much of the total as its balance covers."""
+    cart.gift_card = card
+    issue = unusable_reason(card, cart.currency, now)
+    if issue is not None:
+        cart.gift_card_issue = issue
+        return
+    cart.gift_card_minor = min(card.balance_minor, cart.total_minor) if cart.lines else 0
 
 
 async def price_cart(
@@ -326,7 +351,10 @@ async def price_cart(
     free_shipping = False
     if coupon is not None:
         free_shipping = await _apply_coupon(db, cart, coupon, owner.user_id, request)
-    _shipping(cart, settings, free_shipping=free_shipping)
+    rates, cart.shipping_zone = settings.rates_for(request.place_of_supply)
+    _shipping(cart, rates, free_shipping=free_shipping)
     _tax(cart, settings, request.place_of_supply)
-    _delivery(cart, settings, request.today)
+    _delivery(cart, rates, request.today)
+    if request.gift_card is not None:
+        _apply_gift_card(cart, request.gift_card, request.now)
     return cart

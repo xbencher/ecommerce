@@ -2,6 +2,7 @@ import hmac
 import os
 import re
 import uuid
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Final
 
@@ -21,6 +22,22 @@ class TotpSecretError(Exception):
     """The stored secret could not be decrypted (wrong key or tampered row)."""
 
 
+@dataclass(frozen=True, slots=True)
+class TotpKeys:
+    """The current AES-256-GCM key, and during a rotation the one it replaces. Secrets are
+    always sealed with `current`; `previous` only opens rows not yet re-encrypted."""
+
+    current: bytes
+    previous: bytes | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class Opened:
+    secret: str
+    # Sealed with the previous key: re-encrypt it under the current one.
+    stale: bool
+
+
 def new_secret() -> str:
     """160-bit base32 secret, the RFC 4226 recommended length."""
     return pyotp.random_base32()
@@ -36,12 +53,22 @@ def encrypt_secret(key: bytes, user_id: uuid.UUID, secret: str) -> bytes:
     return nonce + AESGCM(key).encrypt(nonce, secret.encode(), _aad(user_id))
 
 
-def decrypt_secret(key: bytes, user_id: uuid.UUID, blob: bytes) -> str:
+def decrypt_secret(keys: TotpKeys, user_id: uuid.UUID, blob: bytes) -> Opened:
+    """The GCM tag authenticates the key as well as the row, so trying the current key and
+    then the previous one cannot open a secret with the wrong key."""
+    for key, stale in ((keys.current, False), (keys.previous, True)):
+        plain = None if key is None else _open(key, user_id, blob)
+        if plain is not None:
+            return Opened(secret=plain, stale=stale)
+    raise TotpSecretError
+
+
+def _open(key: bytes, user_id: uuid.UUID, blob: bytes) -> str | None:
     nonce, ciphertext = blob[:_NONCE_BYTES], blob[_NONCE_BYTES:]
     try:
         return AESGCM(key).decrypt(nonce, ciphertext, _aad(user_id)).decode()
-    except InvalidTag as exc:
-        raise TotpSecretError from exc
+    except InvalidTag:
+        return None
 
 
 def provisioning_uri(secret: str, *, account: str, issuer: str) -> str:

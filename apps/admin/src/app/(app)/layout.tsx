@@ -37,6 +37,7 @@ const HUBS: Readonly<Record<string, readonly string[]>> = {
     "banners:manage",
     "collections:manage",
     "coupons:manage",
+    "gift_cards:manage",
     "newsletter:manage",
   ],
   "/content": ["cms:manage", "journal:manage", "redirects:manage"],

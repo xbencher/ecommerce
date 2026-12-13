@@ -5,11 +5,12 @@ import pytest
 import structlog
 from alembic import command
 from redis.asyncio import Redis
-from sqlalchemy import make_url
+from sqlalchemy import delete, make_url
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engine
 from sqlalchemy.pool import NullPool
 
+from commerce_api.checkout.store import SHIPPING_ZONES_KEY
 from commerce_api.db.migrate import alembic_config
 from commerce_api.db.models import Setting
 from commerce_api.seed.commerce import SETTINGS as STORE_SETTINGS
@@ -108,8 +109,10 @@ async def engine(database_url: str) -> AsyncIterator[AsyncEngine]:
 
 @pytest.fixture
 async def store_settings(engine: AsyncEngine) -> None:
-    """The demo store settings checkout and quotes read (shipping, GST state, gift wrap)."""
+    """The demo store settings checkout and quotes read (shipping, GST state, gift wrap), and
+    no shipping zones: a test that saves zones never changes another test's prices."""
     async with AsyncSession(engine) as session, session.begin():
+        await session.execute(delete(Setting).where(Setting.key == SHIPPING_ZONES_KEY))
         for key, value, description in STORE_SETTINGS:
             await session.execute(
                 pg_insert(Setting)

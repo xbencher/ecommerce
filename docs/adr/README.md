@@ -21,3 +21,4 @@
 | [0017](0017-admin-modules.md)                    | Admin: invitation-only staff, guarded roles, versioned settings, Markdown-as-nodes content, signed newsletter links           | Accepted |
 | [0018](0018-customer-account.md)                 | Account: order history, checkout-valid saved addresses, wishlist, verified and moderated reviews                              | Accepted |
 | [0019](0019-hardening-and-performance.md)        | Hardening: split CSP (admin nonce, strict storefront), real 404/308 from the proxy, one API error contract, tunnel, JS budget | Accepted |
+| [0020](0020-deferred-features-and-operations.md) | Gift cards as payment, store-sent campaigns, shipping zones, retention sweeps, key rotation, alerting                         | Accepted |

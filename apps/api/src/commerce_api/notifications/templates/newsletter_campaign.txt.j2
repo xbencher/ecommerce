@@ -1,0 +1,17 @@
+{% extends "layout.txt.j2" %}
+{% block body %}
+{{ c.subject }}
+
+{% for paragraph in c.paragraphs %}
+{{ paragraph }}
+
+{% endfor %}
+You receive this because you subscribed to {{ links.brand }} news.
+{% if links.unsubscribe %}
+Unsubscribe at any time:
+
+{{ links.unsubscribe }}
+{% else %}
+(Test send: subscribers see an unsubscribe link here.)
+{% endif %}
+{% endblock %}

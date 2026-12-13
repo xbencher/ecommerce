@@ -48,6 +48,7 @@ function product(overrides: Partial<ProductPage> = {}): ProductPage {
     images: [
       { url: "https://media.example/a.jpg", alt: "", width: 800, height: 1000, variant_id: null },
     ],
+    card_image_url: "https://media.example/a.jpg",
     related: [],
     rating: null,
     seo: {

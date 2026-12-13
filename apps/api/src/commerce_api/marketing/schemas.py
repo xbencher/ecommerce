@@ -16,10 +16,12 @@ from commerce_api.catalog.schemas import AltText, Slug
 from commerce_api.checkout.coupons import CouponRules
 from commerce_api.db.enums import (
     BannerPlacement,
+    CampaignStatus,
     DiscountType,
     HomepageSectionKind,
     PublishStatus,
     SubscriberStatus,
+    SuppressionReason,
     Theme,
 )
 from commerce_api.domain.text import Trimmed
@@ -220,3 +222,63 @@ class SubscriberFilters(_Strict):
 
 class BannerImage(_Strict):
     alt_text: AltText
+
+
+# ---------------------------------------------------------------- campaigns
+
+
+class CampaignIn(_Strict):
+    subject: Annotated[str, Trimmed(min_length=1, max_length=150)]
+    # Plain text: paragraphs separated by a blank line. Never HTML.
+    body: Annotated[str, Field(min_length=1, max_length=20_000)]
+
+
+class CampaignDelivery(_Strict):
+    """Where the queued emails stand (sent and failed rows are purged after 30 and 90 days)."""
+
+    queued: int
+    pending: int
+    sent: int
+    failed: int
+
+
+class CampaignOut(_Strict):
+    id: uuid.UUID
+    subject: str
+    body: str
+    status: CampaignStatus
+    created_at: datetime
+    updated_at: datetime
+    sending_started_at: datetime | None
+    finished_at: datetime | None
+    sent_by: str | None
+    # Confirmed subscribers not suppressed: who a send would reach now.
+    audience: int
+    delivery: CampaignDelivery
+
+
+class CampaignSummary(_Strict):
+    id: uuid.UUID
+    subject: str
+    status: CampaignStatus
+    created_at: datetime
+    finished_at: datetime | None
+    queued: int
+
+
+class CampaignSend(_Strict):
+    # The `updated_at` the admin reviewed: what is sent is exactly what they read.
+    version: datetime
+
+
+class SuppressionIn(_Strict):
+    email: Email
+    detail: Annotated[str, Trimmed(max_length=200)] = ""
+
+
+class SuppressionOut(_Strict):
+    id: uuid.UUID
+    email: str
+    reason: SuppressionReason
+    detail: str
+    created_at: datetime

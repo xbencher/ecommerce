@@ -16,11 +16,15 @@ from commerce_worker.jobs import record_heartbeat
 from commerce_worker.mail import SmtpMailer
 from commerce_worker.operations import (
     MailerHolder,
-    buckets,
+    backfill_share_cards,
+    check_alerts,
     purge_email,
+    queue_campaigns,
     render_designs,
     send_email,
     sender_config,
+    stores,
+    sweep_storage,
     sync_refunds,
 )
 from commerce_worker.orders import PaymentGatewayHolder, expire_unpaid_orders
@@ -62,7 +66,7 @@ async def on_startup(ctx: dict[str, object]) -> None:
     ctx["payments"] = PaymentGatewayHolder(_gateway(_config, http))
     ctx["mailer"] = MailerHolder(SmtpMailer(_config))
     ctx["sender"] = sender_config(_config)
-    ctx["buckets"] = buckets(_config)
+    ctx["stores"] = stores(_config)
 
 
 async def on_shutdown(ctx: dict[str, object]) -> None:
@@ -79,12 +83,18 @@ class WorkerSettings:
     functions: ClassVar[list[object]] = [revalidate_storefront]
     cron_jobs: ClassVar[list[CronJob]] = [
         cron(record_heartbeat, second=0, run_at_startup=True, unique=True, timeout=10),
+        cron(check_alerts, second=50, run_at_startup=True, unique=True, timeout=30),
         cron(expire_unpaid_orders, second=30, unique=True, timeout=120),
         # Email every 15 s: a verification or reset link should arrive while the customer waits.
         cron(send_email, second={5, 20, 35, 50}, unique=True, timeout=240),
         cron(render_designs, second={10, 40}, unique=True, timeout=280),
+        cron(queue_campaigns, second=25, unique=True, timeout=120),
         cron(sync_refunds, minute=set(range(0, 60, 5)), second=15, unique=True, timeout=120),
         cron(purge_email, hour=3, minute=17, second=0, unique=True, timeout=300),
+        cron(sweep_storage, hour=3, minute=41, second=0, unique=True, timeout=1800),
+        cron(
+            backfill_share_cards, minute=set(range(3, 60, 10)), second=45, unique=True, timeout=240
+        ),
     ]
     on_startup = on_startup
     on_shutdown = on_shutdown

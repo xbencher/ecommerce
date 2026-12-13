@@ -37,6 +37,7 @@ from commerce_api.media.images import (
     MAX_UPLOAD_BYTES,
     ImageRejectedError,
     ProcessedImage,
+    card_rendition,
     process_image,
     sniff,
 )
@@ -100,30 +101,41 @@ async def upload(ctx: Ctx, product_id: uuid.UUID, body: Upload) -> list[MediaOut
     await ctx.db.rollback()
     image = await process_upload(body.data)
 
+    card = await anyio.to_thread.run_sync(card_rendition, image, limiter=_IMAGE_WORK)
     key = f"products/{product_id}/{uuid7()}.{image.extension}"
+    card_key = None if card is None else f"products/{product_id}/{uuid7()}-card.jpg"
     storage = ctx.resources.storage
+    stored: list[str] = []
     try:
         await storage.put(key, image.data, image.content_type)
+        stored.append(key)
+        if card is not None and card_key is not None:
+            await storage.put(card_key, card.data, card.content_type)
+            stored.append(card_key)
     except STORAGE_ERRORS as exc:
         log.exception("catalog.media_store_failed", key=key)
+        with anyio.CancelScope(shield=True):
+            for orphan in stored:
+                await _discard(storage_key=orphan, ctx=ctx)
         raise STORAGE_FAILED.error() from exc
     try:
-        product = await _insert(ctx, product_id, body, (key, image))
+        product = await _insert(ctx, product_id, body, (key, card_key, image))
     except BaseException:
         # Stored but never referenced (the commit did not happen): remove it, not leak it.
         with anyio.CancelScope(shield=True):
-            await _discard(storage_key=key, ctx=ctx)
+            for orphan in stored:
+                await _discard(storage_key=orphan, ctx=ctx)
         raise
     await ctx.invalidate(*_tags(product))
     return await media_out(ctx.db, storage, product.id)
 
 
 async def _insert(
-    ctx: Ctx, product_id: uuid.UUID, body: Upload, stored: tuple[str, ProcessedImage]
+    ctx: Ctx, product_id: uuid.UUID, body: Upload, stored: tuple[str, str | None, ProcessedImage]
 ) -> Product:
     """Record the stored image under the product's row lock, re-checking the limit that two
     concurrent uploads could otherwise both pass."""
-    key, image = stored
+    key, card_key, image = stored
     product = await live_product(ctx.db, product_id, lock=True)
     count = await _image_count(ctx.db, product.id)
     if count >= MAX_IMAGES_PER_PRODUCT:
@@ -133,6 +145,7 @@ async def _insert(
         variant_id=body.variant_id,
         kind=MediaKind.IMAGE,
         storage_key=key,
+        card_key=card_key,
         alt_text=body.alt_text,
         width=image.width,
         height=image.height,
@@ -213,7 +226,7 @@ async def delete_media(ctx: Ctx, product_id: uuid.UUID, media_id: uuid.UUID) -> 
     media = await _media(ctx.db, product.id, media_id)
     if is_visible(product) and await _image_count(ctx.db, product.id) <= 1:
         raise LAST_IMAGE.error()
-    key = media.storage_key
+    key, card_key = media.storage_key, media.card_key
     await ctx.db.execute(
         update(SeoMeta).where(SeoMeta.og_image_key == key).values(og_image_key=None)
     )
@@ -227,4 +240,6 @@ async def delete_media(ctx: Ctx, product_id: uuid.UUID, media_id: uuid.UUID) -> 
     )
     await ctx.commit_and_invalidate(*_tags(product))
     await _discard(storage_key=key, ctx=ctx)
+    if card_key is not None:
+        await _discard(storage_key=card_key, ctx=ctx)
     return await media_out(ctx.db, ctx.resources.storage, product.id)

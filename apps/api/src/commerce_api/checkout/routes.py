@@ -12,13 +12,22 @@ from typing import Annotated, Final
 from fastapi import APIRouter, Depends, Header, Path, Request, Response, status
 from sqlalchemy import select
 
+from commerce_api import ops
 from commerce_api.auth.deps import Db, Res
 from commerce_api.auth.routes_common import ERROR, Responses
 from commerce_api.auth.turnstile import verify_turnstile
 from commerce_api.checkout import cart as bag
-from commerce_api.checkout.deps import Caller, CartReader, CartWriter, Payer, webhook_limit
+from commerce_api.checkout.deps import (
+    Caller,
+    CartReader,
+    CartWriter,
+    GiftCardEntrant,
+    Payer,
+    webhook_limit,
+)
 from commerce_api.checkout.orders import (
     CheckoutContext,
+    amount_due,
     confirm,
     handle_webhook,
     latest_payment,
@@ -30,7 +39,9 @@ from commerce_api.checkout.pricing import PricedCart, PriceRequest, price_cart
 from commerce_api.checkout.problems import (
     CHALLENGE_FAILED,
     COUPON_INVALID,
+    ORDER_CLOSED,
     PAYMENTS_UNAVAILABLE,
+    WEBHOOK_INVALID,
 )
 from commerce_api.checkout.schemas import (
     CartItemIn,
@@ -53,6 +64,8 @@ from commerce_api.customization.context import atelier_today
 from commerce_api.customization.owner import Owner
 from commerce_api.db.models import Order, OrderItem, Payment
 from commerce_api.errors import ApiError
+from commerce_api.giftcards.problems import GIFT_CARD_INVALID
+from commerce_api.giftcards.schemas import GiftCardCodeIn
 from commerce_api.media.body import read_capped
 from commerce_api.payments.gateway import PaymentGateway
 from commerce_api.resources import Resources
@@ -100,6 +113,7 @@ async def _priced(
     settings = await commerce_settings(db)
     cart = await bag.find_cart(db, owner)
     coupon = await bag.coupon_of(db, cart)
+    card = await bag.gift_card_of(db, cart)
     priced = await price_cart(
         db,
         resources.storage,
@@ -113,6 +127,7 @@ async def _priced(
             email=email,
             today=atelier_today(),
             now=datetime.now(UTC),
+            gift_card=card,
         ),
     )
     return priced, None if coupon is None else coupon.code
@@ -187,6 +202,30 @@ async def remove_coupon(owner: CartWriter, db: Db, resources: Res) -> CartOut:
     return await _cart(db, resources, owner)
 
 
+@router.put(
+    "/cart/gift-card",
+    tags=_CART,
+    responses=ERRORS,
+    summary="Pay with a gift card (refused with the reason if it cannot pay); rate-limited",
+)
+async def apply_gift_card(
+    body: GiftCardCodeIn, owner: GiftCardEntrant, db: Db, resources: Res
+) -> CartOut:
+    await bag.attach_gift_card(db, owner, body.code)
+    priced, code = await _priced(db, resources, owner)
+    if priced.gift_card_issue is not None:
+        await db.rollback()
+        raise GIFT_CARD_INVALID.error(reason=priced.gift_card_issue)
+    await db.commit()
+    return cart_out(priced, code)
+
+
+@router.delete("/cart/gift-card", tags=_CART, responses=ERRORS, summary="Remove the gift card")
+async def remove_gift_card(owner: CartWriter, db: Db, resources: Res) -> CartOut:
+    await bag.detach_gift_card(db, owner)
+    return await _cart(db, resources, owner)
+
+
 # ---------------------------------------------------------------- checkout
 
 
@@ -208,6 +247,9 @@ async def checkout_quote(
 async def _session(
     db: Db, resources: Resources, gateway: PaymentGateway, order: Order
 ) -> CheckoutOut:
+    if amount_due(order) == 0:
+        # A gift card paid for all of it: the order is already paid.
+        return CheckoutOut(order_id=order.id, order_number=order.number, payment=None)
     payment = await payment_for(db, gateway, order)
     name = order.shipping_address.get("full_name")
     return CheckoutOut(
@@ -270,6 +312,9 @@ async def checkout(
 async def reopen_payment(order_id: OrderId, owner: Payer, db: Db, resources: Res) -> CheckoutOut:
     gateway = _gateway(resources)
     order = await owned_order(db, owner, order_id)
+    if amount_due(order) == 0:
+        # Paid in full by gift card when it was placed: nothing to reopen.
+        raise ORDER_CLOSED.error()
     return await _session(db, resources, gateway, order)
 
 
@@ -281,7 +326,7 @@ async def _order(db: Db, order: Order) -> OrderOut:
     )
     payment: Payment | None = await latest_payment(db, order)
     settings = await commerce_settings(db)
-    return order_out(order, items, payment, settings.shipping)
+    return order_out(order, items, payment, settings)
 
 
 @router.post(
@@ -334,5 +379,11 @@ async def razorpay_webhook(
 ) -> Response:
     gateway = _gateway(resources)
     body = await read_capped(request, _MAX_WEBHOOK_BYTES, WEBHOOK_TOO_LARGE)
-    await handle_webhook(db, gateway, body, signature, event_id)
+    try:
+        await handle_webhook(db, gateway, body, signature, event_id)
+    except ApiError as exc:
+        # A run of these means a wrong webhook secret (or someone probing): alert on it.
+        if exc.code == WEBHOOK_INVALID.code:
+            await ops.count(resources.redis, ops.Signal.WEBHOOK_REJECTED, datetime.now(UTC))
+        raise
     return Response(status_code=status.HTTP_204_NO_CONTENT)

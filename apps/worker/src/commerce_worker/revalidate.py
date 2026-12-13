@@ -11,6 +11,7 @@ import hmac
 import json
 import time
 from collections.abc import Mapping
+from datetime import UTC, datetime
 from typing import Final
 
 import httpx2
@@ -19,6 +20,7 @@ from arq import Retry
 from arq.connections import ArqRedis
 from redis.exceptions import RedisError
 
+from commerce_api import ops
 from commerce_api.catalog.cache import drop_cached
 from commerce_worker.config import WorkerConfig
 
@@ -72,14 +74,15 @@ async def revalidate_storefront(ctx: Mapping[str, object], tags: list[str]) -> i
         )
     except httpx2.TransportError as exc:
         log.warning("worker.revalidate_unreachable", attempt=attempt, error=type(exc).__name__)
-        raise _retry_or_give_up(attempt) from exc
+        raise await _retry_or_give_up(redis, attempt) from exc
 
     if response.status_code in _RETRY_STATUSES:
         log.warning("worker.revalidate_retry", attempt=attempt, status=response.status_code)
-        raise _retry_or_give_up(attempt)
+        raise await _retry_or_give_up(redis, attempt)
     if response.is_error:
         # 4xx other than the above is a configuration problem (secret, URL): retrying won't fix it.
         log.error("worker.revalidate_rejected", status=response.status_code, tags=sorted(tags))
+        await ops.count(redis, ops.Signal.REVALIDATION_FAILED, datetime.now(UTC))
     else:
         log.info("worker.revalidated", tags=sorted(tags))
     return response.status_code
@@ -89,9 +92,10 @@ def _backoff(attempt: int) -> int:
     return min(300, 5 * (1 << attempt))
 
 
-def _retry_or_give_up(attempt: int) -> Exception:
+async def _retry_or_give_up(redis: ArqRedis, attempt: int) -> Exception:
     if attempt >= MAX_TRIES:
         # Cached pages still expire on their own; this only delays freshness.
         log.error("worker.revalidate_gave_up", attempt=attempt)
+        await ops.count(redis, ops.Signal.REVALIDATION_FAILED, datetime.now(UTC))
         return RuntimeError("storefront revalidation failed")
     return Retry(defer=_backoff(attempt))

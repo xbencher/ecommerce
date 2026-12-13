@@ -1,10 +1,12 @@
 from collections.abc import AsyncIterator, Callable
 from contextlib import AbstractAsyncContextManager, asynccontextmanager
+from datetime import UTC, datetime
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.types import Scope
 
-from commerce_api import health
+from commerce_api import health, ops
 from commerce_api.account import routes as account_routes
 from commerce_api.audit_log import routes as audit_log_routes
 from commerce_api.auth import routes_admin, routes_customer
@@ -17,13 +19,14 @@ from commerce_api.customization import routes_admin as customization_admin
 from commerce_api.customization import routes_public as customization_public
 from commerce_api.dashboard import routes as dashboard_routes
 from commerce_api.errors import document_errors, register_error_handlers
+from commerce_api.giftcards import routes as giftcard_routes
 from commerce_api.inventory import routes as inventory_routes
 from commerce_api.logging import configure_logging
 from commerce_api.marketing import routes as marketing_routes
 from commerce_api.middleware import RequestContextMiddleware
 from commerce_api.orders import routes_admin as orders_admin
 from commerce_api.orders import routes_customer as orders_customer
-from commerce_api.resources import Overrides, close_resources, open_resources
+from commerce_api.resources import Overrides, Resources, close_resources, open_resources
 from commerce_api.settings import Settings, get_settings
 from commerce_api.staff import routes as staff_routes
 from commerce_api.store_settings import routes as settings_routes
@@ -69,6 +72,7 @@ def build_app(*, expose_docs: bool, lifespan: Lifespan | None = None) -> FastAPI
     app.include_router(account_routes.account)
     app.include_router(account_routes.public)
     app.include_router(account_routes.admin)
+    app.include_router(giftcard_routes.router)
     register_error_handlers(app)
     if expose_docs:
         # FastAPI caches the generated document: write the one error contract into it once.
@@ -100,9 +104,18 @@ def create_app(settings: Settings, overrides: Overrides | None = None) -> FastAP
         max_age=600,
     )
     app.add_middleware(
-        RequestContextMiddleware, enable_hsts=settings.ENVIRONMENT in {"staging", "production"}
+        RequestContextMiddleware,
+        enable_hsts=settings.ENVIRONMENT in {"staging", "production"},
+        on_server_error=_count_server_error,
     )
     return app
+
+
+async def _count_server_error(scope: Scope) -> None:
+    app = scope.get("app")
+    resources = getattr(getattr(app, "state", None), "resources", None)
+    if isinstance(resources, Resources):
+        await ops.count(resources.redis, ops.Signal.SERVER_ERROR, datetime.now(UTC))
 
 
 def create_app_from_env() -> FastAPI:

@@ -156,10 +156,15 @@ export default async function DesignPage({
               />
             </ActionForm>
           ) : null}
+          {review.files_purged ? (
+            <p className="text-fg-muted">
+              Files for this closed order were removed under the retention policy.
+            </p>
+          ) : null}
           {review.status === "approved" && can(profile, "orders:export") ? (
             review.print_file_ready ? (
               <a href={`/designs/${review.id}/print-file`}>Download print-ready files (ZIP)</a>
-            ) : (
+            ) : review.files_purged ? null : (
               <p className="text-fg-muted">The print-ready files are being prepared.</p>
             )
           ) : null}

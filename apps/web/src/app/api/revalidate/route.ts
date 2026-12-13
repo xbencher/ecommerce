@@ -46,8 +46,12 @@ export async function POST(request: Request): Promise<Response> {
   if (body === null) {
     return reply(413, { error: "too_large" });
   }
+  const { REVALIDATE_SECRET, REVALIDATE_SECRET_PREVIOUS } = runtimeSecrets();
   const verdict = verifyRevalidation({
-    secret: runtimeSecrets().REVALIDATE_SECRET,
+    secrets:
+      REVALIDATE_SECRET_PREVIOUS === undefined
+        ? [REVALIDATE_SECRET]
+        : [REVALIDATE_SECRET, REVALIDATE_SECRET_PREVIOUS],
     timestamp: request.headers.get(TIMESTAMP_HEADER),
     signature: request.headers.get(SIGNATURE_HEADER),
     body,

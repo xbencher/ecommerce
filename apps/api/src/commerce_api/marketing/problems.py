@@ -36,3 +36,8 @@ CHALLENGE_FAILED: Final = Problem(
 LINK_INVALID: Final = Problem(
     _404, "link_invalid", "This link is invalid or has expired. Please sign up again."
 )
+CAMPAIGN_NOT_FOUND: Final = Problem(_404, "not_found", "Campaign not found.")
+CAMPAIGN_STATE: Final = Problem(
+    _409, "campaign_state", "This campaign is {state}: {what}. Reload the page."
+)
+SUPPRESSION_NOT_FOUND: Final = Problem(_404, "not_found", "That address is not suppressed.")

@@ -8,7 +8,8 @@ import { z } from "zod";
  * The worker signs "<unix seconds>.<raw body>" with HMAC-SHA256 and the shared
  * REVALIDATE_SECRET. A request is accepted only with a valid signature and a
  * timestamp within five minutes; a replay inside that window can only repeat an
- * idempotent cache refresh.
+ * idempotent cache refresh. While the secret is being rotated, the storefront also
+ * accepts REVALIDATE_SECRET_PREVIOUS, so web and worker can restart one at a time.
  */
 export const SIGNATURE_HEADER = "x-revalidate-signature";
 export const TIMESTAMP_HEADER = "x-revalidate-timestamp";
@@ -27,7 +28,8 @@ export type Verdict =
   | { readonly ok: false; readonly reason: "signature" | "timestamp" | "body" };
 
 export interface SignedRequest {
-  readonly secret: string;
+  /** The current secret first, then the one being retired (if any). */
+  readonly secrets: readonly string[];
   readonly timestamp: string | null;
   readonly signature: string | null;
   readonly body: string;
@@ -46,7 +48,7 @@ function sameSignature(expected: string, received: string): boolean {
 }
 
 export function verifyRevalidation(request: SignedRequest): Verdict {
-  const { secret, timestamp, signature, body, nowSeconds } = request;
+  const { secrets, timestamp, signature, body, nowSeconds } = request;
   if (timestamp === null || !/^\d{1,12}$/.test(timestamp)) {
     return { ok: false, reason: "timestamp" };
   }
@@ -54,7 +56,11 @@ export function verifyRevalidation(request: SignedRequest): Verdict {
     return { ok: false, reason: "timestamp" };
   }
   // Checked before parsing: unauthenticated bodies are never interpreted.
-  if (signature === null || !sameSignature(sign(secret, timestamp, body), signature)) {
+  // Every secret is checked (no early exit), so timing does not reveal which one matched.
+  const matches = secrets.map((secret) =>
+    signature === null ? false : sameSignature(sign(secret, timestamp, body), signature),
+  );
+  if (!matches.includes(true)) {
     return { ok: false, reason: "signature" };
   }
   let parsed: unknown;

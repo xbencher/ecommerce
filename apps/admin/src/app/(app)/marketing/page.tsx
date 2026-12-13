@@ -33,6 +33,18 @@ const AREAS: readonly { href: Route; title: string; text: string; permission: st
     permission: "coupons:manage",
   },
   {
+    href: "/marketing/gift-cards",
+    title: "Gift cards",
+    text: "Issue store credit, follow each card's balance, and cancel a card.",
+    permission: "gift_cards:manage",
+  },
+  {
+    href: "/marketing/campaigns",
+    title: "Campaigns",
+    text: "Write and send newsletters, with a test copy first; see who no longer gets them.",
+    permission: "newsletter:manage",
+  },
+  {
     href: "/marketing/newsletter",
     title: "Newsletter",
     text: "Confirmed subscribers and their consent, with CSV export.",

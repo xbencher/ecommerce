@@ -131,6 +131,19 @@ class TotalsOut(_Out):
     tax: TaxOut
     # Spend this much more (after discounts) for free shipping; null when it already applies.
     free_shipping_gap_minor: int | None
+    # The shipping zone for the delivery state; null for the standard domestic rates (and
+    # before an address is known).
+    shipping_zone: str | None
+    # Paid by the gift card on the bag; GST and the total are unchanged by it.
+    gift_card_minor: int
+    # What is left to pay by card, UPI or netbanking.
+    amount_due_minor: int
+
+
+class CartGiftCardOut(_Out):
+    code_last4: str
+    balance_minor: int
+    expires_at: datetime
 
 
 class DeliveryOut(_Out):
@@ -144,6 +157,9 @@ class CartOut(_Out):
     item_count: int
     coupon_code: str | None
     coupon_issue: str | None
+    gift_card: CartGiftCardOut | None
+    # Why the card on the bag cannot pay (expired, cancelled, empty); checkout refuses it.
+    gift_card_issue: str | None
     totals: TotalsOut
     delivery: DeliveryOut | None
     gift_wrap_price_minor: int
@@ -200,6 +216,8 @@ class CheckoutIn(_In):
     billing_address: AddressIn | None = None
     # The total the shopper agreed to; a different server total refuses the order (409).
     expected_total_minor: Annotated[int, Field(ge=0)]
+    # What they agreed to pay after any gift card; null means the whole total (no card).
+    expected_amount_due_minor: Annotated[int, Field(ge=0)] | None = None
     turnstile_token: TurnstileToken
 
 
@@ -226,7 +244,8 @@ class PaymentSessionOut(_Out):
 class CheckoutOut(_Out):
     order_id: uuid.UUID
     order_number: int
-    payment: PaymentSessionOut
+    # Null when a gift card paid the whole order: it is already paid.
+    payment: PaymentSessionOut | None
 
 
 class PaymentConfirmIn(_In):
@@ -262,6 +281,8 @@ class OrderTotalsOut(_Out):
     cgst_minor: int
     sgst_minor: int
     igst_minor: int
+    gift_card_minor: int
+    amount_due_minor: int
 
 
 class OrderOut(_Out):

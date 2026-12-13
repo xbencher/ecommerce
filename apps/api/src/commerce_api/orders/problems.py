@@ -9,6 +9,7 @@ from commerce_api.catalog.problems import Problem
 _403: Final = status.HTTP_403_FORBIDDEN
 _404: Final = status.HTTP_404_NOT_FOUND
 _409: Final = status.HTTP_409_CONFLICT
+_410: Final = status.HTTP_410_GONE
 _422: Final = status.HTTP_422_UNPROCESSABLE_CONTENT
 _503: Final = status.HTTP_503_SERVICE_UNAVAILABLE
 
@@ -18,6 +19,9 @@ REFUND_NOT_FOUND: Final = Problem(_404, "not_found", "Refund not found.")
 ITEM_NOT_FOUND: Final = Problem(_404, "not_found", "Inventory item not found.")
 MATERIAL_NOT_FOUND: Final = Problem(_404, "not_found", "Raw material not found.")
 FILE_NOT_READY: Final = Problem(_404, "not_ready", "That file is not ready yet.")
+FILE_PURGED: Final = Problem(
+    _410, "file_purged", "That file was removed under the retention policy."
+)
 INVOICE_NOT_ISSUED: Final = Problem(
     _404, "not_issued", "The invoice is issued when the order ships."
 )

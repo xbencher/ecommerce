@@ -50,10 +50,21 @@ export function parseServerEnv(source: Readonly<Record<string, string | undefine
  * is also parsed during `next build`, so no secret is ever required (or baked) at build time.
  * Checked at boot by instrumentation.ts and read lazily via `runtimeSecrets()`.
  */
-export const runtimeSecretsSchema = z.object({
-  // Shared with the worker, which signs catalog revalidation webhooks with it.
-  REVALIDATE_SECRET: z.string().min(32).max(256),
-});
+export const runtimeSecretsSchema = z
+  .object({
+    // Shared with the worker, which signs catalog revalidation webhooks with it.
+    REVALIDATE_SECRET: z.string().min(32).max(256),
+    // Set only while rotating: the secret being retired, still accepted
+    // (docs/runbooks/operations.md).
+    REVALIDATE_SECRET_PREVIOUS: z.preprocess(
+      (value) => (value === "" ? undefined : value),
+      z.string().min(32).max(256).optional(),
+    ),
+  })
+  .refine((value) => value.REVALIDATE_SECRET_PREVIOUS !== value.REVALIDATE_SECRET, {
+    error: "REVALIDATE_SECRET_PREVIOUS must differ from REVALIDATE_SECRET",
+    path: ["REVALIDATE_SECRET_PREVIOUS"],
+  });
 
 export type RuntimeSecrets = z.infer<typeof runtimeSecretsSchema>;
 

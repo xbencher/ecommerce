@@ -56,6 +56,24 @@ SAMPLES: Final[dict[Template, dict[str, object]]] = {
     Template.STAFF_CREDENTIALS_CHANGED: _ACCOUNT,
     Template.ADMIN_INVITE: _ACCOUNT,
     Template.NEWSLETTER_CONFIRM: {"subscriber_id": str(_USER)},
+    Template.GIFT_CARD: {
+        "gift_card_id": str(_USER),
+        "recipient_name": "Asha",
+        "amount_minor": 500000,
+        "currency": "INR",
+        "code": "7K3M-Q9PX-2HDR-W4NT",
+        "expires_on": "2027-12-31",
+        "message": "Happy birthday, with love from all of us.",
+    },
+    Template.NEWSLETTER_CAMPAIGN: {
+        "campaign_id": str(_USER),
+        "subscriber_id": str(_USER),
+        "subject": "The winter edit is here",
+        "paragraphs": [
+            "Hand-loomed pashmina in five new colours, finished in our atelier.",
+            "Every piece can carry your monogram, embroidered by hand.",
+        ],
+    },
     Template.LOW_STOCK: {
         "lines": [{"name": "Ivory silk (metre)", "available": 3, "threshold": 5, "unit": "meter"}]
     },

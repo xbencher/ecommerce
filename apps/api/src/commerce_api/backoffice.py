@@ -131,6 +131,7 @@ BannersManage = Annotated[Ctx, Depends(admin_ctx("banners:manage", ADMIN_WRITE))
 HomepageManage = Annotated[Ctx, Depends(admin_ctx("homepage:manage", ADMIN_WRITE))]
 NewsletterManage = Annotated[Ctx, Depends(admin_ctx("newsletter:manage", ADMIN_WRITE))]
 NewsletterExport = Annotated[Ctx, Depends(admin_ctx("newsletter:manage", EXPORT))]
+GiftCardsManage = Annotated[Ctx, Depends(admin_ctx("gift_cards:manage", ADMIN_WRITE))]
 # Content and SEO
 CmsManage = Annotated[Ctx, Depends(admin_ctx("cms:manage", ADMIN_WRITE))]
 JournalManage = Annotated[Ctx, Depends(admin_ctx("journal:manage", ADMIN_WRITE))]

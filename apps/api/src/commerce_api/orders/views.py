@@ -146,6 +146,8 @@ async def reviews_out(
                 if review.proof_key is not None and visible
                 else None,
                 print_file_ready=staff and review.print_file_key is not None,
+                files_purged=review.proof_purged_at is not None
+                or review.print_file_purged_at is not None,
                 render_error=review.render_error if staff else None,
                 choices=choices,
                 events=[
@@ -402,6 +404,7 @@ async def order_detail(
         sgst_minor=order.sgst_minor,
         igst_minor=order.igst_minor,
         total_minor=order.total_minor,
+        gift_card_minor=order.gift_card_minor,
         coupon_code=order.coupon_code,
         place_of_supply=order.place_of_supply,
         shipping_address=_address(order.shipping_address),
@@ -479,7 +482,7 @@ async def customer_order(
     invoice = await db.scalar(select(Invoice).where(Invoice.order_id == order.id))
     settings = await commerce_settings(db)
     return CustomerOrderOut(
-        order=order_out(order, items, await latest_payment(db, order), settings.shipping),
+        order=order_out(order, items, await latest_payment(db, order), settings),
         timeline=[TimelineOut(status=h.to_status, at=h.created_at) for h in history],
         designs=await reviews_out(db, storage, reviews, staff=False),
         shipment=None

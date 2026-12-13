@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, Response, status
 
 from commerce_api.auth.deps import admin_ip_allowed
 from commerce_api.backoffice import ERRORS, SettingsRead, SettingsUpdate, TaxesManage
-from commerce_api.checkout.store import ShippingRates
+from commerce_api.checkout.store import ShippingRates, ShippingZones
 from commerce_api.notifications.messages import Template
 from commerce_api.orders.invoices import LegalEntity
 from commerce_api.store_settings import previews, service
@@ -54,6 +54,18 @@ async def save_legal_entity(body: Save[LegalEntity], ctx: TaxesManage) -> Respon
 )
 async def save_shipping(body: Save[ShippingRates], ctx: SettingsUpdate) -> Response:
     await service.save_shipping(ctx, body.value, body.version)
+    return Response(status_code=_NO_CONTENT)
+
+
+@router.put(
+    "/shipping-zones",
+    tags=_TAGS,
+    status_code=_NO_CONTENT,
+    responses=ERRORS,
+    summary="Shipping zones: rates by delivery state; other states use the flat rates",
+)
+async def save_shipping_zones(body: Save[ShippingZones], ctx: SettingsUpdate) -> Response:
+    await service.save_shipping_zones(ctx, body.value, body.version)
     return Response(status_code=_NO_CONTENT)
 
 

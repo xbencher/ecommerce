@@ -30,7 +30,9 @@ from commerce_api.customization.owner import Owner
 from commerce_api.customization.problems import DESIGN_NOT_FOUND
 from commerce_api.db.enums import CartStatus
 from commerce_api.db.ids import uuid7
-from commerce_api.db.models import Cart, CartItem, Coupon, Design, ProductVariant
+from commerce_api.db.models import Cart, CartItem, Coupon, Design, GiftCard, ProductVariant
+from commerce_api.giftcards import service as giftcards
+from commerce_api.giftcards.problems import GIFT_CARD_INVALID
 from commerce_api.media.storage import ObjectStorage
 
 CART_LIFETIME: Final = timedelta(days=30)
@@ -59,6 +61,7 @@ async def find_cart(db: AsyncSession, owner: Owner, *, lock: bool = False) -> Ca
         # Abandoned: start again with an empty bag (the owner keeps the same record).
         await db.execute(delete(CartItem).where(CartItem.cart_id == cart.id))
         cart.coupon_id = None
+        cart.gift_card_id = None
         cart.expires_at = datetime.now(UTC) + CART_LIFETIME
         await db.flush()
     return cart
@@ -219,6 +222,31 @@ async def detach_coupon(db: AsyncSession, owner: Owner) -> None:
     cart = await find_cart(db, owner, lock=True)
     if cart is not None:
         cart.coupon_id = None
+        await db.commit()
+
+
+async def gift_card_of(db: AsyncSession, cart: Cart | None) -> GiftCard | None:
+    if cart is None or cart.gift_card_id is None:
+        return None
+    return await db.get(GiftCard, cart.gift_card_id)
+
+
+async def attach_gift_card(db: AsyncSession, owner: Owner, code: str) -> Cart:
+    """Puts the card on the bag (not committed: the caller prices the bag first and commits
+    only if the card can pay). An unknown code says nothing about why."""
+    card = await giftcards.find_by_code(db, code)
+    if card is None:
+        raise GIFT_CARD_INVALID.error(reason=giftcards.UNKNOWN)
+    cart = await ensure_cart(db, owner)
+    cart.gift_card_id = card.id
+    await db.flush()
+    return cart
+
+
+async def detach_gift_card(db: AsyncSession, owner: Owner) -> None:
+    cart = await find_cart(db, owner, lock=True)
+    if cart is not None:
+        cart.gift_card_id = None
         await db.commit()
 
 

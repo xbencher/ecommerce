@@ -7,6 +7,7 @@ token ever sits in the database.
 """
 
 import uuid
+from datetime import date
 from enum import StrEnum
 from typing import Annotated, Final
 
@@ -30,6 +31,8 @@ class Template(StrEnum):
     ADMIN_INVITE = "admin_invite"
     STAFF_CREDENTIALS_CHANGED = "staff_credentials_changed"
     NEWSLETTER_CONFIRM = "newsletter_confirm"
+    GIFT_CARD = "gift_card"
+    NEWSLETTER_CAMPAIGN = "newsletter_campaign"
 
 
 Text = Annotated[str, Field(max_length=1000)]
@@ -111,6 +114,20 @@ class NewsletterMessage(_Context):
     subscriber_id: uuid.UUID
 
 
+class CampaignMessage(_Context):
+    """One newsletter to one subscriber. The row holds ids only: the campaign's words are read
+    when it is sent (so a campaign is stored once, not once per subscriber). A test send to
+    staff has no subscriber and so no unsubscribe link."""
+
+    campaign_id: uuid.UUID
+    subscriber_id: uuid.UUID | None
+    # Filled by the sender from the campaign, just before rendering.
+    subject: Annotated[str, Field(max_length=150)] = ""
+    paragraphs: Annotated[
+        list[Annotated[str, Field(max_length=20_000)]], Field(max_length=200)
+    ] = []
+
+
 class StockLine(_Context):
     name: Name
     available: int
@@ -120,6 +137,18 @@ class StockLine(_Context):
 
 class LowStock(_Context):
     lines: Annotated[list[StockLine], Field(min_length=1, max_length=100)]
+
+
+class GiftCardMessage(_Context):
+    """A gift card for its recipient. Holds the code: sent rows are purged (outbox)."""
+
+    gift_card_id: uuid.UUID
+    recipient_name: Name | None
+    amount_minor: Annotated[int, Field(gt=0)]
+    currency: str
+    code: Annotated[str, Field(pattern=r"^[0-9A-Z]{4}(-[0-9A-Z]{4}){3}$")]
+    expires_on: date
+    message: Text | None = None
 
 
 CONTEXTS: Final[dict[Template, type[_Context]]] = {
@@ -139,7 +168,12 @@ CONTEXTS: Final[dict[Template, type[_Context]]] = {
     Template.ADMIN_INVITE: AccountMessage,
     Template.STAFF_CREDENTIALS_CHANGED: AccountMessage,
     Template.NEWSLETTER_CONFIRM: NewsletterMessage,
+    Template.GIFT_CARD: GiftCardMessage,
+    Template.NEWSLETTER_CAMPAIGN: CampaignMessage,
 }
+
+# Marketing email: never sent to a suppressed address, and carries one-click unsubscribe.
+MARKETING_TEMPLATES: Final = frozenset({Template.NEWSLETTER_CAMPAIGN})
 
 # Account emails sent to staff accounts; every other account email goes to customers.
 STAFF_TEMPLATES: Final = frozenset({Template.ADMIN_INVITE, Template.STAFF_CREDENTIALS_CHANGED})
@@ -161,6 +195,8 @@ SUBJECTS: Final[dict[Template, str]] = {
     Template.ADMIN_INVITE: "You are invited to the store admin",
     Template.STAFF_CREDENTIALS_CHANGED: "Your admin password was changed",
     Template.NEWSLETTER_CONFIRM: "Confirm your subscription",
+    Template.GIFT_CARD: "A gift card for you",
+    Template.NEWSLETTER_CAMPAIGN: "{subject}",
 }
 
 
@@ -170,6 +206,8 @@ def subject(template: Template, context: _Context) -> str:
         fields["number"] = context.number
     if isinstance(context, LowStock):
         fields["count"] = len(context.lines)
+    if isinstance(context, CampaignMessage):
+        fields["subject"] = context.subject
     return SUBJECTS[template].format(**fields)
 
 

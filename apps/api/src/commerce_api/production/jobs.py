@@ -76,7 +76,9 @@ async def _claim(db: AsyncSession, *, print_file: bool) -> _Claimed | None:
     query = select(DesignReview).where(DesignReview.render_error.is_(None))
     if print_file:
         query = query.where(
-            DesignReview.status == S.APPROVED, DesignReview.print_file_key.is_(None)
+            DesignReview.status == S.APPROVED,
+            DesignReview.print_file_key.is_(None),
+            DesignReview.print_file_purged_at.is_(None),
         )
     else:
         query = query.where(DesignReview.status.in_(_NEEDS_PROOF), DesignReview.proof_key.is_(None))

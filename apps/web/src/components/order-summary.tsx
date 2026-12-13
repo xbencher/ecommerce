@@ -16,6 +16,12 @@ export interface SummaryTotals {
   readonly sgst_minor: number | null;
   readonly igst_minor: number | null;
   readonly tax_minor: number;
+  /** The shipping zone that set the rate (bag and checkout quotes only). */
+  readonly shipping_zone?: string | null;
+  /** Paid by gift card: a payment, so the total and its GST are unchanged. */
+  readonly gift_card_minor: number;
+  /** What is left to pay through the payment provider. */
+  readonly amount_due_minor: number;
 }
 
 export interface SummaryDelivery {
@@ -59,10 +65,13 @@ export function OrderSummary({
   totals,
   delivery,
   couponCode,
+  giftCardLast4 = null,
 }: {
   readonly totals: SummaryTotals;
   readonly delivery: SummaryDelivery | null;
   readonly couponCode: string | null;
+  /** The last four characters of the card that paid, when known (the bag and checkout). */
+  readonly giftCardLast4?: string | null;
 }): ReactNode {
   const { currency } = totals;
   const taxes: [string, number | null][] = [
@@ -83,12 +92,28 @@ export function OrderSummary({
         {totals.gift_wrap_minor > 0 ? (
           <Row label="Gift wrapping">{money(totals.gift_wrap_minor, currency)}</Row>
         ) : null}
-        <Row label="Shipping">
+        <Row
+          label={
+            typeof totals.shipping_zone === "string"
+              ? `Shipping (${totals.shipping_zone})`
+              : "Shipping"
+          }
+        >
           {totals.shipping_minor === 0 ? "Free" : money(totals.shipping_minor, currency)}
         </Row>
-        <Row label="Total" strong>
+        <Row label="Total" strong={totals.gift_card_minor === 0}>
           {money(totals.total_minor, currency)}
         </Row>
+        {totals.gift_card_minor > 0 ? (
+          <>
+            <Row label={giftCardLast4 === null ? "Gift card" : `Gift card (…${giftCardLast4})`}>
+              −{money(totals.gift_card_minor, currency)}
+            </Row>
+            <Row label="To pay" strong>
+              {money(totals.amount_due_minor, currency)}
+            </Row>
+          </>
+        ) : null}
       </dl>
       <p className="text-sm text-fg-muted">
         Includes GST of {money(totals.tax_minor, currency)}

@@ -48,6 +48,8 @@ const checkoutInput = z.object({
   email: z.email().max(254),
   shippingAddress: address,
   expectedTotalMinor: z.int().min(0),
+  // What is left after any gift card: the shopper agreed to pay this through Razorpay.
+  expectedAmountDueMinor: z.int().min(0),
   turnstileToken: z.string().min(1).max(2048),
 });
 const idempotencyKey = z.string().regex(/^[A-Za-z0-9_-]{16,64}$/);
@@ -86,7 +88,8 @@ export async function placeOrder(
   }
   const owner = await currentOwner(false);
   if (owner === null) return refused(STALE);
-  const { email, shippingAddress, expectedTotalMinor, turnstileToken } = parsed.data;
+  const { email, shippingAddress, expectedTotalMinor, expectedAmountDueMinor, turnstileToken } =
+    parsed.data;
   return settle(
     await reach(
       ownerApi(owner).POST("/checkout", {
@@ -95,6 +98,7 @@ export async function placeOrder(
           email,
           shipping_address: { ...shippingAddress, country_code: "IN" },
           expected_total_minor: expectedTotalMinor,
+          expected_amount_due_minor: expectedAmountDueMinor,
           turnstile_token: turnstileToken,
         },
       }),

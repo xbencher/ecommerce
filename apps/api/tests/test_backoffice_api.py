@@ -33,7 +33,7 @@ from tests.support import (
     login,
     new_email,
 )
-from tests.test_checkout_api import bought, stocked_piece
+from tests.test_checkout_api import bought, shopper, stocked_piece
 from tests.test_orders_api import pay
 
 
@@ -226,6 +226,80 @@ async def test_settings_save_by_section_with_versions_and_validation(
     support = await as_role(api, engine, "customer_support")
     await support.call(
         "PUT", "/admin/settings/shipping", 403, json={"value": original, "version": None}
+    )
+
+
+NORTH_EAST = {
+    "name": "North-east",
+    "states": ["12", "13", "14", "15", "16", "17", "18"],
+    "flat_rate_minor": 49_900,
+    "free_over_minor": None,
+    "transit_days_min": 5,
+    "transit_days_max": 9,
+}
+
+
+@pytest.mark.usefixtures("store_settings")
+async def test_shipping_zones_price_by_delivery_state(
+    api: httpx2.AsyncClient, engine: AsyncEngine
+) -> None:
+    boss = await as_role(api, engine, "super_admin")
+    zones = obj((await boss.json("GET", "/admin/settings"))["shipping_zones"])
+    assert zones == {"value": None, "version": None}
+
+    for broken in (
+        [NORTH_EAST, {**NORTH_EAST, "name": "Assam", "states": ["18"]}],  # a state twice
+        [NORTH_EAST, {**NORTH_EAST, "name": "north-EAST", "states": ["35"]}],  # a name twice
+        [{**NORTH_EAST, "states": ["99"]}],  # not a state
+        [{**NORTH_EAST, "states": []}],
+        [{**NORTH_EAST, "transit_days_min": 9, "transit_days_max": 5}],
+    ):
+        await boss.call(
+            "PUT",
+            "/admin/settings/shipping-zones",
+            422,
+            json={"value": {"zones": broken}, "version": None},
+        )
+    await boss.call(
+        "PUT",
+        "/admin/settings/shipping-zones",
+        204,
+        json={"value": {"zones": [NORTH_EAST]}, "version": None},
+    )
+    saved = obj((await boss.json("GET", "/admin/settings"))["shipping_zones"])
+    assert obj(saved["value"])["zones"] == [NORTH_EAST]
+
+    piece = await stocked_piece(engine)
+    me = shopper(api)
+    await me.json("POST", "/cart/items", json={"variant_id": piece.variant_id, "quantity": 1})
+    assam = obj(obj((await me.json("POST", "/checkout/quote", json={"state_code": "18"}))["cart"]))
+    assam_totals = obj(assam["totals"])
+    assert (assam_totals["shipping_minor"], assam_totals["shipping_zone"]) == (49_900, "North-east")
+    # No free-over threshold in the zone, whatever the domestic rates say.
+    assert assam_totals["free_shipping_gap_minor"] is None
+    delivery = obj(assam["delivery"])
+    ships_by = datetime.fromisoformat(str(delivery["ships_by"]))
+    assert datetime.fromisoformat(str(delivery["delivery_to"])) - ships_by == timedelta(days=9)
+
+    mumbai = obj(obj((await me.json("POST", "/checkout/quote", json={"state_code": "27"}))["cart"]))
+    mumbai_totals = obj(mumbai["totals"])
+    assert (mumbai_totals["shipping_minor"], mumbai_totals["shipping_zone"]) == (25_000, None)
+
+    stale = await boss.error(
+        "PUT",
+        "/admin/settings/shipping-zones",
+        409,
+        json={"value": {"zones": []}, "version": None},
+    )
+    assert stale == "stale"
+    changes = await boss.json("GET", "/admin/audit", params={"entity_type": "settings"})
+    assert "settings.shipping_zones_changed" in {e["action"] for e in rows(changes["entries"])}
+    support = await as_role(api, engine, "customer_support")
+    await support.call(
+        "PUT",
+        "/admin/settings/shipping-zones",
+        403,
+        json={"value": {"zones": []}, "version": saved["version"]},
     )
 
 

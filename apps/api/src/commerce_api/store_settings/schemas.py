@@ -4,7 +4,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from commerce_api.auth.schemas import Email
-from commerce_api.checkout.store import Paise, ShippingRates
+from commerce_api.checkout.store import Paise, ShippingRates, ShippingZones
 from commerce_api.orders.invoices import LegalEntity
 
 BlockedTerm = Annotated[str, Field(pattern=r"^[a-z]{2,40}$")]
@@ -40,6 +40,11 @@ class PaymentProviderStatus(_Strict):
     key_id_hint: str | None
 
 
+class GstState(_Strict):
+    code: str
+    name: str
+
+
 class Section[T: BaseModel](_Strict):
     """A settings section with the version to send back when saving it."""
 
@@ -53,9 +58,12 @@ class StoreSettings(_Strict):
     contact: Section[StoreContact]
     legal_entity: Section[LegalEntity]
     shipping: Section[ShippingRates]
+    shipping_zones: Section[ShippingZones]
     checkout: Section[CheckoutOptions]
     moderation: Section[Moderation]
     payments: PaymentProviderStatus
+    # Every state and union territory by GST code, by name: for zone and address pickers.
+    gst_states: list[GstState]
 
 
 class Save[T: BaseModel](_Strict):

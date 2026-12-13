@@ -17,7 +17,7 @@ const BODY = JSON.stringify({
 function signed(overrides: Partial<SignedRequest> = {}): SignedRequest {
   const timestamp = String(NOW);
   return {
-    secret: SECRET,
+    secrets: [SECRET],
     timestamp,
     signature: sign(SECRET, timestamp, BODY),
     body: BODY,
@@ -34,6 +34,13 @@ describe("verifyRevalidation", () => {
     });
   });
 
+  it("accepts the previous secret while it is being rotated", () => {
+    const rotating = { secrets: ["n".repeat(40), SECRET] };
+    expect(verifyRevalidation(signed(rotating)).ok).toBe(true);
+    const retired = { secrets: ["n".repeat(40)] };
+    expect(verifyRevalidation(signed(retired))).toEqual({ ok: false, reason: "signature" });
+  });
+
   it("matches the worker's signature format", () => {
     // Same vector as the worker test: HMAC-SHA256("key", "1700000000." + body).
     expect(sign("key", "1700000000", '{"tags":["catalog"]}')).toBe(
@@ -43,7 +50,8 @@ describe("verifyRevalidation", () => {
 
   it.each([
     ["a missing signature", { signature: null }, "signature"],
-    ["a wrong secret", { secret: "x".repeat(40) }, "signature"],
+    ["a wrong secret", { secrets: ["x".repeat(40)] }, "signature"],
+    ["no configured secret", { secrets: [] }, "signature"],
     ["a tampered body", { body: BODY.replace("catalog:nav", "catalog:all") }, "signature"],
     ["a missing timestamp", { timestamp: null }, "timestamp"],
     ["a stale timestamp", { nowSeconds: NOW + 301 }, "timestamp"],

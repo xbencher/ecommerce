@@ -15,7 +15,7 @@ from redis.asyncio import Redis
 from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker
 
-from commerce_api.auth import bootstrap, totp
+from commerce_api.auth import bootstrap, rotate_totp, totp
 from commerce_api.auth.sessions import REUSE_GRACE
 from commerce_api.authz.permissions import PERMISSION_KEYS
 from commerce_api.db.models import AuditLog, Session, User
@@ -517,6 +517,37 @@ async def test_admin_ip_allowlist(settings: Settings, engine: AsyncEngine) -> No
     )
     async with Running(allowed_settings, Overrides(http_transport=FAKE_OUTBOUND)) as api:
         assert (await post_login(api, "/admin/auth/login", email, GOOD_PHRASE)).status_code == 200
+
+
+async def test_totp_key_rotation(settings: Settings, engine: AsyncEngine) -> None:
+    old, new = "0" * 64, "1" * 64
+    rotating = make_settings(
+        DATABASE_URL=settings.DATABASE_URL.get_secret_value(),
+        REDIS_URL=settings.REDIS_URL.get_secret_value(),
+        TOTP_ENCRYPTION_KEY=new,
+        TOTP_ENCRYPTION_KEY_PREVIOUS=old,
+    )
+    secret = totp.new_secret()
+    email = await staff(engine, "viewer", with_totp=secret)
+    sessions = async_sessionmaker(engine, expire_on_commit=False)
+    # A sign-in during the rotation works, and moves that secret onto the new key.
+    async with Running(rotating, Overrides(http_transport=FAKE_OUTBOUND)) as api:
+        await admin_session(api, email, secret)
+    async with sessions() as db:
+        user = await db.scalar(select(User).where(User.email == email))
+        assert user is not None
+        assert user.totp_secret_encrypted is not None
+        opened = totp.decrypt_secret(rotating.totp_keys, user.id, user.totp_secret_encrypted)
+        assert opened == totp.Opened(secret, stale=False)
+    # The command moves every remaining secret; here back to the suite's own key.
+    back = totp.TotpKeys(current=bytes.fromhex(old), previous=bytes.fromhex(new))
+    async with sessions() as db:
+        first = await rotate_totp.rotate(db, back)
+    assert first.moved >= 1
+    async with sessions() as db:
+        again = await rotate_totp.rotate(db, back)
+    assert again.moved == 0
+    assert again.current >= first.moved
 
 
 async def test_permission_cache_is_used(

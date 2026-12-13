@@ -1333,6 +1333,109 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/admin/gift-card-restores/{restore_id}/approve": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Approve someone else's refund to a gift card; the card is credited at once */
+    post: operations["approve_gift_card_restore_admin_gift_card_restores__restore_id__approve_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/gift-card-restores/{restore_id}/reject": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Decline someone else's refund to a gift card */
+    post: operations["reject_gift_card_restore_admin_gift_card_restores__restore_id__reject_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/gift-cards": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Gift cards, newest first */
+    get: operations["list_gift_cards_admin_gift_cards_get"];
+    put?: never;
+    /** Issue a gift card; its code is returned once and never stored */
+    post: operations["issue_gift_card_admin_gift_cards_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/gift-cards/{card_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** A gift card and its ledger */
+    get: operations["gift_card_admin_gift_cards__card_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/gift-cards/{card_id}/disable": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Cancel a gift card: it can no longer be added to a bag */
+    post: operations["disable_gift_card_admin_gift_cards__card_id__disable_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/gift-cards/{card_id}/enable": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Re-enable a cancelled gift card */
+    post: operations["enable_gift_card_admin_gift_cards__card_id__enable_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/admin/inventory": {
     parameters: {
       query?: never;
@@ -1467,6 +1570,94 @@ export interface paths {
     post?: never;
     /** Remove the image */
     delete: operations["remove_banner_image_admin_marketing_banners__banner_id__image_delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/marketing/campaigns": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Campaigns, newest first */
+    get: operations["list_campaigns_admin_marketing_campaigns_get"];
+    put?: never;
+    /** Write a campaign (a draft until it is sent) */
+    post: operations["create_campaign_admin_marketing_campaigns_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/marketing/campaigns/{campaign_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** A campaign, who it would reach, and how its emails stand */
+    get: operations["get_campaign_admin_marketing_campaigns__campaign_id__get"];
+    /** Edit a draft */
+    put: operations["update_campaign_admin_marketing_campaigns__campaign_id__put"];
+    post?: never;
+    /** Delete a draft */
+    delete: operations["delete_campaign_admin_marketing_campaigns__campaign_id__delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/marketing/campaigns/{campaign_id}/cancel": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Stop a send in progress; emails not yet sent are dropped */
+    post: operations["cancel_campaign_admin_marketing_campaigns__campaign_id__cancel_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/marketing/campaigns/{campaign_id}/send": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Send the version you reviewed to every confirmed subscriber */
+    post: operations["send_campaign_admin_marketing_campaigns__campaign_id__send_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/marketing/campaigns/{campaign_id}/test": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Email one copy to yourself */
+    post: operations["test_campaign_admin_marketing_campaigns__campaign_id__test_post"];
+    delete?: never;
     options?: never;
     head?: never;
     patch?: never;
@@ -1613,6 +1804,41 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/admin/marketing/suppressions": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Addresses marketing email no longer goes to, newest first */
+    get: operations["list_suppressions_admin_marketing_suppressions_get"];
+    put?: never;
+    /** Stop marketing email to an address */
+    post: operations["add_suppression_admin_marketing_suppressions_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/marketing/suppressions/{suppression_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Allow marketing email to an address again */
+    delete: operations["remove_suppression_admin_marketing_suppressions__suppression_id__delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/admin/orders": {
     parameters: {
       query?: never;
@@ -1641,6 +1867,40 @@ export interface paths {
     get: operations["get_order_admin_orders__order_id__get"];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/orders/{order_id}/gift-card": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** What an order paid by gift card, and its refunds to the card */
+    get: operations["order_gift_card_admin_orders__order_id__gift_card_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/orders/{order_id}/gift-card/restores": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Ask for part of the gift card payment to go back to the card (four eyes) */
+    post: operations["request_gift_card_restore_admin_orders__order_id__gift_card_restores_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -1965,6 +2225,23 @@ export interface paths {
     get?: never;
     /** Flat shipping */
     put: operations["save_shipping_admin_settings_shipping_put"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/settings/shipping-zones": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Shipping zones: rates by delivery state; other states use the flat rates */
+    put: operations["save_shipping_zones_admin_settings_shipping_zones_put"];
     post?: never;
     delete?: never;
     options?: never;
@@ -2361,6 +2638,24 @@ export interface paths {
     post?: never;
     /** Remove the coupon */
     delete: operations["remove_coupon_cart_coupon_delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/cart/gift-card": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Pay with a gift card (refused with the reason if it cannot pay); rate-limited */
+    put: operations["apply_gift_card_cart_gift_card_put"];
+    post?: never;
+    /** Remove the gift card */
+    delete: operations["remove_gift_card_cart_gift_card_delete"];
     options?: never;
     head?: never;
     patch?: never;
@@ -2950,6 +3245,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/health/alerts": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Firing alerts, for an uptime monitor (bearer token) */
+    get: operations["alerts_health_alerts_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/health/live": {
     parameters: {
       query?: never;
@@ -3324,6 +3636,16 @@ export interface components {
       /** Reviews */
       reviews: components["schemas"]["AdminReview"][];
     };
+    /** AlertsResponse */
+    AlertsResponse: {
+      /** Alerts */
+      alerts: string[];
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "ok" | "alerting";
+    };
     /** AttributeCreate */
     AttributeCreate: {
       /** Code */
@@ -3572,6 +3894,108 @@ export interface components {
        */
       reason: string;
     };
+    /**
+     * CampaignDelivery
+     * @description Where the queued emails stand (sent and failed rows are purged after 30 and 90 days).
+     */
+    CampaignDelivery: {
+      /** Failed */
+      failed: number;
+      /** Pending */
+      pending: number;
+      /** Queued */
+      queued: number;
+      /** Sent */
+      sent: number;
+    };
+    /** CampaignIn */
+    CampaignIn: {
+      /** Body */
+      body: string;
+      /**
+       * Subject
+       * @description Surrounding whitespace is removed; the minimum length and pattern apply to the rest.
+       */
+      subject: string;
+    };
+    /** CampaignOut */
+    CampaignOut: {
+      /** Audience */
+      audience: number;
+      /** Body */
+      body: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      delivery: components["schemas"]["CampaignDelivery"];
+      /** Finished At */
+      finished_at: string | null;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Sending Started At */
+      sending_started_at: string | null;
+      /** Sent By */
+      sent_by: string | null;
+      status: components["schemas"]["CampaignStatus"];
+      /** Subject */
+      subject: string;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+    };
+    /** CampaignSend */
+    CampaignSend: {
+      /**
+       * Version
+       * Format: date-time
+       */
+      version: string;
+    };
+    /**
+     * CampaignStatus
+     * @description Draft (editable), sending (being queued and delivered), sent, or cancelled mid-send.
+     * @enum {string}
+     */
+    CampaignStatus: "draft" | "sending" | "sent" | "cancelled";
+    /** CampaignSummary */
+    CampaignSummary: {
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Finished At */
+      finished_at: string | null;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Queued */
+      queued: number;
+      status: components["schemas"]["CampaignStatus"];
+      /** Subject */
+      subject: string;
+    };
+    /** CartGiftCardOut */
+    CartGiftCardOut: {
+      /** Balance Minor */
+      balance_minor: number;
+      /** Code Last4 */
+      code_last4: string;
+      /**
+       * Expires At
+       * Format: date-time
+       */
+      expires_at: string;
+    };
     /** CartItemIn */
     CartItemIn: {
       /** Design Id */
@@ -3654,6 +4078,9 @@ export interface components {
       /** Coupon Issue */
       coupon_issue: string | null;
       delivery: components["schemas"]["DeliveryOut"] | null;
+      gift_card: components["schemas"]["CartGiftCardOut"] | null;
+      /** Gift Card Issue */
+      gift_card_issue: string | null;
       /** Gift Wrap Price Minor */
       gift_wrap_price_minor: number;
       /** Item Count */
@@ -3810,6 +4237,8 @@ export interface components {
        * @description Surrounding whitespace is removed; the minimum length and pattern apply to the rest.
        */
       email: string;
+      /** Expected Amount Due Minor */
+      expected_amount_due_minor?: number | null;
       /** Expected Total Minor */
       expected_total_minor: number;
       shipping_address: components["schemas"]["AddressIn"];
@@ -3832,7 +4261,7 @@ export interface components {
       order_id: string;
       /** Order Number */
       order_number: number;
-      payment: components["schemas"]["PaymentSessionOut"];
+      payment: components["schemas"]["PaymentSessionOut"] | null;
     };
     /** CheckoutQuoteIn */
     CheckoutQuoteIn: {
@@ -4442,6 +4871,15 @@ export interface components {
        */
       version: string;
     };
+    /** Edit[CampaignIn] */
+    Edit_CampaignIn_: {
+      value: components["schemas"]["CampaignIn"];
+      /**
+       * Version
+       * Format: date-time
+       */
+      version: string;
+    };
     /** Edit[CollectionIn] */
     Edit_CollectionIn_: {
       value: components["schemas"]["CollectionIn"];
@@ -4647,6 +5085,192 @@ export interface components {
       option: string;
       /** Value */
       value: string;
+    };
+    /** GiftCardCodeIn */
+    GiftCardCodeIn: {
+      /**
+       * Code
+       * @description Surrounding whitespace is removed; the minimum length and pattern apply to the rest.
+       */
+      code: string;
+    };
+    /** GiftCardDetail */
+    GiftCardDetail: {
+      card: components["schemas"]["GiftCardOut"];
+      /** Entries */
+      entries: components["schemas"]["GiftCardEntryOut"][];
+    };
+    /**
+     * GiftCardEntryKind
+     * @description Ledger entries: issued (+), redeemed by an order (-), released when that order was
+     *     cancelled unpaid (+), restored by a refund to the card (+).
+     * @enum {string}
+     */
+    GiftCardEntryKind: "issued" | "redeemed" | "released" | "restored";
+    /** GiftCardEntryOut */
+    GiftCardEntryOut: {
+      /** Amount Minor */
+      amount_minor: number;
+      /** Balance After Minor */
+      balance_after_minor: number;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      kind: components["schemas"]["GiftCardEntryKind"];
+      /** Note */
+      note: string;
+      /** Order Id */
+      order_id: string | null;
+      /** Order Number */
+      order_number: number | null;
+    };
+    /** GiftCardIssued */
+    GiftCardIssued: {
+      card: components["schemas"]["GiftCardOut"];
+      /** Code */
+      code: string;
+      /** Emailed */
+      emailed: boolean;
+    };
+    /** GiftCardIssueIn */
+    GiftCardIssueIn: {
+      /** Amount Minor */
+      amount_minor: number;
+      /** Expires On */
+      expires_on?: string | null;
+      /** Message */
+      message?: string | null;
+      /**
+       * Note
+       * @default
+       */
+      note: string;
+      /** Recipient Email */
+      recipient_email?: string | null;
+      /** Recipient Name */
+      recipient_name?: string | null;
+      /**
+       * Send Email
+       * @default false
+       */
+      send_email: boolean;
+    };
+    /** GiftCardOut */
+    GiftCardOut: {
+      /** Balance Minor */
+      balance_minor: number;
+      /** Code Last4 */
+      code_last4: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Currency */
+      currency: string;
+      /** Disabled At */
+      disabled_at: string | null;
+      /** Expired */
+      expired: boolean;
+      /**
+       * Expires At
+       * Format: date-time
+       */
+      expires_at: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Initial Minor */
+      initial_minor: number;
+      /** Note */
+      note: string;
+      /** Recipient Email */
+      recipient_email: string | null;
+      /** Recipient Name */
+      recipient_name: string | null;
+      status: components["schemas"]["GiftCardStatus"];
+    };
+    /** GiftCardPage */
+    GiftCardPage: {
+      /** Cards */
+      cards: components["schemas"]["GiftCardOut"][];
+      /** Next Cursor */
+      next_cursor: string | null;
+    };
+    /** GiftCardRestoreIn */
+    GiftCardRestoreIn: {
+      /** Amount Minor */
+      amount_minor: number;
+      /**
+       * Reason
+       * @description Surrounding whitespace is removed; the minimum length and pattern apply to the rest.
+       */
+      reason: string;
+    };
+    /** GiftCardRestoreOut */
+    GiftCardRestoreOut: {
+      /** Amount Minor */
+      amount_minor: number;
+      /** Can Decide */
+      can_decide: boolean;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Decided At */
+      decided_at: string | null;
+      /** Decided By */
+      decided_by: string | null;
+      /** Decision Note */
+      decision_note: string | null;
+      /**
+       * Gift Card Id
+       * Format: uuid
+       */
+      gift_card_id: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Order Id
+       * Format: uuid
+       */
+      order_id: string;
+      /** Reason */
+      reason: string;
+      /** Requested By */
+      requested_by: string;
+      status: components["schemas"]["GiftCardRestoreStatus"];
+    };
+    /**
+     * GiftCardRestoreStatus
+     * @description A refund to a card: asked by one admin, decided by another (four eyes).
+     * @enum {string}
+     */
+    GiftCardRestoreStatus: "requested" | "approved" | "rejected";
+    /**
+     * GiftCardStatus
+     * @enum {string}
+     */
+    GiftCardStatus: "active" | "disabled";
+    /** GstState */
+    GstState: {
+      /** Code */
+      code: string;
+      /** Name */
+      name: string;
     };
     /** HistoryOut */
     HistoryOut: {
@@ -5215,6 +5839,8 @@ export interface components {
       discount_minor: number;
       /** Email */
       email: string;
+      /** Gift Card Minor */
+      gift_card_minor: number;
       /** Gift Wrap Minor */
       gift_wrap_minor: number;
       /** History */
@@ -5263,6 +5889,24 @@ export interface components {
       total_minor: number;
       /** User Id */
       user_id: string | null;
+    };
+    /**
+     * OrderGiftCardOut
+     * @description The gift card side of an order: what it paid, and what can still go back.
+     */
+    OrderGiftCardOut: {
+      /** Code Last4 */
+      code_last4: string | null;
+      /** Currency */
+      currency: string;
+      /** Gift Card Id */
+      gift_card_id: string | null;
+      /** Paid Minor */
+      paid_minor: number;
+      /** Restorable Minor */
+      restorable_minor: number;
+      /** Restores */
+      restores: components["schemas"]["GiftCardRestoreOut"][];
     };
     /** OrderHistory */
     OrderHistory: {
@@ -5449,12 +6093,16 @@ export interface components {
     };
     /** OrderTotalsOut */
     OrderTotalsOut: {
+      /** Amount Due Minor */
+      amount_due_minor: number;
       /** Cgst Minor */
       cgst_minor: number;
       /** Currency */
       currency: string;
       /** Discount Minor */
       discount_minor: number;
+      /** Gift Card Minor */
+      gift_card_minor: number;
       /** Gift Wrap Minor */
       gift_wrap_minor: number;
       /** Igst Minor */
@@ -5972,6 +6620,8 @@ export interface components {
       attributes: components["schemas"]["PublicAttribute"][];
       /** Breadcrumbs */
       breadcrumbs: components["schemas"]["NavCategory"][];
+      /** Card Image Url */
+      card_image_url: string | null;
       /** Care */
       care: components["schemas"]["RichNode"][];
       category: components["schemas"]["NavCategory"];
@@ -6591,6 +7241,8 @@ export interface components {
       created_at: string;
       /** Events */
       events: components["schemas"]["ReviewEventOut"][];
+      /** Files Purged */
+      files_purged: boolean;
       /**
        * Id
        * Format: uuid
@@ -6792,6 +7444,12 @@ export interface components {
       /** Version */
       version: string | null;
     };
+    /** Save[ShippingZones] */
+    Save_ShippingZones_: {
+      value: components["schemas"]["ShippingZones-Input"];
+      /** Version */
+      version: string | null;
+    };
     /** Save[StoreContact] */
     Save_StoreContact_: {
       value: components["schemas"]["StoreContact-Input"];
@@ -6931,6 +7589,12 @@ export interface components {
     /** Section[ShippingRates] */
     Section_ShippingRates_: {
       value: components["schemas"]["ShippingRates"] | null;
+      /** Version */
+      version: string | null;
+    };
+    /** Section[ShippingZones] */
+    Section_ShippingZones_: {
+      value: components["schemas"]["ShippingZones-Output"] | null;
       /** Version */
       version: string | null;
     };
@@ -7123,6 +7787,64 @@ export interface components {
       transit_days_max: number;
       /** Transit Days Min */
       transit_days_min: number;
+    };
+    /**
+     * ShippingZone
+     * @description Rates for a group of states (GST state codes), e.g. the north-east or the islands.
+     */
+    "ShippingZone-Input": {
+      /** Flat Rate Minor */
+      flat_rate_minor: number;
+      /** Free Over Minor */
+      free_over_minor: number | null;
+      /**
+       * Name
+       * @description Surrounding whitespace is removed; the minimum length and pattern apply to the rest.
+       */
+      name: string;
+      /** States */
+      states: string[];
+      /** Transit Days Max */
+      transit_days_max: number;
+      /** Transit Days Min */
+      transit_days_min: number;
+    };
+    /**
+     * ShippingZone
+     * @description Rates for a group of states (GST state codes), e.g. the north-east or the islands.
+     */
+    "ShippingZone-Output": {
+      /** Flat Rate Minor */
+      flat_rate_minor: number;
+      /** Free Over Minor */
+      free_over_minor: number | null;
+      /**
+       * Name
+       * @description Surrounding whitespace is removed; the minimum length and pattern apply to the rest.
+       */
+      name: string;
+      /** States */
+      states: string[];
+      /** Transit Days Max */
+      transit_days_max: number;
+      /** Transit Days Min */
+      transit_days_min: number;
+    };
+    /**
+     * ShippingZones
+     * @description Zones checked in order; a state belongs to at most one.
+     */
+    "ShippingZones-Input": {
+      /** Zones */
+      zones: components["schemas"]["ShippingZone-Input"][];
+    };
+    /**
+     * ShippingZones
+     * @description Zones checked in order; a state belongs to at most one.
+     */
+    "ShippingZones-Output": {
+      /** Zones */
+      zones: components["schemas"]["ShippingZone-Output"][];
     };
     /** SignupRequest */
     SignupRequest: {
@@ -7348,10 +8070,13 @@ export interface components {
        * @constant
        */
       currency: "INR";
+      /** Gst States */
+      gst_states: components["schemas"]["GstState"][];
       legal_entity: components["schemas"]["Section_LegalEntity_"];
       moderation: components["schemas"]["Section_Moderation_"];
       payments: components["schemas"]["PaymentProviderStatus"];
       shipping: components["schemas"]["Section_ShippingRates_"];
+      shipping_zones: components["schemas"]["Section_ShippingZones_"];
     };
     /** SubscribeRequest */
     SubscribeRequest: {
@@ -7412,6 +8137,43 @@ export interface components {
      * @enum {string}
      */
     SubscriberStatus: "pending" | "subscribed" | "unsubscribed";
+    /** SuppressionIn */
+    SuppressionIn: {
+      /**
+       * Detail
+       * @default
+       */
+      detail: string;
+      /**
+       * Email
+       * @description Surrounding whitespace is removed; the minimum length and pattern apply to the rest.
+       */
+      email: string;
+    };
+    /** SuppressionOut */
+    SuppressionOut: {
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Detail */
+      detail: string;
+      /** Email */
+      email: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      reason: components["schemas"]["SuppressionReason"];
+    };
+    /**
+     * SuppressionReason
+     * @description Why marketing email no longer goes to an address.
+     * @enum {string}
+     */
+    SuppressionReason: "bounce" | "complaint" | "manual";
     /**
      * TaxOut
      * @description GST contained in the total. The split is known once the delivery state is.
@@ -7446,7 +8208,9 @@ export interface components {
       | "low_stock"
       | "admin_invite"
       | "staff_credentials_changed"
-      | "newsletter_confirm";
+      | "newsletter_confirm"
+      | "gift_card"
+      | "newsletter_campaign";
     /** TemplateAdminOut */
     TemplateAdminOut: {
       /** Allow Custom Hex */
@@ -7584,16 +8348,22 @@ export interface components {
     };
     /** TotalsOut */
     TotalsOut: {
+      /** Amount Due Minor */
+      amount_due_minor: number;
       /** Currency */
       currency: string;
       /** Discount Minor */
       discount_minor: number;
       /** Free Shipping Gap Minor */
       free_shipping_gap_minor: number | null;
+      /** Gift Card Minor */
+      gift_card_minor: number;
       /** Gift Wrap Minor */
       gift_wrap_minor: number;
       /** Shipping Minor */
       shipping_minor: number;
+      /** Shipping Zone */
+      shipping_zone: string | null;
       /** Subtotal Minor */
       subtotal_minor: number;
       tax: components["schemas"]["TaxOut"];
@@ -16840,6 +17610,15 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
+      /** @description Gone */
+      410: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Some values in the request are not valid */
       422: {
         headers: {
@@ -17069,6 +17848,577 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Some values in the request are not valid */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  approve_gift_card_restore_admin_gift_card_restores__restore_id__approve_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        restore_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RefundDecisionIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OrderGiftCardOut"];
+        };
+      };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Some values in the request are not valid */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  reject_gift_card_restore_admin_gift_card_restores__restore_id__reject_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        restore_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RefundRejectIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OrderGiftCardOut"];
+        };
+      };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Some values in the request are not valid */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  list_gift_cards_admin_gift_cards_get: {
+    parameters: {
+      query?: {
+        cursor?: string | null;
+        q?: string | null;
+        status?: components["schemas"]["GiftCardStatus"] | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GiftCardPage"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Some values in the request are not valid */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  issue_gift_card_admin_gift_cards_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["GiftCardIssueIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GiftCardIssued"];
+        };
+      };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Some values in the request are not valid */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  gift_card_admin_gift_cards__card_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        card_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GiftCardDetail"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Some values in the request are not valid */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  disable_gift_card_admin_gift_cards__card_id__disable_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        card_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GiftCardDetail"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Some values in the request are not valid */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  enable_gift_card_admin_gift_cards__card_id__enable_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        card_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GiftCardDetail"];
         };
       };
       /** @description Unauthorized */
@@ -18010,6 +19360,647 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["BannerOut"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Some values in the request are not valid */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  list_campaigns_admin_marketing_campaigns_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CampaignSummary"][];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Some values in the request are not valid */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  create_campaign_admin_marketing_campaigns_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CampaignIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CampaignOut"];
+        };
+      };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Some values in the request are not valid */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  get_campaign_admin_marketing_campaigns__campaign_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        campaign_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CampaignOut"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Some values in the request are not valid */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  update_campaign_admin_marketing_campaigns__campaign_id__put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        campaign_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["Edit_CampaignIn_"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CampaignOut"];
+        };
+      };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Some values in the request are not valid */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  delete_campaign_admin_marketing_campaigns__campaign_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        campaign_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Some values in the request are not valid */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  cancel_campaign_admin_marketing_campaigns__campaign_id__cancel_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        campaign_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CampaignOut"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Some values in the request are not valid */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  send_campaign_admin_marketing_campaigns__campaign_id__send_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        campaign_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CampaignSend"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CampaignOut"];
+        };
+      };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Some values in the request are not valid */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  test_campaign_admin_marketing_campaigns__campaign_id__test_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        campaign_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CampaignOut"];
         };
       };
       /** @description Unauthorized */
@@ -19123,6 +21114,243 @@ export interface operations {
       };
     };
   };
+  list_suppressions_admin_marketing_suppressions_get: {
+    parameters: {
+      query?: {
+        q?: string | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SuppressionOut"][];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Some values in the request are not valid */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  add_suppression_admin_marketing_suppressions_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SuppressionIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SuppressionOut"][];
+        };
+      };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Some values in the request are not valid */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  remove_suppression_admin_marketing_suppressions__suppression_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        suppression_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Some values in the request are not valid */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
   list_orders_admin_orders_get: {
     parameters: {
       query?: {
@@ -19220,6 +21448,171 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["OrderDetail"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Some values in the request are not valid */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  order_gift_card_admin_orders__order_id__gift_card_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        order_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OrderGiftCardOut"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Some values in the request are not valid */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  request_gift_card_restore_admin_orders__order_id__gift_card_restores_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        order_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["GiftCardRestoreIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OrderGiftCardOut"];
+        };
+      };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
         };
       };
       /** @description Unauthorized */
@@ -20939,6 +23332,91 @@ export interface operations {
     requestBody: {
       content: {
         "application/json": components["schemas"]["Save_ShippingRates_"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Some values in the request are not valid */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  save_shipping_zones_admin_settings_shipping_zones_put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["Save_ShippingZones_"];
       };
     };
     responses: {
@@ -22755,6 +25233,171 @@ export interface operations {
     };
   };
   remove_coupon_cart_coupon_delete: {
+    parameters: {
+      query?: never;
+      header?: {
+        "X-Guest-Token"?: string | null;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CartOut"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Some values in the request are not valid */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  apply_gift_card_cart_gift_card_put: {
+    parameters: {
+      query?: never;
+      header?: {
+        "X-Guest-Token"?: string | null;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["GiftCardCodeIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CartOut"];
+        };
+      };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Some values in the request are not valid */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  remove_gift_card_cart_gift_card_delete: {
     parameters: {
       query?: never;
       header?: {
@@ -25304,6 +27947,64 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  alerts_health_alerts_get: {
+    parameters: {
+      query?: never;
+      header?: {
+        authorization?: string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AlertsResponse"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Some values in the request are not valid */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AlertsResponse"];
         };
       };
     };

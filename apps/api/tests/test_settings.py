@@ -55,6 +55,24 @@ def test_totp_key_must_be_256_bit_hex(key: str) -> None:
         make_settings(TOTP_ENCRYPTION_KEY=key)
 
 
+def test_previous_totp_key_is_checked() -> None:
+    with pytest.raises(ValidationError, match="TOTP_ENCRYPTION_KEY_PREVIOUS must be 64"):
+        make_settings(TOTP_ENCRYPTION_KEY_PREVIOUS="abc")
+    with pytest.raises(ValidationError, match="must differ"):
+        make_settings(TOTP_ENCRYPTION_KEY_PREVIOUS="0" * 64)
+    keys = make_settings(TOTP_ENCRYPTION_KEY_PREVIOUS="1" * 64).totp_keys
+    assert keys.previous == bytes.fromhex("1" * 64)
+    assert keys.current == bytes.fromhex("0" * 64)
+
+
+def test_alerts_token_is_optional_but_long() -> None:
+    assert make_settings().ALERTS_TOKEN is None
+    assert make_settings(ALERTS_TOKEN="").ALERTS_TOKEN is None
+    too_short = "t" * 31
+    with pytest.raises(ValidationError, match="ALERTS_TOKEN must be at least 32"):
+        make_settings(ALERTS_TOKEN=too_short)
+
+
 def test_admin_ip_allowlist_parses_cidrs() -> None:
     settings = make_settings(ADMIN_IP_ALLOWLIST="10.0.0.0/8, 2001:db8::/32")
     assert [str(n) for n in settings.ADMIN_IP_ALLOWLIST] == ["10.0.0.0/8", "2001:db8::/32"]

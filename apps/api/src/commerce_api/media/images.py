@@ -128,3 +128,25 @@ def preview_rendition(image: ProcessedImage) -> ProcessedImage:
         copy = source.copy()
     copy.thumbnail((PREVIEW_EDGE_PIXELS, PREVIEW_EDGE_PIXELS), Image.Resampling.LANCZOS)
     return _encode(copy, image.format)
+
+
+CARD_EDGE_PIXELS: Final = 1200
+
+
+def card_rendition(image: ProcessedImage) -> ProcessedImage | None:
+    """A JPEG copy of a WebP photo, at most 1200 px on the long edge, for social share cards:
+    the card renderer and several link-preview crawlers read only JPEG and PNG. None for JPEG
+    and PNG, which are used as they are. CPU-bound: call from a worker thread."""
+    if image.format is not ImageFormat.WEBP:
+        return None
+    with Image.open(io.BytesIO(image.data), formats=["WEBP"]) as source:
+        source.load()
+        copy = source.copy()
+    copy.thumbnail((CARD_EDGE_PIXELS, CARD_EDGE_PIXELS), Image.Resampling.LANCZOS)
+    if copy.mode in {"RGBA", "LA", "P"}:
+        # JPEG has no transparency: flatten onto white, as the storefront shows it.
+        rgba = copy.convert("RGBA")
+        flat = Image.new("RGB", rgba.size, (255, 255, 255))
+        flat.paste(rgba, mask=rgba.getchannel("A"))
+        copy = flat
+    return _encode(copy, ImageFormat.JPEG)

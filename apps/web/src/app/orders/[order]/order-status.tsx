@@ -79,7 +79,13 @@ export function OrderStatusPanel({
         setProblem(session.message);
         return;
       }
-      const opened = await openPaymentSheet(session.data.payment, {
+      const sheet = session.data.payment;
+      if (sheet === null) {
+        // Nothing left to pay (a gift card covered it): show where the order stands.
+        router.refresh();
+        return;
+      }
+      const opened = await openPaymentSheet(sheet, {
         dismissed: () => undefined,
         paid: (response) => {
           start(async () => {

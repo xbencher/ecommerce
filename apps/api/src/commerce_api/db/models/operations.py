@@ -35,10 +35,15 @@ class DesignReview(UUIDPrimaryKey, Timestamps, Base):
     __table_args__ = (
         CheckConstraint("proof_revision >= 0", name="proof_revision_nonneg"),
         # A proof can only be sent, or approved, once it exists.
+        # A proof can be removed later only by the retention sweep, which records when.
         CheckConstraint(
-            "status NOT IN ('proof_sent', 'approved') OR (proof_key IS NOT NULL "
-            "AND proof_revision > 0)",
+            "status NOT IN ('proof_sent', 'approved') OR (proof_revision > 0 "
+            "AND (proof_key IS NOT NULL OR proof_purged_at IS NOT NULL))",
             name="sent_has_proof",
+        ),
+        CheckConstraint("proof_purged_at IS NULL OR proof_key IS NULL", name="purged_proof_gone"),
+        CheckConstraint(
+            "print_file_purged_at IS NULL OR print_file_key IS NULL", name="purged_print_gone"
         ),
         Index("ix_design_reviews_status_created", "status", "created_at"),
     )
@@ -61,6 +66,9 @@ class DesignReview(UUIDPrimaryKey, Timestamps, Base):
     # Print-ready bundle (artwork per zone + spec sheet PDF), drawn once the customer approves.
     print_file_key: Mapped[str | None] = mapped_column(String(512))
     print_file_rendered_at: Mapped[datetime | None]
+    # Set when the retention sweep removed the file (docs/adr/0020): never drawn again.
+    proof_purged_at: Mapped[datetime | None]
+    print_file_purged_at: Mapped[datetime | None]
     # Why the last render failed (a stable code, never a stack trace).
     render_error: Mapped[str | None] = mapped_column(String(100))
 

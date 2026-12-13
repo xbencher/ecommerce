@@ -196,8 +196,9 @@ def test_openapi_documents_one_error_body() -> None:
     for path, item in schema["paths"].items():
         for method, operation in item.items():
             for code, response in operation["responses"].items():
-                # Readiness answers 503 with its own report (which dependency is down).
-                if code.startswith(("4", "5")) and (path, code) != ("/health/ready", "503"):
+                # Readiness and alerts answer 503 with their own report (what is wrong).
+                own_report = {("/health/ready", "503"), ("/health/alerts", "503")}
+                if code.startswith(("4", "5")) and (path, code) not in own_report:
                     content = response["content"]["application/json"]["schema"]
                     assert content == {"$ref": ref}, (method, path, code)
             if "requestBody" in operation:

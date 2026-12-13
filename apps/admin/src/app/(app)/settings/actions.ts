@@ -1,10 +1,14 @@
 "use server";
 
+import { rejected } from "@repo/auth";
 import type { FormState } from "@repo/auth/forms";
 import { z } from "zod";
 
+import { adminApi } from "@/lib/admin-api";
 import { toPaise } from "@/lib/money-input";
 import { mutate, optional, text, whole } from "@/lib/mutation";
+
+import { readZones, zoneConflict } from "./zones.ts";
 
 /** Store settings as the signed-in admin, one section at a time, each with its version. */
 
@@ -104,6 +108,36 @@ export async function saveShipping(previous: FormState, form: FormData): Promise
     }),
     invalid: "Enter amounts in rupees and delivery days as whole numbers, fewest first.",
     call: (api, body) => api.PUT("/admin/settings/shipping", { body }),
+    revalidate: [SETTINGS],
+  });
+}
+
+const zone = z
+  .object({
+    name: z.string().min(1).max(60),
+    states: z.array(z.string().regex(/^[0-9]{2}$/)).min(1),
+    flat_rate_minor: z.int().min(0).max(10_000_000),
+    free_over_minor: z.int().min(0).max(10_000_000).nullable(),
+    transit_days_min: z.int().min(0).max(30),
+    transit_days_max: z.int().min(0).max(60),
+  })
+  .refine((value) => value.transit_days_min <= value.transit_days_max);
+
+export async function saveShippingZones(previous: FormState, form: FormData): Promise<FormState> {
+  const zones = readZones(form);
+  if (zoneConflict(zones, (code) => code) !== null) {
+    // Only on a conflict: the API's state names, so the message says "Assam", not "18".
+    const { data } = await (await adminApi()).GET("/admin/settings");
+    const names = new Map((data?.gst_states ?? []).map((state) => [state.code, state.name]));
+    const conflict = zoneConflict(zones, (code) => names.get(code) ?? code);
+    if (conflict !== null) return rejected(previous, conflict);
+  }
+  return mutate(previous, form, {
+    schema: z.object({ value: z.object({ zones: z.array(zone).max(20) }), version }),
+    read: (f) => ({ value: { zones }, version: versionOf(f) }),
+    invalid:
+      "Each zone needs a name, at least one state, amounts in rupees and delivery days as whole numbers, fewest first (20 zones at most).",
+    call: (api, body) => api.PUT("/admin/settings/shipping-zones", { body }),
     revalidate: [SETTINGS],
   });
 }

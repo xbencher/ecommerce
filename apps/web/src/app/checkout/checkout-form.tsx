@@ -19,7 +19,13 @@ import {
 
 const ATTEMPT_KEY = "checkout-attempt";
 // Codes that mean the bag changed under the shopper: show the new prices, start a new attempt.
-const RECHECK = new Set(["price_changed", "cart_changed", "not_purchasable", "coupon_invalid"]);
+const RECHECK = new Set([
+  "price_changed",
+  "cart_changed",
+  "not_purchasable",
+  "coupon_invalid",
+  "gift_card_invalid",
+]);
 
 /**
  * One key per checkout attempt, kept for the tab's life: a double click, a retry after a
@@ -90,9 +96,16 @@ export function CheckoutForm(props: CheckoutFormProps): ReactNode {
   }
 
   async function pay(placed: Placed): Promise<void> {
+    const sheet = placed.payment;
+    if (sheet === null) {
+      // A gift card paid for all of it: the order is already paid.
+      newAttempt();
+      router.push(`/orders/${placed.order_id}`);
+      return;
+    }
     // Loaded on the first Pay press, not with the page: it is only needed to open the sheet.
     const { openPaymentSheet } = await import("@/lib/razorpay-checkout");
-    const opened = await openPaymentSheet(placed.payment, {
+    const opened = await openPaymentSheet(sheet, {
       dismissed: () => {
         setUnpaid(placed);
         setNotice("Payment was not completed. Your order is held for a short while.");
@@ -121,6 +134,7 @@ export function CheckoutForm(props: CheckoutFormProps): ReactNode {
       const result = await placeOrder(csrf, attemptKey(), {
         email: text(form, "email"),
         expectedTotalMinor: totals.total_minor,
+        expectedAmountDueMinor: totals.amount_due_minor,
         turnstileToken: text(form, TURNSTILE_RESPONSE_FIELD),
         shippingAddress: {
           full_name: text(form, "full_name"),
@@ -270,7 +284,9 @@ export function CheckoutForm(props: CheckoutFormProps): ReactNode {
         )}
         {unpaid === null ? (
           <Button type="submit" size="lg" loading={pending} fullWidth>
-            Pay {money(totals.total_minor, totals.currency)}
+            {totals.amount_due_minor === 0
+              ? "Place order"
+              : `Pay ${money(totals.amount_due_minor, totals.currency)}`}
           </Button>
         ) : (
           <Button
@@ -309,7 +325,12 @@ export function CheckoutForm(props: CheckoutFormProps): ReactNode {
             </li>
           ))}
         </ul>
-        <OrderSummary totals={totals} delivery={bag.delivery} couponCode={bag.coupon_code} />
+        <OrderSummary
+          totals={totals}
+          delivery={bag.delivery}
+          couponCode={bag.coupon_code}
+          giftCardLast4={bag.gift_card?.code_last4 ?? null}
+        />
         {stateCode === "" ? (
           <p className="text-sm text-fg-muted">Choose your state to see the GST breakdown.</p>
         ) : null}

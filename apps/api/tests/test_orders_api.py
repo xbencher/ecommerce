@@ -19,9 +19,16 @@ from sqlalchemy import select, text, update
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
-from commerce_api.db.enums import EmailStatus, OrderStatus, RefundStatus
-from commerce_api.db.models import EmailOutbox, InventoryItem, Invoice, Order, Refund
-from commerce_api.notifications.sender import DeliveryError, SenderConfig, deliver_due, purge
+from commerce_api.auth.passwords import hash_password
+from commerce_api.db.enums import EmailStatus, OrderStatus, RefundStatus, UserKind
+from commerce_api.db.models import EmailOutbox, InventoryItem, Invoice, Order, Refund, User
+from commerce_api.notifications.sender import (
+    BAD_RECIPIENT,
+    DeliveryError,
+    SenderConfig,
+    deliver_due,
+    purge,
+)
 from commerce_api.orders import access, refunds
 from commerce_api.production.jobs import Buckets, render_pending
 from commerce_api.resources import Overrides
@@ -670,6 +677,41 @@ async def test_failed_sends_back_off_and_mint_no_tokens(engine: AsyncEngine) -> 
     assert row.attempts == 1
     assert row.next_attempt_at > datetime.now(UTC)
     assert tokens == 0
+
+
+async def test_an_unsendable_address_fails_alone(engine: AsyncEngine) -> None:
+    """A recipient no mail header can carry must not block the email queued behind it."""
+    now = datetime.now(UTC)
+    good = new_email()
+    async with AsyncSession(engine, expire_on_commit=False) as session:
+        user = User(
+            email=good,
+            full_name="Asha",
+            password_hash=await hash_password(GOOD_PHRASE),
+            kind=UserKind.CUSTOMER,
+        )
+        session.add(user)
+        await session.flush()
+        bad, comma, ok = (
+            EmailOutbox(
+                recipient=recipient,
+                template="account_exists",
+                context={"user_id": str(user.id), "customer_name": "Asha"},
+                next_attempt_at=now - timedelta(minutes=minutes),
+            )
+            for recipient, minutes in (("x<y@example.com", 30), ("a,-0@x.y", 20), (good, 1))
+        )
+        session.add_all([bad, comma, ok])
+        await session.commit()
+    inbox = Inbox()
+    await deliver(engine, inbox)
+    async with AsyncSession(engine) as session:
+        failed = [await session.get_one(EmailOutbox, row.id) for row in (bad, comma)]
+        sent = await session.get_one(EmailOutbox, ok.id)
+    for row in failed:
+        assert (row.status, row.last_error) == (EmailStatus.FAILED, BAD_RECIPIENT)
+    assert sent.status is EmailStatus.SENT
+    assert good in [str(m["To"]) for m in inbox.sent]
 
 
 async def test_old_sent_and_failed_email_is_purged(engine: AsyncEngine) -> None:

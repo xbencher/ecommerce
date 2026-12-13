@@ -5,7 +5,7 @@ import { describedBy, fieldClassName } from "./field.ts";
 import { FieldMessages } from "./field-messages.tsx";
 
 export type InputType =
-  "text" | "email" | "password" | "search" | "tel" | "url" | "number" | "datetime-local";
+  "text" | "email" | "password" | "search" | "tel" | "url" | "number" | "date" | "datetime-local";
 
 export interface InputProps extends Omit<
   InputHTMLAttributes<HTMLInputElement>,

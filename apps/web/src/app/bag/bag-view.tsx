@@ -11,7 +11,7 @@ import type { Bag, BagLine } from "@/lib/bag";
 import { money } from "@/lib/format";
 import { storefrontHref } from "@/lib/routes";
 
-import { applyCoupon, changeLine, removeCoupon, removeLine } from "./actions.ts";
+import { applyCode, changeLine, removeCoupon, removeGiftCard, removeLine } from "./actions.ts";
 
 const QUANTITIES = Array.from({ length: 20 }, (_, index) => {
   const value = String(index + 1);
@@ -165,65 +165,120 @@ function LineView({
   );
 }
 
-function CouponForm({ bag, csrf }: { readonly bag: Bag; readonly csrf: string }): ReactNode {
+function Applied({
+  label,
+  issue,
+  pending,
+  onRemove,
+}: {
+  readonly label: ReactNode;
+  readonly issue: string | null;
+  readonly pending: boolean;
+  readonly onRemove: () => void;
+}): ReactNode {
+  return (
+    <div className="flex flex-col gap-2">
+      <p className="flex items-center justify-between gap-4">
+        <span>{label}</span>
+        <Button type="button" variant="ghost" loading={pending} onClick={onRemove}>
+          Remove
+        </Button>
+      </p>
+      {issue === null ? null : (
+        <p role="alert" className="text-error">
+          {issue}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** Offer codes and gift cards: one field for either, and what is on the bag with a way off. */
+function CodeForm({ bag, csrf }: { readonly bag: Bag; readonly csrf: string }): ReactNode {
   const { pending, problem, run } = useRun();
   const [code, setCode] = useState("");
-  if (bag.coupon_code !== null) {
-    return (
-      <div className="flex flex-col gap-2">
-        <p className="flex items-center justify-between gap-4">
-          <span>
-            Code <strong>{bag.coupon_code}</strong>
-          </span>
-          <Button
-            type="button"
-            variant="ghost"
-            loading={pending}
-            onClick={() => {
-              run(() => removeCoupon(csrf));
-            }}
-          >
-            Remove
-          </Button>
-        </p>
-        {bag.coupon_issue === null ? null : (
-          <p role="alert" className="text-error">
-            {bag.coupon_issue}
-          </p>
-        )}
-      </div>
-    );
-  }
+  const card = bag.gift_card;
+  const room = bag.coupon_code === null || card === null;
   return (
-    <form
-      className="flex flex-col gap-2"
-      onSubmit={(event) => {
-        event.preventDefault();
-        run(() => applyCoupon(csrf, code));
-      }}
-    >
-      <div className="flex items-end gap-3">
-        <Input
-          label="Gift card or offer code"
-          className="flex-1"
-          value={code}
-          maxLength={40}
-          autoComplete="off"
-          autoCapitalize="characters"
-          onChange={(event) => {
-            setCode(event.target.value);
+    <div className="flex flex-col gap-3">
+      {bag.coupon_code === null ? null : (
+        <Applied
+          label={
+            <>
+              Code <strong>{bag.coupon_code}</strong>
+            </>
+          }
+          issue={bag.coupon_issue}
+          pending={pending}
+          onRemove={() => {
+            run(() => removeCoupon(csrf));
           }}
         />
-        <Button type="submit" variant="secondary" loading={pending} disabled={code.trim() === ""}>
-          Apply
-        </Button>
-      </div>
+      )}
+      {card === null ? null : (
+        <Applied
+          label={
+            <>
+              Gift card <strong>…{card.code_last4}</strong>{" "}
+              <span className="text-sm text-fg-muted">
+                ({money(card.balance_minor, bag.totals.currency)} available)
+              </span>
+            </>
+          }
+          issue={bag.gift_card_issue}
+          pending={pending}
+          onRemove={() => {
+            run(() => removeGiftCard(csrf));
+          }}
+        />
+      )}
+      {room ? (
+        <form
+          className="flex flex-col gap-2"
+          onSubmit={(event) => {
+            event.preventDefault();
+            run(async () => {
+              const result = await applyCode(csrf, code);
+              if (result.ok) setCode("");
+              return result;
+            });
+          }}
+        >
+          <div className="flex items-end gap-3">
+            <Input
+              label={
+                bag.coupon_code === null && card === null
+                  ? "Gift card or offer code"
+                  : card === null
+                    ? "Gift card"
+                    : "Offer code"
+              }
+              className="flex-1"
+              value={code}
+              maxLength={40}
+              autoComplete="off"
+              autoCapitalize="characters"
+              onChange={(event) => {
+                setCode(event.target.value);
+              }}
+            />
+            <Button
+              type="submit"
+              variant="secondary"
+              loading={pending}
+              disabled={code.trim() === ""}
+            >
+              Apply
+            </Button>
+          </div>
+        </form>
+      ) : null}
       {problem === null ? null : (
         <p role="alert" className="text-error">
           {problem}
         </p>
       )}
-    </form>
+    </div>
   );
 }
 
@@ -260,8 +315,13 @@ export function BagView({
         {gap === null || gap === 0 ? null : (
           <p className="text-sm">Add {money(gap, totals.currency)} more for free shipping.</p>
         )}
-        <OrderSummary totals={totals} delivery={bag.delivery} couponCode={bag.coupon_code} />
-        <CouponForm bag={bag} csrf={csrf} />
+        <OrderSummary
+          totals={totals}
+          delivery={bag.delivery}
+          couponCode={bag.coupon_code}
+          giftCardLast4={bag.gift_card?.code_last4 ?? null}
+        />
+        <CodeForm bag={bag} csrf={csrf} />
         {bag.ready ? (
           <Link href="/checkout" className={buttonClassName({ variant: "primary", size: "lg" })}>
             Checkout

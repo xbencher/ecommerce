@@ -56,6 +56,8 @@ from commerce_api.db.models import (
     WebhookEvent,
 )
 from commerce_api.domain.json import JsonObject
+from commerce_api.giftcards import service as giftcards
+from commerce_api.giftcards.problems import GIFT_CARD_INVALID
 from commerce_api.media.storage import ObjectStorage
 from commerce_api.orders import operations, production, refunds
 from commerce_api.orders.production import ProductionSpec
@@ -207,7 +209,14 @@ def _check_priced(priced: PricedCart, body: CheckoutIn, coupon: Coupon | None) -
         raise CART_CHANGED.error()
     if coupon is not None and priced.coupon_issue is not None:
         raise COUPON_INVALID.error(reason=priced.coupon_issue)
-    if priced.total_minor != body.expected_total_minor:
+    if priced.gift_card_issue is not None:
+        raise GIFT_CARD_INVALID.error(reason=priced.gift_card_issue)
+    expected_due = (
+        body.expected_total_minor
+        if body.expected_amount_due_minor is None
+        else body.expected_amount_due_minor
+    )
+    if priced.total_minor != body.expected_total_minor or priced.amount_due_minor != expected_due:
         raise PRICE_CHANGED.error()
 
 
@@ -252,6 +261,8 @@ async def place_order(db: AsyncSession, ctx: CheckoutContext, body: CheckoutIn, 
         coupon = await db.scalar(
             select(Coupon).where(Coupon.id == cart.coupon_id).with_for_update()
         )
+    # Locked after the coupon (always in this order): concurrent orders cannot overspend it.
+    card = None if cart.gift_card_id is None else await giftcards.lock_card(db, cart.gift_card_id)
     now = datetime.now(UTC)
     priced = await price_cart(
         db,
@@ -266,6 +277,7 @@ async def place_order(db: AsyncSession, ctx: CheckoutContext, body: CheckoutIn, 
             email=body.email,
             today=atelier_today(),
             now=now,
+            gift_card=card,
         ),
     )
     _check_priced(priced, body, coupon)
@@ -293,6 +305,8 @@ async def place_order(db: AsyncSession, ctx: CheckoutContext, body: CheckoutIn, 
         place_of_supply=body.shipping_address.state_code,
         total_minor=priced.total_minor,
         coupon_code=None if priced.coupon is None else priced.coupon.code,
+        gift_card_id=None if priced.gift_card_minor == 0 or card is None else card.id,
+        gift_card_minor=priced.gift_card_minor,
         shipping_address=body.shipping_address.snapshot(),
         billing_address=None if body.billing_address is None else body.billing_address.snapshot(),
         idempotency_key=scoped,
@@ -322,6 +336,10 @@ async def place_order(db: AsyncSession, ctx: CheckoutContext, body: CheckoutIn, 
                 discount_minor=priced.discount_minor,
             )
         )
+    if card is not None and priced.gift_card_minor > 0:
+        giftcards.redeem(db, card, order, priced.gift_card_minor)
+        # The card has done its part; a later bag starts without it.
+        cart.gift_card_id = None
     record(
         db,
         ctx.meta,
@@ -330,11 +348,24 @@ async def place_order(db: AsyncSession, ctx: CheckoutContext, body: CheckoutIn, 
             entity_type="order",
             entity_id=order.id,
             actor_user_id=ctx.owner.user_id,
-            after={"total_minor": order.total_minor, "items": len(priced.lines)},
+            after={
+                "total_minor": order.total_minor,
+                "gift_card_minor": order.gift_card_minor,
+                "items": len(priced.lines),
+            },
         ),
     )
+    if amount_due(order) == 0:
+        # Paid in full by gift card: nothing for the payment provider to collect.
+        await db.flush()
+        await _settle_paid(db, order, now)
     await db.commit()
     return order
+
+
+def amount_due(order: Order) -> int:
+    """What the payment provider collects: the total less the part paid by gift card."""
+    return order.total_minor - order.gift_card_minor
 
 
 async def payment_for(db: AsyncSession, gateway: PaymentGateway, order: Order) -> Payment:
@@ -348,7 +379,7 @@ async def payment_for(db: AsyncSession, gateway: PaymentGateway, order: Order) -
         return payment
     try:
         provider_order = await gateway.create_order(
-            amount_minor=order.total_minor,
+            amount_minor=amount_due(order),
             currency=order.currency,
             receipt=f"order-{order.number}",
             notes={"order_id": str(order.id), "order_number": str(order.number)},
@@ -361,7 +392,7 @@ async def payment_for(db: AsyncSession, gateway: PaymentGateway, order: Order) -
         provider=gateway.provider,
         provider_order_id=provider_order.id,
         status=PaymentStatus.CREATED,
-        amount_minor=order.total_minor,
+        amount_minor=amount_due(order),
         currency=order.currency,
     )
     db.add(payment)
@@ -373,7 +404,7 @@ async def payment_for(db: AsyncSession, gateway: PaymentGateway, order: Order) -
 
 
 def _matches(order: Order, paid: ProviderPayment) -> bool:
-    return paid.amount_minor == order.total_minor and paid.currency == order.currency
+    return paid.amount_minor == amount_due(order) and paid.currency == order.currency
 
 
 async def _mark_paid(
@@ -402,6 +433,12 @@ async def _mark_paid(
                 ),
             )
         return False
+    await _settle_paid(db, order, now)
+    return True
+
+
+async def _settle_paid(db: AsyncSession, order: Order, now: datetime) -> None:
+    """A pending order is now fully paid: it moves on, and what it bought leaves the bag."""
     order.status = OrderStatus.PAID
     order.placed_at = now
     order.payment_due_at = None
@@ -420,7 +457,6 @@ async def _mark_paid(
     if ids:
         await db.execute(delete(CartItem).where(CartItem.id.in_(ids)))
     await operations.after_payment(db, order)
-    return True
 
 
 async def apply_payment(
@@ -561,10 +597,12 @@ async def _release(db: AsyncSession, order: Order) -> None:
                 )
             )
     await db.execute(delete(CouponRedemption).where(CouponRedemption.order_id == order.id))
+    await giftcards.release(db, order)
 
 
 async def cancel_unpaid(db: AsyncSession, order: Order, note: str) -> None:
-    """Cancels a pending order: stock and coupon use are given back. Does not commit."""
+    """Cancels a pending order: stock, coupon use and any gift card amount are given back.
+    Does not commit."""
     order.status = OrderStatus.CANCELLED
     order.payment_due_at = None
     db.add(

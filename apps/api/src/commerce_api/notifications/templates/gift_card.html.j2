@@ -1,0 +1,12 @@
+{% extends "layout.html.j2" %}
+{% from "_macros.html.j2" import button %}
+{% block body %}
+<h1 style="font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:24px;margin:0 0 12px;">A gift card for you</h1>
+<p>{% if c.recipient_name %}{{ c.recipient_name }}, you{% else %}You{% endif %} have a <strong>{{ c.amount_minor | money(c.currency) }}</strong> gift card for {{ links.brand }}.</p>
+{% if c.message %}<p style="font-style:italic;">“{{ c.message }}”</p>{% endif %}
+<p style="font-size:13px;color:#5E554D;margin:20px 0 4px;">Your code</p>
+<p style="font-family:'Courier New',monospace;font-size:22px;letter-spacing:2px;margin:0 0 20px;">{{ c.code }}</p>
+<p>Enter it in your bag at checkout. It can be used over several orders until {{ c.expires_on.day }} {{ c.expires_on.strftime("%B %Y") }}.</p>
+{{ button(links.action, "Shop now") }}
+<p style="color:#5E554D;font-size:13px;">Keep this email private: anyone with the code can spend the card.</p>
+{% endblock %}

@@ -22,11 +22,15 @@ from commerce_api.catalog.deps import public_read
 from commerce_api.catalog.problems import IMAGE_TOO_LARGE
 from commerce_api.catalog.routes_admin import IMAGE_BODY, UPLOAD_ERRORS
 from commerce_api.catalog.schemas import AltText, Slug
-from commerce_api.marketing import newsletter, public, service
+from commerce_api.marketing import campaigns, newsletter, public, service
 from commerce_api.marketing.public import CollectionPage, StorefrontContent
 from commerce_api.marketing.schemas import (
     BannerIn,
     BannerOut,
+    CampaignIn,
+    CampaignOut,
+    CampaignSend,
+    CampaignSummary,
     CollectionIn,
     CollectionOut,
     CollectionProducts,
@@ -38,6 +42,8 @@ from commerce_api.marketing.schemas import (
     SubscribeRequest,
     SubscriberFilters,
     SubscriberPage,
+    SuppressionIn,
+    SuppressionOut,
 )
 from commerce_api.media.body import read_capped
 from commerce_api.media.images import MAX_UPLOAD_BYTES
@@ -51,6 +57,7 @@ _COLLECTIONS: Final[list[str | Enum]] = ["admin-marketing-collections"]
 _BANNERS: Final[list[str | Enum]] = ["admin-marketing-banners"]
 _HOMEPAGE: Final[list[str | Enum]] = ["admin-marketing-homepage"]
 _NEWSLETTER: Final[list[str | Enum]] = ["admin-marketing-newsletter"]
+_CAMPAIGNS: Final[list[str | Enum]] = ["admin-marketing-campaigns"]
 _PUBLIC: Final[list[str | Enum]] = ["content"]
 _PUBLIC_ERRORS: Final[Responses] = {
     status.HTTP_400_BAD_REQUEST: ERROR,
@@ -256,6 +263,128 @@ async def export_subscribers(
 ) -> Response:
     body, count = await newsletter.export_csv(ctx, filters)
     return csv_download(body, count, "newsletter")
+
+
+# ---------------------------------------------------------------- campaigns
+
+CampaignId = Annotated[uuid.UUID, Path()]
+
+
+@admin.get("/campaigns", tags=_CAMPAIGNS, responses=ERRORS, summary="Campaigns, newest first")
+async def list_campaigns(ctx: NewsletterManage) -> list[CampaignSummary]:
+    return await campaigns.list_campaigns(ctx.db)
+
+
+@admin.post(
+    "/campaigns",
+    tags=_CAMPAIGNS,
+    responses=ERRORS,
+    status_code=status.HTTP_201_CREATED,
+    summary="Write a campaign (a draft until it is sent)",
+)
+async def create_campaign(body: CampaignIn, ctx: NewsletterManage) -> CampaignOut:
+    return await campaigns.create(ctx, body)
+
+
+@admin.get(
+    "/campaigns/{campaign_id}",
+    tags=_CAMPAIGNS,
+    responses=ERRORS,
+    summary="A campaign, who it would reach, and how its emails stand",
+)
+async def get_campaign(campaign_id: CampaignId, ctx: NewsletterManage) -> CampaignOut:
+    return await campaigns.detail(ctx.db, campaign_id)
+
+
+@admin.put("/campaigns/{campaign_id}", tags=_CAMPAIGNS, responses=ERRORS, summary="Edit a draft")
+async def update_campaign(
+    campaign_id: CampaignId, body: Edit[CampaignIn], ctx: NewsletterManage
+) -> CampaignOut:
+    return await campaigns.update(ctx, campaign_id, body.value, body.version)
+
+
+@admin.delete(
+    "/campaigns/{campaign_id}",
+    tags=_CAMPAIGNS,
+    responses=ERRORS,
+    status_code=_NO_CONTENT,
+    response_class=Response,
+    summary="Delete a draft",
+)
+async def delete_campaign(campaign_id: CampaignId, ctx: NewsletterManage) -> Response:
+    await campaigns.delete_draft(ctx, campaign_id)
+    return Response(status_code=_NO_CONTENT)
+
+
+@admin.post(
+    "/campaigns/{campaign_id}/test",
+    tags=_CAMPAIGNS,
+    responses=ERRORS,
+    summary="Email one copy to yourself",
+)
+async def test_campaign(campaign_id: CampaignId, ctx: NewsletterManage) -> CampaignOut:
+    return await campaigns.send_test(ctx, campaign_id)
+
+
+@admin.post(
+    "/campaigns/{campaign_id}/send",
+    tags=_CAMPAIGNS,
+    responses=ERRORS,
+    summary="Send the version you reviewed to every confirmed subscriber",
+)
+async def send_campaign(
+    campaign_id: CampaignId, body: CampaignSend, ctx: NewsletterManage
+) -> CampaignOut:
+    return await campaigns.send(ctx, campaign_id, body.version)
+
+
+@admin.post(
+    "/campaigns/{campaign_id}/cancel",
+    tags=_CAMPAIGNS,
+    responses=ERRORS,
+    summary="Stop a send in progress; emails not yet sent are dropped",
+)
+async def cancel_campaign(campaign_id: CampaignId, ctx: NewsletterManage) -> CampaignOut:
+    return await campaigns.cancel(ctx, campaign_id)
+
+
+@admin.get(
+    "/suppressions",
+    tags=_CAMPAIGNS,
+    responses=ERRORS,
+    summary="Addresses marketing email no longer goes to, newest first",
+)
+async def list_suppressions(
+    ctx: NewsletterManage,
+    q: Annotated[str | None, Query(max_length=254)] = None,
+) -> list[SuppressionOut]:
+    return await campaigns.list_suppressions(ctx.db, q)
+
+
+@admin.post(
+    "/suppressions",
+    tags=_CAMPAIGNS,
+    responses=ERRORS,
+    status_code=status.HTTP_201_CREATED,
+    summary="Stop marketing email to an address",
+)
+async def add_suppression(body: SuppressionIn, ctx: NewsletterManage) -> list[SuppressionOut]:
+    return await campaigns.add_suppression(ctx, body)
+
+
+@admin.delete(
+    "/suppressions/{suppression_id}",
+    tags=_CAMPAIGNS,
+    responses=ERRORS,
+    status_code=_NO_CONTENT,
+    response_class=Response,
+    summary="Allow marketing email to an address again",
+)
+async def remove_suppression(
+    suppression_id: Annotated[uuid.UUID, Path()], ctx: NewsletterManage
+) -> Response:
+    await campaigns.remove_suppression(ctx, suppression_id)
+    return Response(status_code=_NO_CONTENT)
 
 
 # ---------------------------------------------------------------- storefront

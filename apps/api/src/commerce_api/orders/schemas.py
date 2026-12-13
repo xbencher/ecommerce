@@ -165,6 +165,8 @@ class ReviewOut(_Out):
     # Short-lived signed URL of the proof image, once drawn.
     proof_url: str | None
     print_file_ready: bool
+    # The proof or print file was removed under the retention policy (ADR 0020).
+    files_purged: bool
     render_error: str | None
     choices: list[ChoiceOut]
     events: list[ReviewEventOut]
@@ -190,6 +192,8 @@ class OrderDetail(_Out):
     sgst_minor: int
     igst_minor: int
     total_minor: int
+    # Paid by gift card; the rest went through the payment provider.
+    gift_card_minor: int
     coupon_code: str | None
     place_of_supply: str
     shipping_address: dict[str, str | None]

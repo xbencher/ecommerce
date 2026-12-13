@@ -274,6 +274,11 @@ TEST_DATABASE_URL="postgresql+asyncpg://commerce_app:$POSTGRES_APP_PASSWORD@127.
 TEST_REDIS_URL="redis://app:$REDIS_PASSWORD@127.0.0.1:6379/1" uv run pytest --cov
 ```
 
+## Operations
+
+Rotating secrets, answering alerts and the retention sweeps are in
+[operations.md](operations.md).
+
 ## Security scans locally
 
 See the commands in `.github/workflows/ci.yml` (`sast`, `images`, `dast` jobs); all scanners

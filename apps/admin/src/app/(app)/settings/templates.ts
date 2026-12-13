@@ -19,6 +19,8 @@ export const TEMPLATES: Record<Template, string> = {
   admin_invite: "Admin invitation (staff)",
   staff_credentials_changed: "Admin password changed (staff)",
   newsletter_confirm: "Newsletter confirmation",
+  gift_card: "Gift card",
+  newsletter_campaign: "Newsletter campaign",
 };
 
 export function isTemplate(value: string): value is Template {

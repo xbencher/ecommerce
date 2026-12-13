@@ -32,6 +32,9 @@ const reviewStatus = z.enum([
 ]);
 const note = z.string().max(500).nullable();
 const reason = z.string().min(5).max(500);
+// Refunds to a gift card keep shorter notes (they also go on the card's ledger).
+const cardReason = z.string().min(5).max(300);
+const cardNote = z.string().max(300).nullable();
 const message = z.string().min(1).max(1000).nullable();
 
 function orderPaths(id: string): string[] {
@@ -136,6 +139,60 @@ export async function rejectRefund(previous: FormState, form: FormData): Promise
     call: (api, input) =>
       api.POST("/admin/refunds/{refund_id}/reject", {
         params: { path: { refund_id: input.id } },
+        body: { note: input.note },
+      }),
+    revalidate: orderPaths(orderId),
+    notice: "Rejected.",
+  });
+}
+
+// ---------------------------------------------------------------- refunds to a gift card
+
+export async function requestCardRestore(previous: FormState, form: FormData): Promise<FormState> {
+  const id = text(form, "order_id");
+  return mutate(previous, form, {
+    schema: z.object({
+      id: uuid,
+      amount: z.int().min(1).max(10_000_000),
+      reason: cardReason,
+    }),
+    read: (f) => ({ id, amount: money(f, "amount"), reason: text(f, "reason") }),
+    invalid: "Enter an amount in rupees and a reason (at least 5 characters).",
+    call: (api, input) =>
+      api.POST("/admin/orders/{order_id}/gift-card/restores", {
+        params: { path: { order_id: input.id } },
+        body: { amount_minor: input.amount, reason: input.reason },
+      }),
+    revalidate: orderPaths(id),
+    notice: "Requested. Someone with refund approval must now approve it.",
+  });
+}
+
+export async function approveCardRestore(previous: FormState, form: FormData): Promise<FormState> {
+  const orderId = text(form, "order_id");
+  return mutate(previous, form, {
+    schema: z.object({ id: uuid, note: cardNote }),
+    read: (f) => ({ id: text(f, "restore_id"), note: optional(f, "note") }),
+    invalid: "Notes are limited to 300 characters.",
+    call: (api, input) =>
+      api.POST("/admin/gift-card-restores/{restore_id}/approve", {
+        params: { path: { restore_id: input.id } },
+        body: { note: input.note },
+      }),
+    revalidate: orderPaths(orderId),
+    notice: "Approved. The amount is back on the gift card.",
+  });
+}
+
+export async function rejectCardRestore(previous: FormState, form: FormData): Promise<FormState> {
+  const orderId = text(form, "order_id");
+  return mutate(previous, form, {
+    schema: z.object({ id: uuid, note: cardReason }),
+    read: (f) => ({ id: text(f, "restore_id"), note: text(f, "note") }),
+    invalid: "Say why it is rejected (at least 5 characters).",
+    call: (api, input) =>
+      api.POST("/admin/gift-card-restores/{restore_id}/reject", {
+        params: { path: { restore_id: input.id } },
         body: { note: input.note },
       }),
     revalidate: orderPaths(orderId),

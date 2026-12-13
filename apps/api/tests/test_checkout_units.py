@@ -11,6 +11,7 @@ from datetime import UTC, datetime, timedelta
 
 import httpx2
 import pytest
+from pydantic import ValidationError
 
 from commerce_api.checkout.coupons import (
     EXHAUSTED,
@@ -26,6 +27,7 @@ from commerce_api.checkout.coupons import (
     rupees,
 )
 from commerce_api.checkout.gst import allocate, included_tax, split
+from commerce_api.checkout.store import CommerceSettings, ShippingRates, ShippingZones
 from commerce_api.db.enums import DiscountType
 from commerce_api.db.models import Coupon
 from commerce_api.payments.gateway import GatewayError, ProviderPayment
@@ -347,3 +349,85 @@ def test_razorpay_parses_webhooks() -> None:
     assert other.payment is None
     with pytest.raises(GatewayError):
         client.parse_webhook(b"{")
+
+
+# ---------------------------------------------------------------- shipping zones
+
+DOMESTIC = ShippingRates(
+    flat_rate_minor=25_000, free_over_minor=1_000_000, transit_days_min=2, transit_days_max=6
+)
+
+
+def zone(name: str, states: list[str], rate: int = 49_900) -> dict[str, object]:
+    return {
+        "name": name,
+        "states": states,
+        "flat_rate_minor": rate,
+        "free_over_minor": None,
+        "transit_days_min": 4,
+        "transit_days_max": 9,
+    }
+
+
+def with_zones(*zones: dict[str, object]) -> CommerceSettings:
+    return CommerceSettings(
+        store_state="27",
+        shipping=DOMESTIC,
+        zones=ShippingZones.model_validate({"zones": list(zones)}),
+        gift_wrap_minor=0,
+        payment_window_minutes=30,
+    )
+
+
+def test_rates_follow_the_delivery_state() -> None:
+    settings = with_zones(zone("North-east", ["18", "13"]), zone("Islands", ["35", "31"], 79_900))
+    assam, name = settings.rates_for("18")
+    assert (assam.flat_rate_minor, name) == (49_900, "North-east")
+    islands, name = settings.rates_for("35")
+    assert (islands.flat_rate_minor, name) == (79_900, "Islands")
+    assert settings.rates_for("27") == (DOMESTIC, None)
+    assert settings.rates_for(None) == (DOMESTIC, None)
+
+
+@pytest.mark.parametrize(
+    "zones",
+    [
+        [zone("A", ["18"]), zone("B", ["18"])],
+        [zone("A", ["18"]), zone("a", ["13"])],
+        [zone("A", ["18", "18"])],
+        [zone("A", ["99"])],
+        [zone("A", [])],
+        [zone(" ", ["18"])],
+        [
+            zone(f"Z{i}", [code])
+            for i, code in enumerate(
+                [
+                    "01",
+                    "02",
+                    "03",
+                    "04",
+                    "05",
+                    "06",
+                    "07",
+                    "08",
+                    "09",
+                    "10",
+                    "11",
+                    "12",
+                    "13",
+                    "14",
+                    "15",
+                    "16",
+                    "17",
+                    "18",
+                    "19",
+                    "20",
+                    "21",
+                ]
+            )
+        ],
+    ],
+)
+def test_zones_refuse_overlaps_unknown_states_and_too_many(zones: list[dict[str, object]]) -> None:
+    with pytest.raises(ValidationError):
+        ShippingZones.model_validate({"zones": zones})

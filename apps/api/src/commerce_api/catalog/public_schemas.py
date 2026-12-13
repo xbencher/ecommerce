@@ -164,6 +164,8 @@ class ProductPageOut(_Public):
     variants: list[PublicVariant]
     attributes: list[PublicAttribute]
     images: list[PublicImage]
+    # The photo for social share cards, as JPEG or PNG: the SEO-chosen photo, else the first.
+    card_image_url: str | None
     related: list[ProductCard]
     rating: Rating | None
     seo: SeoOut

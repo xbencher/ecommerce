@@ -26,7 +26,13 @@ from commerce_api.db.base import (
     slug,
     str_enum,
 )
-from commerce_api.db.enums import HomepageSectionKind, PublishStatus, SubscriberStatus
+from commerce_api.db.enums import (
+    CampaignStatus,
+    HomepageSectionKind,
+    PublishStatus,
+    SubscriberStatus,
+    SuppressionReason,
+)
 
 
 class Collection(UUIDPrimaryKey, Timestamps, SoftDelete, Base):
@@ -136,6 +142,62 @@ class NewsletterSubscriber(UUIDPrimaryKey, Timestamps, Base):
     consent_text: Mapped[str] = mapped_column(String(300))
     confirmed_at: Mapped[datetime | None]
     unsubscribed_at: Mapped[datetime | None]
+
+
+class NewsletterCampaign(UUIDPrimaryKey, Timestamps, Base):
+    """A newsletter written in the admin (plain paragraphs, never HTML) and sent once to every
+    confirmed subscriber. The worker queues it in batches, resuming after `cursor_id`."""
+
+    __tablename__ = "newsletter_campaigns"
+    __table_args__ = (
+        CheckConstraint("char_length(subject) BETWEEN 1 AND 150", name="subject_length"),
+        CheckConstraint("char_length(body) BETWEEN 1 AND 20000", name="body_length"),
+        CheckConstraint("queued_count >= 0", name="queued_nonneg"),
+        CheckConstraint(
+            "status = 'draft' OR (sent_by_id IS NOT NULL AND sending_started_at IS NOT NULL)",
+            name="sent_has_sender",
+        ),
+        CheckConstraint(
+            "(status IN ('sent', 'cancelled')) = (finished_at IS NOT NULL)",
+            name="finished_has_time",
+        ),
+        Index("ix_newsletter_campaigns_status", "status", "created_at"),
+    )
+
+    subject: Mapped[str] = mapped_column(String(150))
+    body: Mapped[str] = mapped_column(String(20_000))
+    status: Mapped[CampaignStatus] = mapped_column(
+        str_enum(CampaignStatus, "campaign_status"),
+        server_default=CampaignStatus.DRAFT.value,
+    )
+    created_by_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), index=True
+    )
+    sent_by_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), index=True
+    )
+    sending_started_at: Mapped[datetime | None]
+    finished_at: Mapped[datetime | None]
+    # The last subscriber queued (ids are time-ordered UUIDv7), so a restart resumes there.
+    cursor_id: Mapped[uuid.UUID | None]
+    queued_count: Mapped[int] = mapped_column(Integer, server_default=text("0"))
+
+
+class EmailSuppression(UUIDPrimaryKey, CreatedAt, Base):
+    """Addresses marketing email must not go to: hard bounces, complaints, or added by staff.
+    Transactional email (orders, accounts) still goes; the mail server decides about those."""
+
+    __tablename__ = "email_suppressions"
+    __table_args__ = (
+        CheckConstraint("email = lower(email)", name="email_lowercase"),
+        UniqueConstraint("email"),
+    )
+
+    email: Mapped[str] = mapped_column(String(254))
+    reason: Mapped[SuppressionReason] = mapped_column(
+        str_enum(SuppressionReason, "suppression_reason")
+    )
+    detail: Mapped[str] = mapped_column(String(200), server_default="")
 
 
 class CustomerNote(UUIDPrimaryKey, CreatedAt, Base):

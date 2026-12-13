@@ -10,7 +10,6 @@ import type { z } from "zod";
 
 import { adminApi } from "@/lib/admin-api";
 import { authConfig } from "@/lib/auth";
-import { toPaise } from "@/lib/money-input";
 
 interface Outcome<D> {
   readonly data?: D;
@@ -27,7 +26,8 @@ export interface MutationSpec<I, D, R extends string = string> {
   readonly call: (api: ApiClient, input: I) => Promise<Outcome<D>>;
   /** Admin pages that show what changed. */
   readonly revalidate: readonly string[];
-  readonly notice?: string;
+  /** Shown after success; built from the response when it carries something to show once. */
+  readonly notice?: string | ((data: D) => string);
   /** Where to go after success, from the response (e.g. the new product's editor). */
   readonly next?: (data: D) => Route<R>;
   /** Where to go after success when the response has no body (deletes). */
@@ -55,40 +55,16 @@ export async function mutate<I, D, R extends string = string>(
   for (const path of spec.revalidate) revalidatePath(path);
   if (spec.next !== undefined && result.data !== undefined) redirect(spec.next(result.data));
   if (spec.redirectTo !== undefined) redirect(spec.redirectTo);
-  return { attempt: previous.attempt + 1, notice: spec.notice ?? "Saved." };
+  const { notice } = spec;
+  const said =
+    typeof notice === "function"
+      ? result.data === undefined
+        ? "Saved."
+        : notice(result.data)
+      : (notice ?? "Saved.");
+  return { attempt: previous.attempt + 1, notice: said };
 }
 
 // ---------------------------------------------------------------- reading form fields
 
-export function text(form: FormData, name: string): string {
-  const value = form.get(name);
-  return typeof value === "string" ? value.trim() : "";
-}
-
-/** Empty means "not set": null, so PATCH clears the field. */
-export function optional(form: FormData, name: string): string | null {
-  const value = text(form, name);
-  return value === "" ? null : value;
-}
-
-export function checked(form: FormData, name: string): boolean {
-  return form.get(name) === "on";
-}
-
-export function all(form: FormData, name: string): string[] {
-  return form.getAll(name).filter((value): value is string => typeof value === "string");
-}
-
-/** A rupee field: absent when the admin cannot see prices, null when left empty. */
-export function money(form: FormData, field: string): number | null | undefined {
-  if (!form.has(field)) return undefined;
-  const value = text(form, field);
-  if (value === "") return null;
-  return toPaise(value) ?? Number.NaN;
-}
-
-/** A whole number typed into a field; NaN (refused by the schema) when it is not one. */
-export function whole(form: FormData, field: string): number {
-  const value = text(form, field);
-  return /^\d{1,9}$/.test(value) ? Number(value) : Number.NaN;
-}
+export { all, checked, money, optional, text, whole } from "./form-fields.ts";

@@ -79,6 +79,7 @@ export const OWN_PAGES: readonly string[] = [
   "newsletter",
   "newsletter/confirm",
   "newsletter/unsubscribe",
+  "newsletter/unsubscribe/one-click",
   "orders/[order]",
   "orders/[order]/invoice",
   "orders/link-expired",
