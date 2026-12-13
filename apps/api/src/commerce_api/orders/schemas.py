@@ -16,11 +16,12 @@ from commerce_api.db.enums import (
     RefundStatus,
     ReviewParty,
 )
+from commerce_api.domain.text import Trimmed
 
-Note = Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)]
-Message = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=1000)]
+Note = Annotated[str, Trimmed(max_length=500)]
+Message = Annotated[str, Trimmed(min_length=1, max_length=1000)]
 _MAX_URL = 500
-Reason = Annotated[str, StringConstraints(strip_whitespace=True, min_length=5, max_length=500)]
+Reason = Annotated[str, Trimmed(min_length=5, max_length=500)]
 
 
 class _In(BaseModel):
@@ -37,7 +38,7 @@ class _Out(BaseModel):
 class OrderFilters(_In):
     status: OrderStatus | None = None
     # An order number, or (part of) the customer's email.
-    q: Annotated[str, StringConstraints(strip_whitespace=True, max_length=100)] | None = None
+    q: Annotated[str, Trimmed(max_length=100)] | None = None
     page: Annotated[int, Field(ge=1, le=10_000)] = 1
     page_size: Annotated[int, Field(ge=1, le=100)] = 25
 
@@ -223,10 +224,8 @@ def _printable(value: str) -> str:
 
 class ShipIn(_In):
     expected_status: OrderStatus
-    carrier: Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=60)]
-    tracking_number: Annotated[
-        str, StringConstraints(strip_whitespace=True, pattern=r"^[A-Za-z0-9-]{4,60}$")
-    ]
+    carrier: Annotated[str, Trimmed(min_length=2, max_length=60)]
+    tracking_number: Annotated[str, Trimmed(pattern=r"^[A-Za-z0-9-]{4,60}$")]
     tracking_url: AnyHttpUrl | None = None
 
     _carrier = field_validator("carrier")(_printable)

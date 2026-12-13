@@ -2,13 +2,14 @@ import uuid
 from datetime import datetime
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field
 
 from commerce_api.auth.schemas import Email, FullName
+from commerce_api.domain.text import Trimmed
 
 RoleKey = Annotated[str, Field(pattern=r"^[a-z][a-z_]{1,62}[a-z]$")]
 PermissionKey = Annotated[str, Field(pattern=r"^[a-z_]+(:[a-z_]+)+$", max_length=100)]
-RoleName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=80)]
+RoleName = Annotated[str, Trimmed(min_length=2, max_length=80)]
 RoleIds = Annotated[list[uuid.UUID], Field(min_length=1, max_length=20)]
 StaffStatus = Literal["invited", "active", "deactivated"]
 

@@ -444,12 +444,17 @@ async def test_design_lifecycle_and_sharing(api: httpx2.AsyncClient, engine: Asy
     token = str((await owner.json("POST", f"{path}/share"))["share_token"])
     public = Caller(api, {})
     shared = await public.json("GET", f"/customization/shared/{token}")
+    resolved = await public.json("GET", "/catalog/resolve", params={"path": f"/designs/{token}"})
+    assert resolved["kind"] == "page"
     assert shared["name"] == "For Maa"
     assert "id" not in shared
     assert len(rows(shared["images"])) == 1
     fresh = str((await owner.json("POST", f"{path}/share"))["share_token"])
     assert fresh != token
     await public.call("GET", f"/customization/shared/{token}", 404)
+    # Revoked at once for the storefront proxy too (never cached).
+    revoked = await public.json("GET", "/catalog/resolve", params={"path": f"/designs/{token}"})
+    assert revoked["kind"] == "missing"
     assert (await owner.json("DELETE", f"{path}/share"))["share_token"] is None
     await public.call("GET", f"/customization/shared/{fresh}", 404)
 

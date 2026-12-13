@@ -79,6 +79,13 @@ async def test_pages_publish_as_rich_text_and_moving_one_leaves_a_redirect(
     hop = await api.get("/catalog/redirects", params={"path": f"/pages{path}"})
     assert hop.status_code == 200
     assert obj(hop.json())["to_path"] == f"/pages{moved}"
+    # The storefront proxy gets the same answer before the page renders.
+    for site_path, expected in (
+        (f"/pages{path}", {"kind": "redirect", "location": f"/pages{moved}", "status_code": 301}),
+        (f"/pages{moved}", {"kind": "page", "location": None, "status_code": None}),
+    ):
+        resolved = await api.get("/catalog/resolve", params={"path": site_path})
+        assert obj(resolved.json()) == expected
     taken = await boss.error(
         "POST", "/admin/content/pages", 409, json={"path": moved, "title": "Copy"}
     )

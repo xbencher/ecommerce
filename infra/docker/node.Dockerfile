@@ -38,8 +38,10 @@ RUN test -n "${APP}" && pnpm --filter "@repo/${APP}" build
 FROM ${RUNTIME_IMAGE} AS runtime
 ARG APP
 WORKDIR /app
-COPY --from=build --chown=nonroot:nonroot /repo/apps/${APP}/.next/standalone ./
-COPY --from=build --chown=nonroot:nonroot /repo/apps/${APP}/.next/static ./apps/${APP}/.next/static
+# Root-owned and read-only to the runtime user: a compromised process cannot rewrite the app.
+# The only writable path is the .next/cache tmpfs (infra/docker-compose.yml).
+COPY --from=build /repo/apps/${APP}/.next/standalone ./
+COPY --from=build /repo/apps/${APP}/.next/static ./apps/${APP}/.next/static
 WORKDIR /app/apps/${APP}
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0
 USER nonroot

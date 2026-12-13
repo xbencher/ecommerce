@@ -1,7 +1,13 @@
 from fastapi import APIRouter, Response, status
 
 from commerce_api.auth.deps import CurrentCustomer
-from commerce_api.auth.routes_common import ERROR, ERRORS_AUTHENTICATED, ERRORS_PUBLIC, Service
+from commerce_api.auth.routes_common import (
+    ERROR,
+    ERRORS_AUTHENTICATED,
+    ERRORS_LINK,
+    ERRORS_PUBLIC,
+    Service,
+)
 from commerce_api.auth.schemas import (
     AcceptedResponse,
     AuthenticatedResponse,
@@ -131,7 +137,7 @@ async def resend_verification(claims: CurrentCustomer, service: Service) -> Acce
 @router.post(
     "/email/verify",
     status_code=status.HTTP_204_NO_CONTENT,
-    responses=ERRORS_PUBLIC,
+    responses=ERRORS_LINK,
     summary="Confirm the email address with the link's token",
 )
 async def verify_email(body: EmailVerifyRequest, service: Service) -> Response:
@@ -153,7 +159,7 @@ async def request_recovery(body: RecoveryRequest, service: Service) -> AcceptedR
 @router.post(
     "/password/reset",
     status_code=status.HTTP_204_NO_CONTENT,
-    responses={**ERRORS_PUBLIC, status.HTTP_422_UNPROCESSABLE_CONTENT: ERROR},
+    responses=ERRORS_LINK,
     summary="Set a new password from a reset link; every session ends",
 )
 async def reset_password(body: PasswordResetRequest, service: Service) -> Response:

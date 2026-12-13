@@ -15,7 +15,7 @@ const images: NextConfig["images"] =
     ? { loader: "custom", loaderFile: "./src/lib/image-loader.ts" }
     : { unoptimized: true };
 
-// Baseline headers; the nonce-based Content-Security-Policy is added in CP-11.
+// Headers for every response. The Content-Security-Policy is written per page by src/proxy.ts.
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
@@ -34,6 +34,8 @@ const config: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   typedRoutes: true,
+  // src/proxy.ts redirects `/x/` to `/x` itself, with a Content-Type (ZAP 10019).
+  skipTrailingSlashRedirect: true,
   transpilePackages: ["@repo/api-client", "@repo/auth", "@repo/ui"],
   // Catalog pages are cached data (`"use cache"` + tags), revalidated by the admin webhook.
   cacheComponents: true,
@@ -44,6 +46,9 @@ const config: NextConfig = {
   },
   images,
   experimental: {
+    // Subresource Integrity on the framework's script files: the storefront CSP cannot use
+    // nonces with Partial Prerendering, so script files are pinned by hash instead (ADR 0019).
+    sri: { algorithm: "sha256" },
     // The container's root filesystem is read-only: regenerated pages stay in memory instead
     // of being written under .next/server (each instance keeps its own copy either way).
     isrFlushToDisk: false,
@@ -51,6 +56,23 @@ const config: NextConfig = {
   headers: () =>
     Promise.resolve([
       { source: "/:path*", headers: securityHeaders },
+      // Responses src/proxy.ts never sees are not pages: they may load and frame nothing.
+      ...[
+        "/robots.txt",
+        "/sitemap.xml",
+        "/sitemaps/:path*",
+        "/api/health",
+        "/api/webhooks/:path*",
+      ].map((source) => ({
+        source,
+        headers: [
+          {
+            key: "Content-Security-Policy",
+            value:
+              "default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+          },
+        ],
+      })),
       // Razorpay Checkout opens bank and 3-D Secure pages in pop-ups that report back to this
       // window; only the pages that open it relax the opener policy (ADR 0014). Listed last,
       // so it replaces the site-wide value there.

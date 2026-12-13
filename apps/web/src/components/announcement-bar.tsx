@@ -1,7 +1,7 @@
 import { connection } from "next/server";
 import { Suspense, type ReactNode } from "react";
 
-import { BannerLink } from "@/components/banner";
+import { BannerLink } from "@/components/banner-link";
 import { getLiveStorefront } from "@/lib/content";
 
 /** The first live announcement, read from the cached storefront content at request time. */

@@ -110,13 +110,15 @@ async def create_category(body: CategoryCreate, ctx: CategoriesManage) -> Catego
     return await categories.create_category(ctx, body)
 
 
-@router.get("/categories/{category_id}", tags=_CATEGORIES, responses=ERRORS, summary="One category")
+@router.get(
+    "/categories/{category_id:uuid}", tags=_CATEGORIES, responses=ERRORS, summary="One category"
+)
 async def get_category(category_id: uuid.UUID, ctx: CategoriesRead) -> CategoryOut:
     return await categories.get_category(ctx.db, category_id)
 
 
 @router.patch(
-    "/categories/{category_id}",
+    "/categories/{category_id:uuid}",
     tags=_CATEGORIES,
     responses=ERRORS,
     summary="Edit a category; a slug change adds 301 redirects",
@@ -128,7 +130,7 @@ async def update_category(
 
 
 @router.delete(
-    "/categories/{category_id}",
+    "/categories/{category_id:uuid}",
     tags=_CATEGORIES,
     responses=ERRORS,
     status_code=NO_CONTENT,
@@ -156,7 +158,7 @@ async def reorder_categories(
 
 
 @router.get(
-    "/categories/{category_id}/attributes",
+    "/categories/{category_id:uuid}/attributes",
     tags=_CATEGORIES,
     responses=ERRORS,
     summary="Attributes products in this category use",
@@ -168,7 +170,7 @@ async def get_category_attributes(
 
 
 @router.put(
-    "/categories/{category_id}/attributes",
+    "/categories/{category_id:uuid}/attributes",
     tags=_CATEGORIES,
     responses=ERRORS,
     summary="Replace the category's attributes, in display order",
@@ -179,13 +181,15 @@ async def set_category_attributes(
     return await categories.set_category_attributes(ctx, category_id, body)
 
 
-@router.get("/categories/{category_id}/seo", tags=_CATEGORIES, responses=ERRORS, summary="SEO")
+@router.get("/categories/{category_id:uuid}/seo", tags=_CATEGORIES, responses=ERRORS, summary="SEO")
 async def get_category_seo(category_id: uuid.UUID, ctx: CategoriesRead) -> SeoOut:
     await categories.live_category(ctx.db, category_id)
     return await get_seo(ctx.db, ctx.resources.storage, SeoEntityType.CATEGORY, category_id)
 
 
-@router.put("/categories/{category_id}/seo", tags=_CATEGORIES, responses=ERRORS, summary="Set SEO")
+@router.put(
+    "/categories/{category_id:uuid}/seo", tags=_CATEGORIES, responses=ERRORS, summary="Set SEO"
+)
 async def set_category_seo(category_id: uuid.UUID, body: SeoIn, ctx: SeoManage) -> SeoOut:
     await categories.live_category(ctx.db, category_id)
     target = SeoTarget(SeoEntityType.CATEGORY, category_id, (category_tag(category_id),))
@@ -256,7 +260,7 @@ async def add_value(
 
 
 @router.patch(
-    "/attributes/{attribute_id}/values/{value_id}",
+    "/attributes/{attribute_id}/values/{value_id:uuid}",
     tags=_ATTRIBUTES,
     responses=ERRORS,
     summary="Edit a value",
@@ -271,7 +275,7 @@ async def update_value(
 
 
 @router.delete(
-    "/attributes/{attribute_id}/values/{value_id}",
+    "/attributes/{attribute_id}/values/{value_id:uuid}",
     tags=_ATTRIBUTES,
     responses=ERRORS,
     summary="Delete a value nothing uses",
@@ -421,7 +425,7 @@ async def create_variant(
 
 
 @router.patch(
-    "/products/{product_id}/variants/{variant_id}",
+    "/products/{product_id}/variants/{variant_id:uuid}",
     tags=_PRODUCTS,
     responses=ERRORS,
     summary="Edit a variant's SKU, prices, weight or availability",
@@ -433,7 +437,7 @@ async def update_variant(
 
 
 @router.delete(
-    "/products/{product_id}/variants/{variant_id}",
+    "/products/{product_id}/variants/{variant_id:uuid}",
     tags=_PRODUCTS,
     responses=ERRORS,
     summary="Remove a variant (kept for order history)",
@@ -490,7 +494,7 @@ async def upload_media(
 
 
 @router.patch(
-    "/products/{product_id}/media/{media_id}",
+    "/products/{product_id}/media/{media_id:uuid}",
     tags=_MEDIA,
     responses=ERRORS,
     summary="Edit an image's alt text or variant",
@@ -514,7 +518,7 @@ async def reorder_media(
 
 
 @router.delete(
-    "/products/{product_id}/media/{media_id}",
+    "/products/{product_id}/media/{media_id:uuid}",
     tags=_MEDIA,
     responses=UPLOAD_ERRORS,
     summary="Delete an image",

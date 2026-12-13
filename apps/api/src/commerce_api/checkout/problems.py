@@ -39,7 +39,10 @@ CHALLENGE_FAILED: Final = Problem(
 
 ORDER_CLOSED: Final = Problem(_409, "order_closed", "This order can no longer be paid.")
 PAYMENT_INVALID: Final = Problem(_422, "payment_invalid", "We could not verify this payment.")
-WEBHOOK_INVALID: Final = Problem(_400, "invalid_signature", "Signature verification failed.")
+# 401: the sender could not prove it is the payment provider (no other credential applies).
+WEBHOOK_INVALID: Final = Problem(
+    status.HTTP_401_UNAUTHORIZED, "invalid_signature", "Signature verification failed."
+)
 
 CHECKOUT_UNAVAILABLE: Final = Problem(
     _503, "checkout_unavailable", "Checkout is unavailable right now. Please try again shortly."

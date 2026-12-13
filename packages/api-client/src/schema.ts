@@ -2520,6 +2520,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/catalog/resolve": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Whether a storefront path is a page, has moved or does not exist */
+    get: operations["resolve_path_catalog_resolve_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/catalog/search": {
     parameters: {
       query?: never;
@@ -3148,7 +3165,10 @@ export interface components {
     };
     /** AddressIn */
     AddressIn: {
-      /** City */
+      /**
+       * City
+       * @description Surrounding whitespace is removed; the minimum length and pattern apply to the rest.
+       */
       city: string;
       /**
        * Country Code
@@ -3156,17 +3176,29 @@ export interface components {
        * @constant
        */
       country_code: "IN";
-      /** Full Name */
+      /**
+       * Full Name
+       * @description Surrounding whitespace is removed; the minimum length and pattern apply to the rest.
+       */
       full_name: string;
       /** Landmark */
       landmark?: string | null;
-      /** Line1 */
+      /**
+       * Line1
+       * @description Surrounding whitespace is removed; the minimum length and pattern apply to the rest.
+       */
       line1: string;
       /** Line2 */
       line2?: string | null;
-      /** Phone */
+      /**
+       * Phone
+       * @description Surrounding whitespace is removed; the minimum length and pattern apply to the rest.
+       */
       phone: string;
-      /** Postal Code */
+      /**
+       * Postal Code
+       * @description Surrounding whitespace is removed; the minimum length and pattern apply to the rest.
+       */
       postal_code: string;
       /** State Code */
       state_code: string;
@@ -3307,7 +3339,10 @@ export interface components {
        */
       is_variant_axis: boolean;
       kind: components["schemas"]["AttributeKind"];
-      /** Name */
+      /**
+       * Name
+       * @description Surrounding whitespace is removed; the minimum length and pattern apply to the rest.
+       */
       name: string;
       /** Unit */
       unit?: string | null;
@@ -3363,7 +3398,10 @@ export interface components {
       code: string;
       /** Hex Color */
       hex_color?: string | null;
-      /** Label */
+      /**
+       * Label
+       * @description Surrounding whitespace is removed; the minimum length and pattern apply to the rest.
+       */
       label: string;
     };
     /** AttributeValueOut */
@@ -3473,7 +3511,10 @@ export interface components {
       subtitle?: string | null;
       /** @default ivory */
       theme: components["schemas"]["Theme"];
-      /** Title */
+      /**
+       * Title
+       * @description Surrounding whitespace is removed; the minimum length and pattern apply to the rest.
+       */
       title: string;
     };
     /** BannerOut */
@@ -3505,7 +3546,10 @@ export interface components {
       subtitle?: string | null;
       /** @default ivory */
       theme: components["schemas"]["Theme"];
-      /** Title */
+      /**
+       * Title
+       * @description Surrounding whitespace is removed; the minimum length and pattern apply to the rest.
+       */
       title: string;
       /**
        * Updated At
@@ -3522,7 +3566,10 @@ export interface components {
     BlockChange: {
       /** Blocked */
       blocked: boolean;
-      /** Reason */
+      /**
+       * Reason
+       * @description Surrounding whitespace is removed; the minimum length and pattern apply to the rest.
+       */
       reason: string;
     };
     /** CartItemIn */
@@ -3671,7 +3718,10 @@ export interface components {
        * @default true
        */
       is_active: boolean;
-      /** Name */
+      /**
+       * Name
+       * @description Surrounding whitespace is removed; the minimum length and pattern apply to the rest.
+       */
       name: string;
       /** Parent Id */
       parent_id?: string | null;
@@ -3755,7 +3805,10 @@ export interface components {
     /** CheckoutIn */
     CheckoutIn: {
       billing_address?: components["schemas"]["AddressIn"] | null;
-      /** Email */
+      /**
+       * Email
+       * @description Surrounding whitespace is removed; the minimum length and pattern apply to the rest.
+       */
       email: string;
       /** Expected Total Minor */
       expected_total_minor: number;
@@ -3817,7 +3870,10 @@ export interface components {
       slug: string;
       /** @default draft */
       status: components["schemas"]["PublishStatus"];
-      /** Title */
+      /**
+       * Title
+       * @description Surrounding whitespace is removed; the minimum length and pattern apply to the rest.
+       */
       title: string;
     };
     /** CollectionOut */
@@ -3838,7 +3894,10 @@ export interface components {
       slug: string;
       /** @default draft */
       status: components["schemas"]["PublishStatus"];
-      /** Title */
+      /**
+       * Title
+       * @description Surrounding whitespace is removed; the minimum length and pattern apply to the rest.
+       */
       title: string;
       /**
        * Updated At
@@ -3912,7 +3971,10 @@ export interface components {
     };
     /** CouponIn */
     CouponIn: {
-      /** Code */
+      /**
+       * Code
+       * @description Surrounding whitespace is removed; the minimum length and pattern apply to the rest.
+       */
       code: string;
     };
     /** CouponOut */
@@ -4441,13 +4503,15 @@ export interface components {
     };
     /**
      * ErrorResponse
-     * @description Body of every handled 4xx: a stable machine code plus a safe, human message.
+     * @description Body of every error: a stable machine code plus a safe, human message.
      */
     ErrorResponse: {
       /** Code */
       code: string;
       /** Detail */
       detail: string;
+      /** Errors */
+      errors?: components["schemas"]["FieldError"][] | null;
     };
     /**
      * Facet
@@ -4483,7 +4547,10 @@ export interface components {
        * @default false
        */
       is_published: boolean;
-      /** Question */
+      /**
+       * Question
+       * @description Surrounding whitespace is removed; the minimum length and pattern apply to the rest.
+       */
       question: string;
       /** Topic */
       topic: string;
@@ -4542,6 +4609,18 @@ export interface components {
       slug: string;
       /** Title */
       title: string;
+    };
+    /**
+     * FieldError
+     * @description One invalid value: where it is, what is wrong, and the rule's identifier.
+     */
+    FieldError: {
+      /** Loc */
+      loc: (string | number)[];
+      /** Msg */
+      msg: string;
+      /** Type */
+      type: string;
     };
     /** Figure */
     Figure: {
@@ -4614,11 +4693,6 @@ export interface components {
      */
     HomepageSectionKind:
       "hero" | "categories" | "featured_collection" | "editorial" | "new_arrivals";
-    /** HTTPValidationError */
-    HTTPValidationError: {
-      /** Detail */
-      detail?: components["schemas"]["ValidationError"][];
-    };
     /** ImageConfig */
     ImageConfig: {
       /**
@@ -4777,7 +4851,10 @@ export interface components {
     };
     /** LoginRequest */
     LoginRequest: {
-      /** Email */
+      /**
+       * Email
+       * @description Surrounding whitespace is removed; the minimum length and pattern apply to the rest.
+       */
       email: string;
       /** Password */
       password: string;
@@ -4793,7 +4870,10 @@ export interface components {
        * @default 0
        */
       low_stock_threshold: number;
-      /** Name */
+      /**
+       * Name
+       * @description Surrounding whitespace is removed; the minimum length and pattern apply to the rest.
+       */
       name: string;
       unit: components["schemas"]["MaterialUnit"];
     };
@@ -4876,7 +4956,10 @@ export interface components {
     MovementIn: {
       /** Delta */
       delta: number;
-      /** Note */
+      /**
+       * Note
+       * @description Surrounding whitespace is removed; the minimum length and pattern apply to the rest.
+       */
       note: string;
       /**
        * Reason
@@ -4965,7 +5048,10 @@ export interface components {
     };
     /** NewReview */
     NewReview: {
-      /** Body */
+      /**
+       * Body
+       * @description Surrounding whitespace is removed; the minimum length and pattern apply to the rest.
+       */
       body: string;
       /**
        * Product Id
@@ -4974,7 +5060,10 @@ export interface components {
       product_id: string;
       /** Rating */
       rating: number;
-      /** Title */
+      /**
+       * Title
+       * @description Surrounding whitespace is removed; the minimum length and pattern apply to the rest.
+       */
       title: string;
     };
     /** NewsletterToken */
@@ -4984,7 +5073,10 @@ export interface components {
     };
     /** NoteIn */
     NoteIn: {
-      /** Body */
+      /**
+       * Body
+       * @description Surrounding whitespace is removed; the minimum length and pattern apply to the rest.
+       */
       body: string;
     };
     /** NoteOut */
@@ -5047,7 +5139,10 @@ export interface components {
        */
       is_required: boolean;
       kind: components["schemas"]["CustomizationKind"];
-      /** Label */
+      /**
+       * Label
+       * @description Surrounding whitespace is removed; the minimum length and pattern apply to the rest.
+       */
       label: string;
       /**
        * Lead Time Modifier Days
@@ -5391,7 +5486,10 @@ export interface components {
       path: string;
       /** @default draft */
       status: components["schemas"]["PublishStatus"];
-      /** Title */
+      /**
+       * Title
+       * @description Surrounding whitespace is removed; the minimum length and pattern apply to the rest.
+       */
       title: string;
     };
     /** PageOut */
@@ -5460,6 +5558,21 @@ export interface components {
       new_password: string;
       /** Token */
       token: string;
+    };
+    /**
+     * PathStatus
+     * @description What the storefront should answer for a path before rendering it (ADR 0019).
+     */
+    PathStatus: {
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "page" | "redirect" | "missing";
+      /** Location */
+      location?: string | null;
+      /** Status Code */
+      status_code?: (301 | 302 | 307 | 308) | null;
     };
     /** PaymentConfirmIn */
     PaymentConfirmIn: {
@@ -5627,7 +5740,10 @@ export interface components {
       slug: string;
       /** @default draft */
       status: components["schemas"]["PublishStatus"];
-      /** Title */
+      /**
+       * Title
+       * @description Surrounding whitespace is removed; the minimum length and pattern apply to the rest.
+       */
       title: string;
     };
     /** PriceBounds */
@@ -5762,7 +5878,10 @@ export interface components {
        * @default 0
        */
       lead_time_days: number;
-      /** Name */
+      /**
+       * Name
+       * @description Surrounding whitespace is removed; the minimum length and pattern apply to the rest.
+       */
       name: string;
       /**
        * Size Guide
@@ -6267,7 +6386,10 @@ export interface components {
     };
     /** RecoveryRequest */
     RecoveryRequest: {
-      /** Email */
+      /**
+       * Email
+       * @description Surrounding whitespace is removed; the minimum length and pattern apply to the rest.
+       */
       email: string;
       /** Turnstile Token */
       turnstile_token: string;
@@ -6334,7 +6456,10 @@ export interface components {
     RefundIn: {
       /** Amount Minor */
       amount_minor: number;
-      /** Reason */
+      /**
+       * Reason
+       * @description Surrounding whitespace is removed; the minimum length and pattern apply to the rest.
+       */
       reason: string;
     };
     /** RefundOut */
@@ -6389,7 +6514,10 @@ export interface components {
     };
     /** RefundRejectIn */
     RefundRejectIn: {
-      /** Note */
+      /**
+       * Note
+       * @description Surrounding whitespace is removed; the minimum length and pattern apply to the rest.
+       */
       note: string;
     };
     /**
@@ -6439,11 +6567,17 @@ export interface components {
     };
     /** ReviewIn */
     ReviewIn: {
-      /** Body */
+      /**
+       * Body
+       * @description Surrounding whitespace is removed; the minimum length and pattern apply to the rest.
+       */
       body: string;
       /** Rating */
       rating: number;
-      /** Title */
+      /**
+       * Title
+       * @description Surrounding whitespace is removed; the minimum length and pattern apply to the rest.
+       */
       title: string;
     };
     /** ReviewOut */
@@ -6576,7 +6710,10 @@ export interface components {
       description: string;
       /** Key */
       key: string;
-      /** Name */
+      /**
+       * Name
+       * @description Surrounding whitespace is removed; the minimum length and pattern apply to the rest.
+       */
       name: string;
       /** Permissions */
       permissions: string[];
@@ -6657,7 +6794,7 @@ export interface components {
     };
     /** Save[StoreContact] */
     Save_StoreContact_: {
-      value: components["schemas"]["StoreContact"];
+      value: components["schemas"]["StoreContact-Input"];
       /** Version */
       version: string | null;
     };
@@ -6708,7 +6845,10 @@ export interface components {
      *     saved address is always one checkout accepts.
      */
     SavedAddressIn: {
-      /** City */
+      /**
+       * City
+       * @description Surrounding whitespace is removed; the minimum length and pattern apply to the rest.
+       */
       city: string;
       /**
        * Country Code
@@ -6728,19 +6868,31 @@ export interface components {
       default_shipping: boolean;
       /** Delivery Instructions */
       delivery_instructions?: string | null;
-      /** Full Name */
+      /**
+       * Full Name
+       * @description Surrounding whitespace is removed; the minimum length and pattern apply to the rest.
+       */
       full_name: string;
       /** Label */
       label?: string | null;
       /** Landmark */
       landmark?: string | null;
-      /** Line1 */
+      /**
+       * Line1
+       * @description Surrounding whitespace is removed; the minimum length and pattern apply to the rest.
+       */
       line1: string;
       /** Line2 */
       line2?: string | null;
-      /** Phone */
+      /**
+       * Phone
+       * @description Surrounding whitespace is removed; the minimum length and pattern apply to the rest.
+       */
       phone: string;
-      /** Postal Code */
+      /**
+       * Postal Code
+       * @description Surrounding whitespace is removed; the minimum length and pattern apply to the rest.
+       */
       postal_code: string;
       /** State Code */
       state_code: string;
@@ -6784,7 +6936,7 @@ export interface components {
     };
     /** Section[StoreContact] */
     Section_StoreContact_: {
-      value: components["schemas"]["StoreContact"] | null;
+      value: components["schemas"]["StoreContact-Output"] | null;
       /** Version */
       version: string | null;
     };
@@ -6928,10 +7080,16 @@ export interface components {
     };
     /** ShipIn */
     ShipIn: {
-      /** Carrier */
+      /**
+       * Carrier
+       * @description Surrounding whitespace is removed; the minimum length and pattern apply to the rest.
+       */
       carrier: string;
       expected_status: components["schemas"]["OrderStatus"];
-      /** Tracking Number */
+      /**
+       * Tracking Number
+       * @description Surrounding whitespace is removed; the minimum length and pattern apply to the rest.
+       */
       tracking_number: string;
       /** Tracking Url */
       tracking_url?: string | null;
@@ -6968,9 +7126,15 @@ export interface components {
     };
     /** SignupRequest */
     SignupRequest: {
-      /** Email */
+      /**
+       * Email
+       * @description Surrounding whitespace is removed; the minimum length and pattern apply to the rest.
+       */
       email: string;
-      /** Full Name */
+      /**
+       * Full Name
+       * @description Surrounding whitespace is removed; the minimum length and pattern apply to the rest.
+       */
       full_name: string;
       /** Password */
       password: string;
@@ -7043,9 +7207,15 @@ export interface components {
     };
     /** StaffInvite */
     StaffInvite: {
-      /** Email */
+      /**
+       * Email
+       * @description Surrounding whitespace is removed; the minimum length and pattern apply to the rest.
+       */
       email: string;
-      /** Full Name */
+      /**
+       * Full Name
+       * @description Surrounding whitespace is removed; the minimum length and pattern apply to the rest.
+       */
       full_name: string;
       /** Role Ids */
       role_ids: string[];
@@ -7141,8 +7311,21 @@ export interface components {
       | "production"
       | "damage";
     /** StoreContact */
-    StoreContact: {
-      /** Support Email */
+    "StoreContact-Input": {
+      /**
+       * Support Email
+       * @description Surrounding whitespace is removed; the minimum length and pattern apply to the rest.
+       */
+      support_email: string;
+      /** Support Phone */
+      support_phone?: string | null;
+    };
+    /** StoreContact */
+    "StoreContact-Output": {
+      /**
+       * Support Email
+       * @description Surrounding whitespace is removed; the minimum length and pattern apply to the rest.
+       */
       support_email: string;
       /** Support Phone */
       support_phone?: string | null;
@@ -7177,7 +7360,10 @@ export interface components {
        * @constant
        */
       consent: true;
-      /** Email */
+      /**
+       * Email
+       * @description Surrounding whitespace is removed; the minimum length and pattern apply to the rest.
+       */
       email: string;
       /**
        * Source
@@ -7503,19 +7689,6 @@ export interface components {
       /** Totp Enabled */
       totp_enabled: boolean;
     };
-    /** ValidationError */
-    ValidationError: {
-      /** Context */
-      ctx?: Record<string, never>;
-      /** Input */
-      input?: unknown;
-      /** Location */
-      loc: (string | number)[];
-      /** Message */
-      msg: string;
-      /** Error Type */
-      type: string;
-    };
     /** ValueAdminOut */
     ValueAdminOut: {
       /** Code */
@@ -7573,7 +7746,10 @@ export interface components {
        * @default true
        */
       is_active: boolean;
-      /** Label */
+      /**
+       * Label
+       * @description Surrounding whitespace is removed; the minimum length and pattern apply to the rest.
+       */
       label: string;
       /**
        * Lead Time Modifier Days
@@ -7828,7 +8004,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -7870,6 +8046,15 @@ export interface operations {
           "application/json": components["schemas"]["SavedAddress"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -7906,7 +8091,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -7950,6 +8135,15 @@ export interface operations {
           "application/json": components["schemas"]["SavedAddress"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -7986,7 +8180,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -8060,7 +8254,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -8136,7 +8330,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -8210,7 +8404,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -8250,6 +8444,15 @@ export interface operations {
         };
         content?: never;
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -8286,7 +8489,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -8328,6 +8531,15 @@ export interface operations {
         };
         content?: never;
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -8364,7 +8576,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -8438,7 +8650,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -8512,7 +8724,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -8588,7 +8800,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -8662,7 +8874,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -8736,7 +8948,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -8818,7 +9030,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -8900,7 +9112,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -8958,7 +9170,16 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -9018,13 +9239,22 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Validation Error */
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
+          "application/json": components["schemas"]["ErrorResponse"];
         };
       };
       /** @description Too Many Requests */
@@ -9081,13 +9311,13 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Validation Error */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
+          "application/json": components["schemas"]["ErrorResponse"];
         };
       };
       /** @description Too Many Requests */
@@ -9121,13 +9351,22 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Validation Error */
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
+          "application/json": components["schemas"]["ErrorResponse"];
         };
       };
     };
@@ -9168,7 +9407,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -9210,6 +9449,15 @@ export interface operations {
           "application/json": components["schemas"]["SessionTokens"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -9228,7 +9476,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -9288,13 +9536,13 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Validation Error */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
+          "application/json": components["schemas"]["ErrorResponse"];
         };
       };
       /** @description Too Many Requests */
@@ -9344,7 +9592,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -9409,7 +9657,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -9469,13 +9717,13 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Validation Error */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
+          "application/json": components["schemas"]["ErrorResponse"];
         };
       };
       /** @description Too Many Requests */
@@ -9529,13 +9777,13 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Validation Error */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
+          "application/json": components["schemas"]["ErrorResponse"];
         };
       };
       /** @description Too Many Requests */
@@ -9589,13 +9837,13 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Validation Error */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
+          "application/json": components["schemas"]["ErrorResponse"];
         };
       };
       /** @description Too Many Requests */
@@ -9663,7 +9911,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -9705,6 +9953,15 @@ export interface operations {
           "application/json": components["schemas"]["AttributeOut"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -9741,7 +9998,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -9817,7 +10074,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -9891,7 +10148,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -9935,6 +10192,15 @@ export interface operations {
           "application/json": components["schemas"]["AttributeOut"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -9971,7 +10237,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -10015,6 +10281,15 @@ export interface operations {
           "application/json": components["schemas"]["AttributeOut"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -10051,7 +10326,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -10128,7 +10403,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -10173,6 +10448,15 @@ export interface operations {
           "application/json": components["schemas"]["AttributeOut"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -10209,7 +10493,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -10253,6 +10537,15 @@ export interface operations {
           "application/json": components["schemas"]["AttributeOut"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -10289,7 +10582,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -10363,7 +10656,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -10405,6 +10698,15 @@ export interface operations {
           "application/json": components["schemas"]["CategoryOut"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -10441,7 +10743,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -10517,7 +10819,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -10591,7 +10893,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -10635,6 +10937,15 @@ export interface operations {
           "application/json": components["schemas"]["CategoryOut"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -10671,7 +10982,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -10747,7 +11058,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -10791,6 +11102,15 @@ export interface operations {
           "application/json": components["schemas"]["CategoryAttributeOut"][];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -10827,7 +11147,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -10903,7 +11223,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -10947,6 +11267,15 @@ export interface operations {
           "application/json": components["schemas"]["SeoOut"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -10983,7 +11312,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -11025,6 +11354,15 @@ export interface operations {
         };
         content?: never;
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -11061,7 +11399,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -11141,7 +11479,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -11183,6 +11521,15 @@ export interface operations {
           "application/json": components["schemas"]["ProductDetail"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -11219,7 +11566,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -11295,7 +11642,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -11369,7 +11716,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -11413,6 +11760,15 @@ export interface operations {
           "application/json": components["schemas"]["ProductDetail"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -11449,7 +11805,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -11493,6 +11849,15 @@ export interface operations {
           "application/json": components["schemas"]["ProductAttributeOut"][];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -11529,7 +11894,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -11605,7 +11970,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -11649,6 +12014,15 @@ export interface operations {
           "application/json": components["schemas"]["CustomizationAdminOut"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -11685,7 +12059,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -11730,6 +12104,15 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["CustomizationAdminOut"];
+        };
+      };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
         };
       };
       /** @description Unauthorized */
@@ -11786,7 +12169,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -11839,6 +12222,15 @@ export interface operations {
           "application/json": components["schemas"]["CustomizationAdminOut"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -11875,7 +12267,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -11952,7 +12344,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -11997,6 +12389,15 @@ export interface operations {
           "application/json": components["schemas"]["CustomizationAdminOut"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -12033,7 +12434,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -12078,6 +12479,15 @@ export interface operations {
           "application/json": components["schemas"]["CustomizationAdminOut"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -12114,7 +12524,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -12159,6 +12569,15 @@ export interface operations {
           "application/json": components["schemas"]["CustomizationAdminOut"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -12195,7 +12614,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -12239,6 +12658,15 @@ export interface operations {
           "application/json": components["schemas"]["CustomizationAdminOut"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -12275,7 +12703,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -12352,7 +12780,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -12397,6 +12825,15 @@ export interface operations {
           "application/json": components["schemas"]["CustomizationAdminOut"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -12433,7 +12870,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -12478,6 +12915,15 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["CustomizationAdminOut"];
+        };
+      };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
         };
       };
       /** @description Unauthorized */
@@ -12534,7 +12980,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -12592,6 +13038,15 @@ export interface operations {
           "application/json": components["schemas"]["MediaOut"][];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -12646,7 +13101,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -12750,7 +13205,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -12804,6 +13259,15 @@ export interface operations {
           "application/json": components["schemas"]["MediaOut"][];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -12840,7 +13304,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -12884,6 +13348,15 @@ export interface operations {
           "application/json": components["schemas"]["MediaOut"][];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -12920,7 +13393,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -12996,7 +13469,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -13040,6 +13513,15 @@ export interface operations {
           "application/json": components["schemas"]["ProductSummary"][];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -13076,7 +13558,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -13152,7 +13634,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -13196,6 +13678,15 @@ export interface operations {
           "application/json": components["schemas"]["SeoOut"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -13232,7 +13723,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -13276,6 +13767,15 @@ export interface operations {
           "application/json": components["schemas"]["ProductDetail"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -13312,7 +13812,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -13356,6 +13856,15 @@ export interface operations {
           "application/json": components["schemas"]["VariantOut"][];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -13392,7 +13901,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -13469,7 +13978,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -13514,6 +14023,15 @@ export interface operations {
           "application/json": components["schemas"]["VariantOut"][];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -13550,7 +14068,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -13594,6 +14112,15 @@ export interface operations {
           "application/json": components["schemas"]["VariantOut"][];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -13630,7 +14157,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -13704,7 +14231,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -13746,6 +14273,15 @@ export interface operations {
           "application/json": components["schemas"]["FaqOut"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -13782,7 +14318,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -13826,6 +14362,15 @@ export interface operations {
           "application/json": components["schemas"]["FaqOut"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -13862,7 +14407,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -13936,7 +14481,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -13978,6 +14523,15 @@ export interface operations {
           "application/json": components["schemas"]["FaqOut"][];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -14014,7 +14568,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -14088,7 +14642,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -14130,6 +14684,15 @@ export interface operations {
           "application/json": components["schemas"]["PageOut"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -14166,7 +14729,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -14242,7 +14805,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -14286,6 +14849,15 @@ export interface operations {
           "application/json": components["schemas"]["PageOut"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -14322,7 +14894,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -14396,7 +14968,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -14472,7 +15044,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -14516,6 +15088,15 @@ export interface operations {
           "application/json": components["schemas"]["SeoOut"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -14552,7 +15133,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -14626,7 +15207,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -14668,6 +15249,15 @@ export interface operations {
           "application/json": components["schemas"]["PageOut"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -14704,7 +15294,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -14780,7 +15370,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -14824,6 +15414,15 @@ export interface operations {
           "application/json": components["schemas"]["PageOut"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -14860,7 +15459,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -14934,7 +15533,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -15010,7 +15609,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -15054,6 +15653,15 @@ export interface operations {
           "application/json": components["schemas"]["SeoOut"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -15090,7 +15698,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -15166,7 +15774,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -15208,6 +15816,15 @@ export interface operations {
           "application/json": components["schemas"]["RedirectRule"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -15244,7 +15861,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -15288,6 +15905,15 @@ export interface operations {
           "application/json": components["schemas"]["RedirectRule"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -15324,7 +15950,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -15398,7 +16024,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -15476,7 +16102,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -15552,7 +16178,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -15596,6 +16222,15 @@ export interface operations {
           "application/json": components["schemas"]["CustomerDetail"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -15632,7 +16267,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -15676,6 +16311,15 @@ export interface operations {
           "application/json": components["schemas"]["CustomerDetail"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -15712,7 +16356,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -15756,6 +16400,15 @@ export interface operations {
           "application/json": components["schemas"]["NoteOut"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -15792,7 +16445,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -15868,7 +16521,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -15946,7 +16599,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -16022,7 +16675,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -16066,6 +16719,15 @@ export interface operations {
           "application/json": components["schemas"]["ReviewOut"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -16102,7 +16764,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -16178,7 +16840,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -16222,6 +16884,15 @@ export interface operations {
           "application/json": components["schemas"]["ReviewOut"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -16258,7 +16929,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -16302,6 +16973,15 @@ export interface operations {
           "application/json": components["schemas"]["ReviewOut"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -16338,7 +17018,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -16382,6 +17062,15 @@ export interface operations {
           "application/json": components["schemas"]["ReviewOut"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -16418,7 +17107,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -16498,7 +17187,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -16574,7 +17263,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -16618,6 +17307,15 @@ export interface operations {
           "application/json": components["schemas"]["InventoryItemDetail"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -16654,7 +17352,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -16698,6 +17396,15 @@ export interface operations {
           "application/json": components["schemas"]["InventoryItemOut"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -16734,7 +17441,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -16776,6 +17483,15 @@ export interface operations {
           "application/json": components["schemas"]["InventoryItemOut"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -16812,7 +17528,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -16886,7 +17602,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -16928,6 +17644,15 @@ export interface operations {
           "application/json": components["schemas"]["BannerOut"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -16964,7 +17689,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -17008,6 +17733,15 @@ export interface operations {
           "application/json": components["schemas"]["BannerOut"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -17044,7 +17778,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -17118,7 +17852,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -17164,6 +17898,15 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["BannerOut"];
+        };
+      };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
         };
       };
       /** @description Unauthorized */
@@ -17220,7 +17963,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -17305,7 +18048,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -17379,7 +18122,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -17421,6 +18164,15 @@ export interface operations {
           "application/json": components["schemas"]["CollectionOut"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -17457,7 +18209,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -17501,6 +18253,15 @@ export interface operations {
           "application/json": components["schemas"]["CollectionOut"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -17537,7 +18298,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -17611,7 +18372,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -17655,6 +18416,15 @@ export interface operations {
           "application/json": components["schemas"]["CollectionOut"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -17691,7 +18461,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -17765,7 +18535,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -17807,6 +18577,15 @@ export interface operations {
           "application/json": components["schemas"]["CouponOut"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -17843,7 +18622,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -17887,6 +18666,15 @@ export interface operations {
           "application/json": components["schemas"]["CouponOut"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -17923,7 +18711,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -17997,7 +18785,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -18071,7 +18859,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -18113,6 +18901,15 @@ export interface operations {
           "application/json": components["schemas"]["HomepageOut"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -18149,7 +18946,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -18227,7 +19024,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -18306,7 +19103,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -18385,7 +19182,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -18461,7 +19258,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -18537,7 +19334,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -18581,6 +19378,15 @@ export interface operations {
           "application/json": components["schemas"]["OrderDetail"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -18617,7 +19423,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -18661,6 +19467,15 @@ export interface operations {
           "application/json": components["schemas"]["OrderDetail"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -18697,7 +19512,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -18741,6 +19556,15 @@ export interface operations {
           "application/json": components["schemas"]["OrderDetail"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -18777,7 +19601,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -18842,7 +19666,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -18920,7 +19744,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -18964,6 +19788,15 @@ export interface operations {
           "application/json": components["schemas"]["RefundOut"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -19000,7 +19833,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -19053,6 +19886,15 @@ export interface operations {
           "application/json": components["schemas"]["RefundOut"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -19089,7 +19931,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -19166,7 +20008,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -19208,6 +20050,15 @@ export interface operations {
         };
         content?: never;
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -19244,7 +20095,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -19318,7 +20169,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -19360,6 +20211,15 @@ export interface operations {
           "application/json": components["schemas"]["RoleOut"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -19396,7 +20256,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -19470,7 +20330,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -19514,6 +20374,15 @@ export interface operations {
           "application/json": components["schemas"]["RoleOut"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -19550,7 +20419,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -19624,7 +20493,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -19664,6 +20533,15 @@ export interface operations {
         };
         content?: never;
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -19700,7 +20578,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -19740,6 +20618,15 @@ export interface operations {
         };
         content?: never;
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -19776,7 +20663,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -19852,7 +20739,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -19892,6 +20779,15 @@ export interface operations {
         };
         content?: never;
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -19928,7 +20824,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -19968,6 +20864,15 @@ export interface operations {
         };
         content?: never;
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -20004,7 +20909,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -20044,6 +20949,15 @@ export interface operations {
         };
         content?: never;
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -20080,7 +20994,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -20154,7 +21068,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -20196,6 +21110,15 @@ export interface operations {
           "application/json": components["schemas"]["StaffOut"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -20232,7 +21155,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -20308,7 +21231,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -20352,6 +21275,15 @@ export interface operations {
           "application/json": components["schemas"]["StaffOut"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -20388,7 +21320,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -20432,6 +21364,15 @@ export interface operations {
           "application/json": components["schemas"]["StaffOut"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -20468,7 +21409,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -20542,7 +21483,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -20618,7 +21559,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -20692,7 +21633,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -20767,7 +21708,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -20823,7 +21764,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -20881,13 +21822,22 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Validation Error */
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
+          "application/json": components["schemas"]["ErrorResponse"];
         };
       };
       /** @description Too Many Requests */
@@ -20944,13 +21894,13 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Validation Error */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
+          "application/json": components["schemas"]["ErrorResponse"];
         };
       };
       /** @description Too Many Requests */
@@ -21004,13 +21954,13 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Validation Error */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
+          "application/json": components["schemas"]["ErrorResponse"];
         };
       };
       /** @description Too Many Requests */
@@ -21044,13 +21994,22 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Validation Error */
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
+          "application/json": components["schemas"]["ErrorResponse"];
         };
       };
     };
@@ -21091,7 +22050,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -21133,6 +22092,15 @@ export interface operations {
           "application/json": components["schemas"]["SessionTokens"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -21151,7 +22119,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -21211,13 +22179,13 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Validation Error */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
+          "application/json": components["schemas"]["ErrorResponse"];
         };
       };
       /** @description Too Many Requests */
@@ -21269,7 +22237,16 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -21329,13 +22306,13 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Validation Error */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
+          "application/json": components["schemas"]["ErrorResponse"];
         };
       };
       /** @description Too Many Requests */
@@ -21389,7 +22366,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -21429,6 +22406,15 @@ export interface operations {
         };
         content?: never;
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -21447,7 +22433,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -21487,6 +22473,15 @@ export interface operations {
         };
         content?: never;
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -21505,7 +22500,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -21547,6 +22542,15 @@ export interface operations {
           "application/json": components["schemas"]["TotpSetupResponse"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -21565,7 +22569,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -21632,7 +22636,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -21685,6 +22689,15 @@ export interface operations {
           "application/json": components["schemas"]["CartOut"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -21712,7 +22725,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -21788,7 +22801,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -21841,6 +22854,15 @@ export interface operations {
           "application/json": components["schemas"]["CartOut"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -21868,7 +22890,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -21923,6 +22945,15 @@ export interface operations {
           "application/json": components["schemas"]["CartOut"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -21950,7 +22981,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -22028,7 +23059,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -22104,7 +23135,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -22169,13 +23200,13 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Validation Error */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
+          "application/json": components["schemas"]["ErrorResponse"];
         };
       };
       /** @description Too Many Requests */
@@ -22296,7 +23327,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -22346,13 +23377,13 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Validation Error */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
+          "application/json": components["schemas"]["ErrorResponse"];
         };
       };
       /** @description Too Many Requests */
@@ -22395,13 +23426,62 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Validation Error */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  resolve_path_catalog_resolve_get: {
+    parameters: {
+      query: {
+        path: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PathStatus"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Some values in the request are not valid */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
         };
       };
       /** @description Too Many Requests */
@@ -22445,13 +23525,13 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Validation Error */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
+          "application/json": components["schemas"]["ErrorResponse"];
         };
       };
       /** @description Too Many Requests */
@@ -22532,13 +23612,13 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Validation Error */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
+          "application/json": components["schemas"]["ErrorResponse"];
         };
       };
       /** @description Too Many Requests */
@@ -22613,7 +23693,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -22691,7 +23771,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -22746,6 +23826,15 @@ export interface operations {
           "application/json": components["schemas"]["OrderOut"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -22773,7 +23862,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -22851,7 +23940,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -22904,6 +23993,15 @@ export interface operations {
           "application/json": components["schemas"]["CheckoutQuoteOut"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -22931,7 +24029,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -22998,7 +24096,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -23085,13 +24183,13 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Validation Error */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
+          "application/json": components["schemas"]["ErrorResponse"];
         };
       };
       /** @description Too Many Requests */
@@ -23134,13 +24232,13 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Validation Error */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
+          "application/json": components["schemas"]["ErrorResponse"];
         };
       };
       /** @description Too Many Requests */
@@ -23183,13 +24281,13 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Validation Error */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
+          "application/json": components["schemas"]["ErrorResponse"];
         };
       };
       /** @description Too Many Requests */
@@ -23277,7 +24375,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -23335,7 +24433,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -23393,7 +24491,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -23437,6 +24535,15 @@ export interface operations {
           "application/json": components["schemas"]["DesignOut"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -23464,7 +24571,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -23524,7 +24631,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -23570,6 +24677,15 @@ export interface operations {
           "application/json": components["schemas"]["DesignOut"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -23588,7 +24704,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -23646,7 +24762,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -23706,7 +24822,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -23766,7 +24882,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -23825,7 +24941,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -23869,6 +24985,15 @@ export interface operations {
           "application/json": components["schemas"]["QuoteOut"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -23887,7 +25012,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -23945,7 +25070,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -24003,7 +25128,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -24051,6 +25176,15 @@ export interface operations {
           "application/json": components["schemas"]["UploadOut"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -24087,7 +25221,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -24154,7 +25288,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -24261,7 +25395,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -24319,7 +25453,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -24377,7 +25511,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -24447,7 +25581,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -24495,6 +25629,15 @@ export interface operations {
           "application/json": components["schemas"]["CustomerOrderOut"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -24522,7 +25665,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -24570,6 +25713,15 @@ export interface operations {
           "application/json": components["schemas"]["CustomerOrderOut"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -24597,7 +25749,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -24667,7 +25819,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -24709,6 +25861,15 @@ export interface operations {
           "application/json": components["schemas"]["OrderLinkOut"];
         };
       };
+      /** @description The request body could not be read */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Unauthorized */
       401: {
         headers: {
@@ -24736,7 +25897,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Unprocessable Entity */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
@@ -24784,6 +25945,15 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Request Entity Too Large */
       413: {
         headers: {
@@ -24793,13 +25963,22 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Validation Error */
+      /** @description Some values in the request are not valid */
       422: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
         };
       };
       /** @description Service Unavailable */

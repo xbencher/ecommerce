@@ -42,13 +42,15 @@ async def list_items(
     return await admin.list_items(ctx.db, filters)
 
 
-@router.get("/{item_id}", tags=_TAGS, responses=ERRORS, summary="One item and its recent movements")
+@router.get(
+    "/{item_id:uuid}", tags=_TAGS, responses=ERRORS, summary="One item and its recent movements"
+)
 async def get_item(item_id: uuid.UUID, ctx: InventoryRead) -> InventoryItemDetail:
     return await admin.detail(ctx.db, item_id)
 
 
 @router.post(
-    "/{item_id}/movements",
+    "/{item_id:uuid}/movements",
     tags=_TAGS,
     responses=ERRORS,
     status_code=status.HTTP_201_CREATED,
@@ -60,7 +62,9 @@ async def record_movement(
     return await admin.record_movement(ctx, item_id, body)
 
 
-@router.put("/{item_id}/threshold", tags=_TAGS, responses=ERRORS, summary="Set the low-stock level")
+@router.put(
+    "/{item_id:uuid}/threshold", tags=_TAGS, responses=ERRORS, summary="Set the low-stock level"
+)
 async def set_threshold(
     item_id: uuid.UUID, body: ThresholdIn, ctx: InventoryConfigure
 ) -> InventoryItemOut:

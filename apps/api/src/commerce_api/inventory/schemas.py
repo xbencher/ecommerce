@@ -7,8 +7,9 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from commerce_api.db.enums import MaterialUnit, StockMovementReason
+from commerce_api.domain.text import Trimmed
 
-Note = Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=500)]
+Note = Annotated[str, Trimmed(min_length=3, max_length=500)]
 MaterialCode = Annotated[
     str, StringConstraints(pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$", min_length=2, max_length=64)
 ]
@@ -30,7 +31,7 @@ ItemKind = Literal["variant", "material"]
 class InventoryFilters(_In):
     kind: ItemKind | None = None
     low: bool = False
-    q: Annotated[str, StringConstraints(strip_whitespace=True, max_length=100)] | None = None
+    q: Annotated[str, Trimmed(max_length=100)] | None = None
     page: Annotated[int, Field(ge=1, le=10_000)] = 1
     page_size: Annotated[int, Field(ge=1, le=100)] = 50
 
@@ -90,6 +91,6 @@ class ThresholdIn(_In):
 
 class MaterialIn(_In):
     code: MaterialCode
-    name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=120)]
+    name: Annotated[str, Trimmed(min_length=2, max_length=120)]
     unit: MaterialUnit
     low_stock_threshold: Threshold = 0

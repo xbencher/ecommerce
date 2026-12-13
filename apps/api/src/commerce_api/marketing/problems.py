@@ -32,6 +32,7 @@ BANNER_IN_USE: Final = Problem(
 CHALLENGE_FAILED: Final = Problem(
     _400, "challenge_failed", "We could not verify you are human. Please try again."
 )
+# 404: a well-formed token that names nothing (unknown, used or expired) is not found.
 LINK_INVALID: Final = Problem(
-    _400, "link_invalid", "This link is invalid or has expired. Please sign up again."
+    _404, "link_invalid", "This link is invalid or has expired. Please sign up again."
 )

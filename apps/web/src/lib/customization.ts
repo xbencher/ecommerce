@@ -7,7 +7,6 @@ import { createApiClient } from "@repo/api-client";
 import {
   accessToken,
   cookieOptions,
-  isSecure,
   requestContext,
   serverApi,
   type ClientContext,
@@ -18,6 +17,7 @@ import { cookies } from "next/headers";
 import { env } from "@/env";
 import { authConfig } from "@/lib/auth";
 import type { Customizer } from "@/lib/design";
+import { guestCookieName } from "@/lib/guest-cookie";
 
 /**
  * The storefront side of customisation (ADR 0013). Shoppers can design before signing in: the
@@ -31,7 +31,7 @@ const GUEST_MAX_AGE_SECONDS = 30 * 24 * 60 * 60;
 const GUEST_TOKEN = /^[A-Za-z0-9_-]{43}$/;
 
 function guestCookie(): string {
-  return `${isSecure(authConfig.appUrl) ? "__Host-" : ""}c_guest`;
+  return guestCookieName(authConfig.appUrl);
 }
 
 /** The customizer's data for a product: public and cached like the product page. */

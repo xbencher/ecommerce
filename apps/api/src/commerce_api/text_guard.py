@@ -11,10 +11,9 @@ import re
 from typing import Final
 
 from starlette.datastructures import Headers
-from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-from commerce_api.errors import ErrorResponse
+from commerce_api.errors import ErrorResponse, error_response
 
 # An unescaped `\u0000`: the escape preceded by an even run of backslashes (`\\u0000` is a
 # literal backslash followed by "u0000", which is harmless).
@@ -39,7 +38,7 @@ class NulGuardMiddleware:
         self._app = app
 
     async def _refuse(self, scope: Scope, receive: Receive, send: Send) -> None:
-        response = JSONResponse(status_code=422, content=_REFUSAL.model_dump())
+        response = error_response(422, _REFUSAL)
         await response(scope, receive, send)
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:

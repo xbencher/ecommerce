@@ -3,6 +3,8 @@ name: luxury-ecommerce
 # Base stack (development defaults). From the repo root: `docker compose up --build`
 # (root compose.yaml includes this file). Production: see infra/docker-compose.prod.yml.
 
+# Every service also caps processes and threads (`deploy.resources.limits.pids`): far above
+# normal use, low enough to stop a fork bomb.
 x-hardened: &hardened
   read_only: true
   cap_drop: [ALL]
@@ -46,7 +48,7 @@ services:
       start_period: 10s
     deploy:
       resources:
-        limits: { cpus: "2", memory: 1g }
+        limits: { cpus: "2", memory: 1g, pids: 512 }
 
   redis:
     <<: *hardened
@@ -72,7 +74,7 @@ services:
       retries: 20
     deploy:
       resources:
-        limits: { cpus: "1", memory: 512m }
+        limits: { cpus: "1", memory: 512m, pids: 256 }
 
   # Local/CI stand-in for Cloudflare R2 (S3 API) holding public product images. Production
   # points the API at R2 instead and never starts this (infra/docker-compose.prod.yml).
@@ -104,7 +106,7 @@ services:
       start_period: 10s
     deploy:
       resources:
-        limits: { cpus: "1", memory: 512m }
+        limits: { cpus: "1", memory: 512m, pids: 256 }
 
   # Local mail catcher: the worker's email lands here (web UI on localhost:8025). Nothing
   # leaves the machine. Not part of production (see docker-compose.prod.yml).
@@ -127,7 +129,7 @@ services:
       start_period: 5s
     deploy:
       resources:
-        limits: { cpus: "0.5", memory: 128m }
+        limits: { cpus: "0.5", memory: 128m, pids: 256 }
 
   # Malware scanner for customer uploads (clamd INSTREAM on 3310). Unprivileged, read-only root;
   # freshclam keeps signatures current on the volume. Its network reaches the internet (for
@@ -152,7 +154,7 @@ services:
       start_period: 120s
     deploy:
       resources:
-        limits: { cpus: "1", memory: 2g }
+        limits: { cpus: "1", memory: 2g, pids: 256 }
 
   # One-shot: applies migrations as the schema owner, then exits. Only this container ever
   # holds the migrator credentials; the API starts after it succeeds.
@@ -173,7 +175,7 @@ services:
       postgres: { condition: service_healthy }
     deploy:
       resources:
-        limits: { cpus: "1", memory: 256m }
+        limits: { cpus: "1", memory: 256m, pids: 256 }
 
   api:
     <<: *hardened
@@ -221,6 +223,10 @@ services:
       postgres: { condition: service_healthy }
       redis: { condition: service_healthy }
       migrate: { condition: service_completed_successfully }
+      # Uploads are scanned before they are stored: start only once clamd has loaded its
+      # signatures, so a deploy or restart never answers uploads with 503 (ADR 0019). Readiness
+      # itself does not depend on it: a scanner outage must not take checkout down.
+      clamav: { condition: service_healthy }
     healthcheck:
       test:
         [
@@ -235,7 +241,7 @@ services:
       start_period: 15s
     deploy:
       resources:
-        limits: { cpus: "2", memory: 768m }
+        limits: { cpus: "2", memory: 768m, pids: 256 }
 
   worker:
     <<: *hardened
@@ -290,7 +296,7 @@ services:
       start_period: 40s
     deploy:
       resources:
-        limits: { cpus: "1", memory: 512m }
+        limits: { cpus: "1", memory: 512m, pids: 256 }
 
   web:
     <<: *node-app
@@ -309,6 +315,9 @@ services:
       API_INTERNAL_URL: http://api:8000
       TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY}
       REVALIDATE_SECRET: ${REVALIDATE_SECRET:?set REVALIDATE_SECRET in .env}
+      # Image hosts the browser loads from, for the Content-Security-Policy (ADR 0019).
+      MEDIA_PUBLIC_BASE_URL: ${MEDIA_PUBLIC_BASE_URL:-http://localhost:8333/catalog-media}
+      S3_PRESIGN_ENDPOINT_URL: ${S3_PRESIGN_ENDPOINT_URL:-http://localhost:8333}
       PORT: "3000"
     networks:
       edge: { ipv4_address: 172.31.250.10 }
@@ -329,7 +338,7 @@ services:
       start_period: 15s
     deploy:
       resources:
-        limits: { cpus: "1", memory: 512m }
+        limits: { cpus: "1", memory: 512m, pids: 256 }
 
   admin:
     <<: *node-app
@@ -346,6 +355,9 @@ services:
       ADMIN_URL: ${ADMIN_URL}
       API_INTERNAL_URL: http://api:8000
       TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY}
+      # Image hosts the browser loads from, for the Content-Security-Policy (ADR 0019).
+      MEDIA_PUBLIC_BASE_URL: ${MEDIA_PUBLIC_BASE_URL:-http://localhost:8333/catalog-media}
+      S3_PRESIGN_ENDPOINT_URL: ${S3_PRESIGN_ENDPOINT_URL:-http://localhost:8333}
       PORT: "3001"
     networks:
       edge: { ipv4_address: 172.31.250.11 }
@@ -366,7 +378,7 @@ services:
       start_period: 15s
     deploy:
       resources:
-        limits: { cpus: "1", memory: 512m }
+        limits: { cpus: "1", memory: 512m, pids: 256 }
 
 networks:
   # No route to the outside world: only api/worker can reach Postgres and Redis.

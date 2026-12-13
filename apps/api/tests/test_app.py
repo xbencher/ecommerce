@@ -84,7 +84,7 @@ def test_readiness_without_lifespan_fails_closed() -> None:
     client = TestClient(build_app(expose_docs=False), raise_server_exceptions=False)
     response = client.get("/health/ready")
     assert response.status_code == 500
-    assert response.json() == {"detail": "Internal server error"}
+    assert response.json() == {"code": "internal_error", "detail": "Internal server error"}
 
 
 def test_create_app_from_env(env: dict[str, str]) -> None:
@@ -117,14 +117,18 @@ def test_validation_errors_do_not_echo_input() -> None:
     response = client.post("/echo", json={"quantity": "hunter2-secret"})
     assert response.status_code == 422
     assert "hunter2" not in response.text
-    assert response.json()["detail"][0]["loc"] == ["body", "quantity"]
+    body = response.json()
+    assert body["code"] == "invalid_request"
+    assert isinstance(body["detail"], str)
+    assert body["errors"][0]["loc"] == ["body", "quantity"]
+    assert set(body["errors"][0]) == {"loc", "msg", "type"}
 
 
 def test_unhandled_errors_are_generic() -> None:
     client = TestClient(_app_with_failing_routes(), raise_server_exceptions=False)
     response = client.get("/boom")
     assert response.status_code == 500
-    assert response.json() == {"detail": "Internal server error"}
+    assert response.json() == {"code": "internal_error", "detail": "Internal server error"}
 
 
 def test_openapi_export_is_deterministic(tmp_path: Path) -> None:
@@ -142,3 +146,60 @@ def test_openapi_export_is_deterministic(tmp_path: Path) -> None:
     assert export_main([str(target)]) == 0
     assert target.read_text(encoding="utf-8") == rendered
     assert export_main([]) == 2
+
+
+def test_unhandled_errors_still_carry_security_headers() -> None:
+    app = create_app(make_settings())
+
+    async def boom() -> None:
+        msg = "kaboom: secret detail"
+        raise RuntimeError(msg)
+
+    app.add_api_route("/boom", boom)
+    with TestClient(app, raise_server_exceptions=False) as client:
+        response = client.get("/boom", headers={"X-Request-ID": "trace-12345678"})
+    assert response.status_code == 500
+    assert response.json() == {"code": "internal_error", "detail": "Internal server error"}
+    assert "kaboom" not in response.text
+    assert response.headers["X-Request-ID"] == "trace-12345678"
+    for key, value in SECURITY_HEADERS.items():
+        assert response.headers[key] == value
+
+
+def test_framework_errors_use_the_error_contract() -> None:
+    client = TestClient(_app_with_failing_routes())
+    malformed = client.post(
+        "/echo", content=b"{not json", headers={"Content-Type": "application/json"}
+    )
+    assert (malformed.status_code, malformed.json()["code"]) == (422, "invalid_request")
+    unknown = client.get("/nowhere")
+    assert unknown.status_code == 404
+    assert unknown.json() == {"code": "not_found", "detail": "There is nothing at this address."}
+
+
+def test_method_not_allowed_lists_every_method_at_the_path() -> None:
+    # Each method is its own route: Starlette alone would list only the first one's.
+    app = create_app(make_settings())
+    with TestClient(app) as client:
+        response = client.request("PATCH", "/account/addresses")
+    assert response.status_code == 405
+    assert response.json()["code"] == "method_not_allowed"
+    assert response.headers["Allow"] == "GET, POST"
+
+
+def test_openapi_documents_one_error_body() -> None:
+    schema = build_app(expose_docs=True).openapi()
+    components = schema["components"]["schemas"]
+    assert "HTTPValidationError" not in components
+    assert set(components["ErrorResponse"]["properties"]) == {"code", "detail", "errors"}
+    ref = "#/components/schemas/ErrorResponse"
+    for path, item in schema["paths"].items():
+        for method, operation in item.items():
+            for code, response in operation["responses"].items():
+                # Readiness answers 503 with its own report (which dependency is down).
+                if code.startswith(("4", "5")) and (path, code) != ("/health/ready", "503"):
+                    content = response["content"]["application/json"]["schema"]
+                    assert content == {"$ref": ref}, (method, path, code)
+            if "requestBody" in operation:
+                assert "400" in operation["responses"], (method, path)
+    assert "NUL" in schema["info"]["description"]

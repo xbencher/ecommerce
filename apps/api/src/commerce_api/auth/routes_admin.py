@@ -6,7 +6,13 @@ from fastapi import APIRouter, Depends, Response, status
 from sqlalchemy import select
 
 from commerce_api.auth.deps import CurrentAdmin, Db, Res, admin_ip_allowed, require_permission
-from commerce_api.auth.routes_common import ERROR, ERRORS_AUTHENTICATED, ERRORS_PUBLIC, Service
+from commerce_api.auth.routes_common import (
+    ERROR,
+    ERRORS_AUTHENTICATED,
+    ERRORS_LINK,
+    ERRORS_PUBLIC,
+    Service,
+)
 from commerce_api.auth.schemas import (
     AdminProfile,
     AuthenticatedResponse,
@@ -55,7 +61,7 @@ async def totp_verify(body: PendingCodeRequest, service: Service) -> Authenticat
 @router.post(
     "/auth/invitation/start",
     tags=_AUTH,
-    responses={**ERRORS_PUBLIC, status.HTTP_400_BAD_REQUEST: ERROR},
+    responses=ERRORS_LINK,
     summary="Open an invitation link: who it is for, and an authenticator secret to scan",
 )
 async def invitation_start(body: InvitationStart, service: Service) -> InvitationSetup:
@@ -66,11 +72,7 @@ async def invitation_start(body: InvitationStart, service: Service) -> Invitatio
     "/auth/invitation/accept",
     tags=_AUTH,
     status_code=status.HTTP_204_NO_CONTENT,
-    responses={
-        **ERRORS_PUBLIC,
-        status.HTTP_400_BAD_REQUEST: ERROR,
-        status.HTTP_422_UNPROCESSABLE_CONTENT: ERROR,
-    },
+    responses=ERRORS_LINK,
     summary="Set a password and enable the authenticator from an invitation link",
 )
 async def invitation_accept(body: InvitationAccept, service: Service) -> Response:

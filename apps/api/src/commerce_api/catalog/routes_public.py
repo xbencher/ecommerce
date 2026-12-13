@@ -5,12 +5,13 @@ from fastapi import APIRouter, Depends, Path, Query, status
 
 from commerce_api.auth.deps import Db, Res
 from commerce_api.auth.routes_common import ERROR, Responses
-from commerce_api.catalog import public
+from commerce_api.catalog import paths, public
 from commerce_api.catalog.deps import public_read, search_limit
 from commerce_api.catalog.public_schemas import (
     CategoryPage,
     HomePage,
     Navigation,
+    PathStatus,
     ProductPageOut,
     RedirectOut,
     SearchPage,
@@ -112,3 +113,13 @@ async def product_page(
 )
 async def resolve_redirect(path: SitePath, db: Db, resources: Res) -> RedirectOut:
     return await public.resolve_redirect(db, resources, path)
+
+
+@router.get(
+    "/resolve",
+    tags=_TAGS,
+    responses=ERRORS,
+    summary="Whether a storefront path is a page, has moved or does not exist",
+)
+async def resolve_path(path: SitePath, db: Db, resources: Res) -> PathStatus:
+    return await paths.path_status(db, resources, path)

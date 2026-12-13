@@ -175,13 +175,13 @@ async def reorder_faqs(body: FaqOrder, ctx: CmsManage) -> list[FaqOut]:
     return await service.reorder_faqs(ctx, body)
 
 
-@admin.put("/faqs/{faq_id}", tags=_FAQS, responses=ERRORS, summary="Save a question")
+@admin.put("/faqs/{faq_id:uuid}", tags=_FAQS, responses=ERRORS, summary="Save a question")
 async def update_faq(faq_id: uuid.UUID, body: Edit[FaqIn], ctx: CmsManage) -> FaqOut:
     return await service.update_faq(ctx, faq_id, body)
 
 
 @admin.delete(
-    "/faqs/{faq_id}",
+    "/faqs/{faq_id:uuid}",
     tags=_FAQS,
     responses=ERRORS,
     status_code=_NO_CONTENT,

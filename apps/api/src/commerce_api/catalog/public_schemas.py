@@ -3,6 +3,7 @@ fields, and rich text arrives as a typed node tree rather than Markdown source."
 
 import uuid
 from datetime import datetime
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
@@ -173,3 +174,12 @@ class ProductPageOut(_Public):
 class RedirectOut(_Public):
     to_path: str
     status_code: int
+
+
+class PathStatus(_Public):
+    """What the storefront should answer for a path before rendering it (ADR 0019)."""
+
+    kind: Literal["page", "redirect", "missing"]
+    # Redirects only: the site-relative target and the status the admin chose for it.
+    location: str | None = None
+    status_code: Literal[301, 302, 307, 308] | None = None

@@ -2,6 +2,7 @@ import { SkipLink } from "@repo/ui";
 import { ToastProvider } from "@repo/ui/toast";
 import { palette } from "@repo/ui/tokens";
 import type { Metadata, Viewport } from "next";
+import { connection } from "next/server";
 import type { ReactNode } from "react";
 
 import { env } from "@/env";
@@ -23,7 +24,14 @@ export const viewport: Viewport = {
   themeColor: palette.ivory,
 };
 
-export default function RootLayout({ children }: Readonly<{ children: ReactNode }>): ReactNode {
+/**
+ * Rendered per request, every page: the CSP nonce (proxy.ts) can only be stamped on scripts
+ * rendered for the request that carries it, never on a page prerendered at build.
+ */
+export default async function RootLayout({
+  children,
+}: Readonly<{ children: ReactNode }>): Promise<ReactNode> {
+  await connection();
   return (
     <html lang="en" className={`${displayFont.variable} ${bodyFont.variable}`}>
       <body className="min-h-dvh">

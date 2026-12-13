@@ -1,8 +1,8 @@
-import { NextRequest } from "next/server";
+import { NextRequest, type NextResponse } from "next/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { AuthConfig } from "./config.ts";
-import { sessionProxy } from "./proxy.ts";
+import { redirectTo, sessionProxy, trailingSlashRedirect } from "./proxy.ts";
 
 const config: AuthConfig = {
   realm: "customer",
@@ -91,5 +91,26 @@ describe("sessionProxy", () => {
     const result = await sessionProxy(config, request("__Host-c_csrf=x; __Host-c_at=cat_live"));
     expect(result.signedIn).toBe(true);
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("redirects", () => {
+  it("label their empty body", () => {
+    const response = redirectTo(new URL("https://shop.example.com/login"), 307);
+    expect(response.status).toBe(307);
+    expect(response.headers.get("location")).toBe("https://shop.example.com/login");
+    expect(response.headers.get("content-type")).toBe("text/plain; charset=utf-8");
+  });
+
+  it("drop trailing slashes, keeping the query", () => {
+    const at = (path: string): NextResponse | null =>
+      trailingSlashRedirect(new NextRequest(`https://shop.example.com${path}`));
+    expect(at("/")).toBeNull();
+    expect(at("/scarves")).toBeNull();
+    const moved = at("/scarves/?colour=noir");
+    expect(moved?.status).toBe(308);
+    expect(moved?.headers.get("location")).toBe("https://shop.example.com/scarves?colour=noir");
+    expect(moved?.headers.get("content-type")).toBe("text/plain; charset=utf-8");
+    expect(at("/a/b//")?.headers.get("location")).toBe("https://shop.example.com/a/b");
   });
 });

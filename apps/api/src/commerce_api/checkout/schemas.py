@@ -18,22 +18,21 @@ from commerce_api.auth.schemas import Email, FullName, TurnstileToken
 from commerce_api.catalog.public_schemas import PublicImage
 from commerce_api.checkout.gst import STATES
 from commerce_api.db.enums import OrderStatus, PaymentStatus
+from commerce_api.domain.text import Trimmed
 
 Quantity = Annotated[int, Field(ge=1, le=20)]
-GiftMessage = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=300)]
+GiftMessage = Annotated[str, Trimmed(min_length=1, max_length=300)]
 CouponCode = Annotated[
     str,
     # The pattern is checked before upper-casing, so it accepts either case.
-    StringConstraints(
-        strip_whitespace=True, to_upper=True, pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]{2,39}$"
-    ),
+    Trimmed(to_upper=True, pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]{2,39}$"),
 ]
-Line = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
-ShortLine = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
-City = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
+Line = Annotated[str, Trimmed(min_length=1, max_length=200)]
+ShortLine = Annotated[str, Trimmed(min_length=1, max_length=120)]
+City = Annotated[str, Trimmed(min_length=1, max_length=100)]
 # Indian mobile numbers, stored as +91 and ten digits.
-Phone = Annotated[str, StringConstraints(strip_whitespace=True, pattern=r"^(\+91)?[6-9][0-9]{9}$")]
-PinCode = Annotated[str, StringConstraints(strip_whitespace=True, pattern=r"^[1-9][0-9]{5}$")]
+Phone = Annotated[str, Trimmed(pattern=r"^(\+91)?[6-9][0-9]{9}$")]
+PinCode = Annotated[str, Trimmed(pattern=r"^[1-9][0-9]{5}$")]
 
 
 def _known_state(code: str) -> str:

@@ -84,13 +84,13 @@ async def open_link(body: OrderLinkIn, resources: Res) -> OrderLinkOut:
     return OrderLinkOut(order_id=order_id)
 
 
-@router.get("/orders/{order_id}", tags=_TAGS, responses=ERRORS, summary="The order page")
+@router.get("/orders/{order_id:uuid}", tags=_TAGS, responses=ERRORS, summary="The order page")
 async def get_order(order_id: OrderId, viewer: OrderReader) -> CustomerOrderOut:
     return await _page(viewer, order_id)
 
 
 @router.post(
-    "/orders/{order_id}/designs/{review_id}/approve",
+    "/orders/{order_id:uuid}/designs/{review_id}/approve",
     tags=_TAGS,
     responses=ERRORS,
     summary="Approve the proof; production starts when every design is approved",
@@ -103,7 +103,7 @@ async def approve_proof(
 
 
 @router.post(
-    "/orders/{order_id}/designs/{review_id}/changes",
+    "/orders/{order_id:uuid}/designs/{review_id}/changes",
     tags=_TAGS,
     responses=ERRORS,
     summary="Ask the atelier to change the design",
@@ -116,7 +116,7 @@ async def request_changes(
 
 
 @router.get(
-    "/orders/{order_id}/invoice",
+    "/orders/{order_id:uuid}/invoice",
     tags=_TAGS,
     responses=_PDF,
     response_class=Response,

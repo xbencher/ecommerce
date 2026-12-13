@@ -317,7 +317,9 @@ async def get_order(order_id: OrderId, owner: CartReader, db: Db) -> OrderOut:
     status_code=status.HTTP_204_NO_CONTENT,
     responses={
         status.HTTP_400_BAD_REQUEST: ERROR,
+        status.HTTP_401_UNAUTHORIZED: ERROR,
         status.HTTP_413_CONTENT_TOO_LARGE: ERROR,
+        status.HTTP_429_TOO_MANY_REQUESTS: ERROR,
         status.HTTP_503_SERVICE_UNAVAILABLE: ERROR,
     },
     dependencies=[Depends(webhook_limit)],

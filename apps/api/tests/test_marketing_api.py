@@ -261,7 +261,7 @@ async def test_newsletter_double_opt_in_unsubscribe_and_export(
     leave_token = _link(inbox, address, "unsubscribe")
     # Tokens are bound to their purpose: an unsubscribe token cannot confirm.
     misuse = await api.post("/newsletter/confirm", json={"token": leave_token})
-    assert misuse.status_code == 400
+    assert (misuse.status_code, misuse.json()["code"]) == (404, "link_invalid")
     assert (await api.post("/newsletter/confirm", json={"token": confirm_token})).status_code == 204
     # Following the link twice is harmless.
     assert (await api.post("/newsletter/confirm", json={"token": confirm_token})).status_code == 204
@@ -286,11 +286,11 @@ async def test_newsletter_double_opt_in_unsubscribe_and_export(
     ).status_code == 204
     # An old confirmation link must not sign them back up.
     stale = await api.post("/newsletter/confirm", json={"token": confirm_token})
-    assert stale.status_code == 400
+    assert (stale.status_code, stale.json()["code"]) == (404, "link_invalid")
     listed = await boss.json("GET", "/admin/marketing/newsletter", params={"q": address})
     assert [s["status"] for s in rows(listed["subscribers"])] == ["unsubscribed"]
     forged = await api.post("/newsletter/unsubscribe", json={"token": "A" * 54})
-    assert forged.status_code == 400
+    assert (forged.status_code, forged.json()["code"]) == (404, "link_invalid")
 
     async with engine.connect() as conn:
         actions = set(

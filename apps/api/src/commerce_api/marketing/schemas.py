@@ -22,8 +22,9 @@ from commerce_api.db.enums import (
     SubscriberStatus,
     Theme,
 )
+from commerce_api.domain.text import Trimmed
 
-Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
+Title = Annotated[str, Trimmed(min_length=1, max_length=120)]
 
 
 def _upper(value: object) -> object:
@@ -115,7 +116,7 @@ class CollectionProducts(_Strict):
 
 class BannerIn(_Strict):
     placement: BannerPlacement
-    title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=160)]
+    title: Annotated[str, Trimmed(min_length=1, max_length=160)]
     subtitle: Annotated[str, Field(max_length=300)] | None = None
     cta_label: Annotated[str, Field(min_length=1, max_length=40)] | None = None
     cta_url: SafeUrl | None = None
@@ -213,7 +214,7 @@ class SubscriberPage(_Strict):
 
 class SubscriberFilters(_Strict):
     status: SubscriberStatus | None = None
-    q: Annotated[str, StringConstraints(strip_whitespace=True, max_length=120)] | None = None
+    q: Annotated[str, Trimmed(max_length=120)] | None = None
     cursor: Annotated[str, Field(max_length=200)] | None = None
 
 

@@ -102,8 +102,9 @@ def _pending_invalid() -> ApiError:
 
 
 def _link_invalid() -> ApiError:
+    # 404: a well-formed token that names nothing (unknown, used or expired) is not found.
     return ApiError(
-        status.HTTP_400_BAD_REQUEST,
+        status.HTTP_404_NOT_FOUND,
         "link_invalid",
         "This link has expired or was already used. Ask for a new one.",
     )

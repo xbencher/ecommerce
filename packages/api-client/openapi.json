@@ -53,6 +53,7 @@
         "additionalProperties": false,
         "properties": {
           "city": {
+            "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
             "maxLength": 100,
             "minLength": 1,
             "title": "City",
@@ -65,6 +66,7 @@
             "type": "string"
           },
           "full_name": {
+            "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
             "maxLength": 120,
             "minLength": 1,
             "title": "Full Name",
@@ -73,6 +75,7 @@
           "landmark": {
             "anyOf": [
               {
+                "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
                 "maxLength": 120,
                 "minLength": 1,
                 "type": "string"
@@ -84,6 +87,7 @@
             "title": "Landmark"
           },
           "line1": {
+            "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
             "maxLength": 200,
             "minLength": 1,
             "title": "Line1",
@@ -92,6 +96,7 @@
           "line2": {
             "anyOf": [
               {
+                "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
                 "maxLength": 200,
                 "minLength": 1,
                 "type": "string"
@@ -103,11 +108,13 @@
             "title": "Line2"
           },
           "phone": {
+            "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
             "pattern": "^(\\+91)?[6-9][0-9]{9}$",
             "title": "Phone",
             "type": "string"
           },
           "postal_code": {
+            "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
             "pattern": "^[1-9][0-9]{5}$",
             "title": "Postal Code",
             "type": "string"
@@ -462,6 +469,7 @@
             "$ref": "#/components/schemas/AttributeKind"
           },
           "name": {
+            "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
             "maxLength": 80,
             "minLength": 1,
             "title": "Name",
@@ -587,6 +595,7 @@
           "name": {
             "anyOf": [
               {
+                "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
                 "maxLength": 80,
                 "minLength": 1,
                 "type": "string"
@@ -638,6 +647,7 @@
             "title": "Hex Color"
           },
           "label": {
+            "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
             "maxLength": 80,
             "minLength": 1,
             "title": "Label",
@@ -711,6 +721,7 @@
           "label": {
             "anyOf": [
               {
+                "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
                 "maxLength": 80,
                 "minLength": 1,
                 "type": "string"
@@ -1016,6 +1027,7 @@
             "default": "ivory"
           },
           "title": {
+            "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
             "maxLength": 160,
             "minLength": 1,
             "title": "Title",
@@ -1134,7 +1146,7 @@
             "default": "ivory"
           },
           "title": {
-            "maxLength": 160,
+            "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
             "minLength": 1,
             "title": "Title",
             "type": "string"
@@ -1174,6 +1186,7 @@
             "type": "boolean"
           },
           "reason": {
+            "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
             "maxLength": 2000,
             "minLength": 1,
             "title": "Reason",
@@ -1205,6 +1218,7 @@
           "gift_message": {
             "anyOf": [
               {
+                "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
                 "maxLength": 300,
                 "minLength": 1,
                 "type": "string"
@@ -1245,6 +1259,7 @@
           "gift_message": {
             "anyOf": [
               {
+                "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
                 "maxLength": 300,
                 "minLength": 1,
                 "type": "string"
@@ -1610,6 +1625,7 @@
             "type": "boolean"
           },
           "name": {
+            "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
             "maxLength": 120,
             "minLength": 1,
             "title": "Name",
@@ -1848,6 +1864,7 @@
           "name": {
             "anyOf": [
               {
+                "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
                 "maxLength": 120,
                 "minLength": 1,
                 "type": "string"
@@ -1904,9 +1921,10 @@
             ]
           },
           "email": {
+            "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
             "maxLength": 254,
             "minLength": 3,
-            "pattern": "^[^@\\s\\x00-\\x1f\\x7f]+@[^@\\s\\x00-\\x1f\\x7f]+\\.[^@\\s\\x00-\\x1f\\x7f]+$",
+            "pattern": "^[^@\\s\\x00-\\x1f\\x7f-\\x9f]+@[^@\\s\\x00-\\x1f\\x7f-\\x9f]+\\.[^@\\s\\x00-\\x1f\\x7f-\\x9f]+$",
             "title": "Email",
             "type": "string"
           },
@@ -1987,9 +2005,10 @@
           "email": {
             "anyOf": [
               {
+                "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
                 "maxLength": 254,
                 "minLength": 3,
-                "pattern": "^[^@\\s\\x00-\\x1f\\x7f]+@[^@\\s\\x00-\\x1f\\x7f]+\\.[^@\\s\\x00-\\x1f\\x7f]+$",
+                "pattern": "^[^@\\s\\x00-\\x1f\\x7f-\\x9f]+@[^@\\s\\x00-\\x1f\\x7f-\\x9f]+\\.[^@\\s\\x00-\\x1f\\x7f-\\x9f]+$",
                 "type": "string"
               },
               {
@@ -2081,6 +2100,7 @@
             "default": "draft"
           },
           "title": {
+            "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
             "maxLength": 120,
             "minLength": 1,
             "title": "Title",
@@ -2127,7 +2147,7 @@
             "default": "draft"
           },
           "title": {
-            "maxLength": 120,
+            "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
             "minLength": 1,
             "title": "Title",
             "type": "string"
@@ -2293,6 +2313,7 @@
         "additionalProperties": false,
         "properties": {
           "code": {
+            "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
             "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{2,39}$",
             "title": "Code",
             "type": "string"
@@ -2595,6 +2616,7 @@
           "message": {
             "anyOf": [
               {
+                "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
                 "maxLength": 1000,
                 "minLength": 1,
                 "type": "string"
@@ -2940,6 +2962,7 @@
           "full_name": {
             "anyOf": [
               {
+                "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
                 "maxLength": 120,
                 "minLength": 1,
                 "type": "string"
@@ -3234,6 +3257,7 @@
           "name": {
             "anyOf": [
               {
+                "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
                 "maxLength": 120,
                 "minLength": 1,
                 "type": "string"
@@ -3479,6 +3503,7 @@
           "name": {
             "anyOf": [
               {
+                "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
                 "maxLength": 120,
                 "minLength": 1,
                 "type": "string"
@@ -3737,7 +3762,7 @@
       },
       "ErrorResponse": {
         "additionalProperties": false,
-        "description": "Body of every handled 4xx: a stable machine code plus a safe, human message.",
+        "description": "Body of every error: a stable machine code plus a safe, human message.",
         "properties": {
           "code": {
             "title": "Code",
@@ -3746,6 +3771,20 @@
           "detail": {
             "title": "Detail",
             "type": "string"
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/FieldError"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
           }
         },
         "required": [
@@ -3839,6 +3878,7 @@
             "type": "boolean"
           },
           "question": {
+            "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
             "maxLength": 300,
             "minLength": 1,
             "title": "Question",
@@ -4003,6 +4043,41 @@
         "title": "FeaturedCollection",
         "type": "object"
       },
+      "FieldError": {
+        "additionalProperties": false,
+        "description": "One invalid value: where it is, what is wrong, and the rule's identifier.",
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Loc",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Msg",
+            "type": "string"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "FieldError",
+        "type": "object"
+      },
       "Figure": {
         "additionalProperties": false,
         "properties": {
@@ -4068,19 +4143,6 @@
           "value"
         ],
         "title": "FontSelection",
-        "type": "object"
-      },
-      "HTTPValidationError": {
-        "properties": {
-          "detail": {
-            "items": {
-              "$ref": "#/components/schemas/ValidationError"
-            },
-            "title": "Detail",
-            "type": "array"
-          }
-        },
-        "title": "HTTPValidationError",
         "type": "object"
       },
       "HistoryOut": {
@@ -4445,8 +4507,8 @@
             "type": "string"
           },
           "password": {
-            "maxLength": 256,
-            "minLength": 1,
+            "maxLength": 128,
+            "minLength": 12,
             "title": "Password",
             "type": "string"
           },
@@ -4629,9 +4691,10 @@
         "additionalProperties": false,
         "properties": {
           "email": {
+            "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
             "maxLength": 254,
             "minLength": 3,
-            "pattern": "^[^@\\s\\x00-\\x1f\\x7f]+@[^@\\s\\x00-\\x1f\\x7f]+\\.[^@\\s\\x00-\\x1f\\x7f]+$",
+            "pattern": "^[^@\\s\\x00-\\x1f\\x7f-\\x9f]+@[^@\\s\\x00-\\x1f\\x7f-\\x9f]+\\.[^@\\s\\x00-\\x1f\\x7f-\\x9f]+$",
             "title": "Email",
             "type": "string"
           },
@@ -4674,6 +4737,7 @@
             "type": "integer"
           },
           "name": {
+            "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
             "maxLength": 120,
             "minLength": 2,
             "title": "Name",
@@ -4801,6 +4865,7 @@
           "alt_text": {
             "anyOf": [
               {
+                "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
                 "maxLength": 300,
                 "minLength": 1,
                 "type": "string"
@@ -4887,6 +4952,7 @@
             "type": "integer"
           },
           "note": {
+            "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
             "maxLength": 500,
             "minLength": 3,
             "title": "Note",
@@ -5122,6 +5188,7 @@
         "additionalProperties": false,
         "properties": {
           "body": {
+            "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
             "maxLength": 5000,
             "minLength": 10,
             "title": "Body",
@@ -5139,6 +5206,7 @@
             "type": "integer"
           },
           "title": {
+            "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
             "maxLength": 120,
             "minLength": 1,
             "title": "Title",
@@ -5173,6 +5241,7 @@
         "additionalProperties": false,
         "properties": {
           "body": {
+            "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
             "maxLength": 2000,
             "minLength": 1,
             "title": "Body",
@@ -5314,6 +5383,7 @@
           "help_text": {
             "anyOf": [
               {
+                "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
                 "maxLength": 300,
                 "minLength": 1,
                 "type": "string"
@@ -5333,6 +5403,7 @@
             "$ref": "#/components/schemas/CustomizationKind"
           },
           "label": {
+            "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
             "maxLength": 80,
             "minLength": 1,
             "title": "Label",
@@ -5415,6 +5486,7 @@
           "help_text": {
             "anyOf": [
               {
+                "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
                 "maxLength": 300,
                 "minLength": 1,
                 "type": "string"
@@ -5439,6 +5511,7 @@
           "label": {
             "anyOf": [
               {
+                "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
                 "maxLength": 80,
                 "minLength": 1,
                 "type": "string"
@@ -6336,6 +6409,7 @@
             "default": "draft"
           },
           "title": {
+            "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
             "maxLength": 200,
             "minLength": 1,
             "title": "Title",
@@ -6473,8 +6547,8 @@
             "type": "string"
           },
           "new_password": {
-            "maxLength": 256,
-            "minLength": 1,
+            "maxLength": 128,
+            "minLength": 12,
             "title": "New Password",
             "type": "string"
           }
@@ -6506,8 +6580,8 @@
         "additionalProperties": false,
         "properties": {
           "new_password": {
-            "maxLength": 256,
-            "minLength": 1,
+            "maxLength": 128,
+            "minLength": 12,
             "title": "New Password",
             "type": "string"
           },
@@ -6522,6 +6596,54 @@
           "new_password"
         ],
         "title": "PasswordResetRequest",
+        "type": "object"
+      },
+      "PathStatus": {
+        "additionalProperties": false,
+        "description": "What the storefront should answer for a path before rendering it (ADR 0019).",
+        "properties": {
+          "kind": {
+            "enum": [
+              "page",
+              "redirect",
+              "missing"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location"
+          },
+          "status_code": {
+            "anyOf": [
+              {
+                "enum": [
+                  301,
+                  302,
+                  307,
+                  308
+                ],
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status Code"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "title": "PathStatus",
         "type": "object"
       },
       "PaymentConfirmIn": {
@@ -6899,6 +7021,7 @@
             "default": "draft"
           },
           "title": {
+            "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
             "maxLength": 200,
             "minLength": 1,
             "title": "Title",
@@ -7260,6 +7383,7 @@
             "type": "integer"
           },
           "name": {
+            "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
             "maxLength": 200,
             "minLength": 1,
             "title": "Name",
@@ -7978,6 +8102,7 @@
           "name": {
             "anyOf": [
               {
+                "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
                 "maxLength": 200,
                 "minLength": 1,
                 "type": "string"
@@ -8818,9 +8943,10 @@
         "additionalProperties": false,
         "properties": {
           "email": {
+            "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
             "maxLength": 254,
             "minLength": 3,
-            "pattern": "^[^@\\s\\x00-\\x1f\\x7f]+@[^@\\s\\x00-\\x1f\\x7f]+\\.[^@\\s\\x00-\\x1f\\x7f]+$",
+            "pattern": "^[^@\\s\\x00-\\x1f\\x7f-\\x9f]+@[^@\\s\\x00-\\x1f\\x7f-\\x9f]+\\.[^@\\s\\x00-\\x1f\\x7f-\\x9f]+$",
             "title": "Email",
             "type": "string"
           },
@@ -8985,6 +9111,7 @@
             "type": "integer"
           },
           "reason": {
+            "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
             "maxLength": 500,
             "minLength": 5,
             "title": "Reason",
@@ -9144,6 +9271,7 @@
         "additionalProperties": false,
         "properties": {
           "note": {
+            "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
             "maxLength": 500,
             "minLength": 5,
             "title": "Note",
@@ -9196,6 +9324,7 @@
           "message": {
             "anyOf": [
               {
+                "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
                 "maxLength": 1000,
                 "minLength": 1,
                 "type": "string"
@@ -9293,6 +9422,7 @@
         "additionalProperties": false,
         "properties": {
           "body": {
+            "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
             "maxLength": 5000,
             "minLength": 10,
             "title": "Body",
@@ -9305,6 +9435,7 @@
             "type": "integer"
           },
           "title": {
+            "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
             "maxLength": 120,
             "minLength": 1,
             "title": "Title",
@@ -9615,6 +9746,7 @@
             "type": "string"
           },
           "name": {
+            "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
             "maxLength": 80,
             "minLength": 2,
             "title": "Name",
@@ -9757,6 +9889,7 @@
           "name": {
             "anyOf": [
               {
+                "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
                 "maxLength": 80,
                 "minLength": 2,
                 "type": "string"
@@ -9896,7 +10029,7 @@
         "additionalProperties": false,
         "properties": {
           "value": {
-            "$ref": "#/components/schemas/StoreContact"
+            "$ref": "#/components/schemas/StoreContact-Input"
           },
           "version": {
             "anyOf": [
@@ -10049,6 +10182,7 @@
         "description": "A checkout address plus what makes it reusable. Validated exactly as at checkout, so a\nsaved address is always one checkout accepts.",
         "properties": {
           "city": {
+            "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
             "maxLength": 100,
             "minLength": 1,
             "title": "City",
@@ -10073,6 +10207,7 @@
           "delivery_instructions": {
             "anyOf": [
               {
+                "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
                 "maxLength": 500,
                 "minLength": 1,
                 "type": "string"
@@ -10084,6 +10219,7 @@
             "title": "Delivery Instructions"
           },
           "full_name": {
+            "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
             "maxLength": 120,
             "minLength": 1,
             "title": "Full Name",
@@ -10092,6 +10228,7 @@
           "label": {
             "anyOf": [
               {
+                "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
                 "maxLength": 40,
                 "minLength": 1,
                 "type": "string"
@@ -10105,6 +10242,7 @@
           "landmark": {
             "anyOf": [
               {
+                "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
                 "maxLength": 120,
                 "minLength": 1,
                 "type": "string"
@@ -10116,6 +10254,7 @@
             "title": "Landmark"
           },
           "line1": {
+            "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
             "maxLength": 200,
             "minLength": 1,
             "title": "Line1",
@@ -10124,6 +10263,7 @@
           "line2": {
             "anyOf": [
               {
+                "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
                 "maxLength": 200,
                 "minLength": 1,
                 "type": "string"
@@ -10135,11 +10275,13 @@
             "title": "Line2"
           },
           "phone": {
+            "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
             "pattern": "^(\\+91)?[6-9][0-9]{9}$",
             "title": "Phone",
             "type": "string"
           },
           "postal_code": {
+            "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
             "pattern": "^[1-9][0-9]{5}$",
             "title": "Postal Code",
             "type": "string"
@@ -10455,7 +10597,7 @@
           "value": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/StoreContact"
+                "$ref": "#/components/schemas/StoreContact-Output"
               },
               {
                 "type": "null"
@@ -10819,6 +10961,7 @@
         "additionalProperties": false,
         "properties": {
           "carrier": {
+            "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
             "maxLength": 60,
             "minLength": 2,
             "title": "Carrier",
@@ -10828,6 +10971,7 @@
             "$ref": "#/components/schemas/OrderStatus"
           },
           "tracking_number": {
+            "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
             "pattern": "^[A-Za-z0-9-]{4,60}$",
             "title": "Tracking Number",
             "type": "string"
@@ -10953,21 +11097,23 @@
         "additionalProperties": false,
         "properties": {
           "email": {
+            "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
             "maxLength": 254,
             "minLength": 3,
-            "pattern": "^[^@\\s\\x00-\\x1f\\x7f]+@[^@\\s\\x00-\\x1f\\x7f]+\\.[^@\\s\\x00-\\x1f\\x7f]+$",
+            "pattern": "^[^@\\s\\x00-\\x1f\\x7f-\\x9f]+@[^@\\s\\x00-\\x1f\\x7f-\\x9f]+\\.[^@\\s\\x00-\\x1f\\x7f-\\x9f]+$",
             "title": "Email",
             "type": "string"
           },
           "full_name": {
+            "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
             "maxLength": 120,
             "minLength": 1,
             "title": "Full Name",
             "type": "string"
           },
           "password": {
-            "maxLength": 256,
-            "minLength": 1,
+            "maxLength": 128,
+            "minLength": 12,
             "title": "Password",
             "type": "string"
           },
@@ -11152,13 +11298,15 @@
         "additionalProperties": false,
         "properties": {
           "email": {
+            "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
             "maxLength": 254,
             "minLength": 3,
-            "pattern": "^[^@\\s\\x00-\\x1f\\x7f]+@[^@\\s\\x00-\\x1f\\x7f]+\\.[^@\\s\\x00-\\x1f\\x7f]+$",
+            "pattern": "^[^@\\s\\x00-\\x1f\\x7f-\\x9f]+@[^@\\s\\x00-\\x1f\\x7f-\\x9f]+\\.[^@\\s\\x00-\\x1f\\x7f-\\x9f]+$",
             "title": "Email",
             "type": "string"
           },
           "full_name": {
+            "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
             "maxLength": 120,
             "minLength": 1,
             "title": "Full Name",
@@ -11320,6 +11468,7 @@
           "full_name": {
             "anyOf": [
               {
+                "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
                 "maxLength": 120,
                 "minLength": 1,
                 "type": "string"
@@ -11425,13 +11574,43 @@
         "title": "StockMovementReason",
         "type": "string"
       },
-      "StoreContact": {
+      "StoreContact-Input": {
         "additionalProperties": false,
         "properties": {
           "support_email": {
+            "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
             "maxLength": 254,
             "minLength": 3,
-            "pattern": "^[^@\\s\\x00-\\x1f\\x7f]+@[^@\\s\\x00-\\x1f\\x7f]+\\.[^@\\s\\x00-\\x1f\\x7f]+$",
+            "pattern": "^[^@\\s\\x00-\\x1f\\x7f-\\x9f]+@[^@\\s\\x00-\\x1f\\x7f-\\x9f]+\\.[^@\\s\\x00-\\x1f\\x7f-\\x9f]+$",
+            "title": "Support Email",
+            "type": "string"
+          },
+          "support_phone": {
+            "anyOf": [
+              {
+                "pattern": "^\\+?[0-9 ]{8,20}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Support Phone"
+          }
+        },
+        "required": [
+          "support_email"
+        ],
+        "title": "StoreContact",
+        "type": "object"
+      },
+      "StoreContact-Output": {
+        "additionalProperties": false,
+        "properties": {
+          "support_email": {
+            "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
+            "minLength": 3,
+            "pattern": "^[^@\\s\\x00-\\x1f\\x7f-\\x9f]+@[^@\\s\\x00-\\x1f\\x7f-\\x9f]+\\.[^@\\s\\x00-\\x1f\\x7f-\\x9f]+$",
             "title": "Support Email",
             "type": "string"
           },
@@ -11531,9 +11710,10 @@
             "type": "boolean"
           },
           "email": {
+            "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
             "maxLength": 254,
             "minLength": 3,
-            "pattern": "^[^@\\s\\x00-\\x1f\\x7f]+@[^@\\s\\x00-\\x1f\\x7f]+\\.[^@\\s\\x00-\\x1f\\x7f]+$",
+            "pattern": "^[^@\\s\\x00-\\x1f\\x7f-\\x9f]+@[^@\\s\\x00-\\x1f\\x7f-\\x9f]+\\.[^@\\s\\x00-\\x1f\\x7f-\\x9f]+$",
             "title": "Email",
             "type": "string"
           },
@@ -12342,46 +12522,6 @@
         "title": "UserProfile",
         "type": "object"
       },
-      "ValidationError": {
-        "properties": {
-          "ctx": {
-            "title": "Context",
-            "type": "object"
-          },
-          "input": {
-            "title": "Input"
-          },
-          "loc": {
-            "items": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "integer"
-                }
-              ]
-            },
-            "title": "Location",
-            "type": "array"
-          },
-          "msg": {
-            "title": "Message",
-            "type": "string"
-          },
-          "type": {
-            "title": "Error Type",
-            "type": "string"
-          }
-        },
-        "required": [
-          "loc",
-          "msg",
-          "type"
-        ],
-        "title": "ValidationError",
-        "type": "object"
-      },
       "ValueAdminOut": {
         "additionalProperties": false,
         "properties": {
@@ -12540,6 +12680,7 @@
             "type": "boolean"
           },
           "label": {
+            "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
             "maxLength": 80,
             "minLength": 1,
             "title": "Label",
@@ -12645,6 +12786,7 @@
           "label": {
             "anyOf": [
               {
+                "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
                 "maxLength": 80,
                 "minLength": 1,
                 "type": "string"
@@ -13200,6 +13342,7 @@
     }
   },
   "info": {
+    "description": "Text never contains NUL (U+0000): a request with one anywhere in its URL or JSON body is refused with 422 `invalid_text`.",
     "title": "Commerce API",
     "version": "0.1.0"
   },
@@ -13271,7 +13414,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -13316,6 +13459,16 @@
               }
             },
             "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
           },
           "401": {
             "content": {
@@ -13365,7 +13518,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -13456,7 +13609,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -13514,6 +13667,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -13562,7 +13725,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -13667,7 +13830,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -13753,7 +13916,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -13791,6 +13954,16 @@
         "responses": {
           "204": {
             "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
           },
           "401": {
             "content": {
@@ -13840,7 +14013,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -13931,7 +14104,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -13982,6 +14155,16 @@
           "204": {
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -14030,7 +14213,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -14116,7 +14299,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -14207,7 +14390,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -14303,7 +14486,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -14392,7 +14575,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -14601,7 +14784,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -14792,7 +14975,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -14853,6 +15036,16 @@
             },
             "description": "Unauthorized"
           },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -14861,7 +15054,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -14924,15 +15117,25 @@
             },
             "description": "Unauthorized"
           },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
           "422": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -15018,11 +15221,11 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -15058,15 +15261,25 @@
           "204": {
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "422": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Some values in the request are not valid"
           }
         },
         "summary": "End this session (idempotent)",
@@ -15117,7 +15330,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -15165,6 +15378,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -15193,7 +15416,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -15265,11 +15488,11 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -15334,7 +15557,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -15415,7 +15638,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -15487,11 +15710,11 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -15558,11 +15781,11 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -15629,11 +15852,11 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -15718,7 +15941,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -15763,6 +15986,16 @@
               }
             },
             "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
           },
           "401": {
             "content": {
@@ -15812,7 +16045,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -15903,7 +16136,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -15999,7 +16232,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -16057,6 +16290,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -16105,7 +16348,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -16165,6 +16408,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -16213,7 +16466,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -16273,6 +16526,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -16321,7 +16584,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -16429,7 +16692,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -16497,6 +16760,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -16545,7 +16818,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -16635,7 +16908,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -16680,6 +16953,16 @@
               }
             },
             "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
           },
           "401": {
             "content": {
@@ -16729,7 +17012,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -16789,6 +17072,16 @@
           "204": {
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -16837,7 +17130,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -16928,7 +17221,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -17024,7 +17317,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -17082,6 +17375,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -17130,7 +17433,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -17232,7 +17535,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -17294,6 +17597,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -17342,7 +17655,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -17440,7 +17753,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -17498,6 +17811,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -17546,7 +17869,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -17714,7 +18037,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -17759,6 +18082,16 @@
               }
             },
             "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
           },
           "401": {
             "content": {
@@ -17808,7 +18141,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -17899,7 +18232,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -17995,7 +18328,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -18053,6 +18386,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -18101,7 +18444,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -18165,6 +18508,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -18213,7 +18566,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -18311,7 +18664,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -18369,6 +18722,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -18417,7 +18780,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -18503,6 +18866,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -18571,7 +18944,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -18641,6 +19014,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -18689,7 +19072,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -18749,6 +19132,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -18797,7 +19190,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -18905,7 +19298,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -18973,6 +19366,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -19021,7 +19424,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -19091,6 +19494,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -19139,7 +19552,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -19209,6 +19622,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -19257,7 +19680,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -19365,7 +19788,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -19433,6 +19856,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -19481,7 +19914,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -19564,6 +19997,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -19632,7 +20075,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -19685,6 +20128,7 @@
             "name": "alt_text",
             "required": true,
             "schema": {
+              "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
               "maxLength": 300,
               "minLength": 1,
               "title": "Alt Text",
@@ -19747,6 +20191,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -19815,7 +20269,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -19889,6 +20343,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -19937,7 +20401,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -20069,7 +20533,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -20151,6 +20615,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -20199,7 +20673,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -20301,7 +20775,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -20365,6 +20839,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -20413,7 +20897,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -20511,7 +20995,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -20569,6 +21053,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -20617,7 +21111,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -20677,6 +21171,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -20725,7 +21229,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -20789,6 +21293,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -20837,7 +21351,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -20901,6 +21415,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -20949,7 +21473,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -21061,7 +21585,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -21133,6 +21657,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -21181,7 +21715,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -21271,7 +21805,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -21316,6 +21850,16 @@
               }
             },
             "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
           },
           "401": {
             "content": {
@@ -21365,7 +21909,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -21417,6 +21961,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -21465,7 +22019,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -21556,7 +22110,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -21614,6 +22168,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -21662,7 +22226,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -21752,7 +22316,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -21797,6 +22361,16 @@
               }
             },
             "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
           },
           "401": {
             "content": {
@@ -21846,7 +22420,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -21937,7 +22511,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -22033,7 +22607,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -22091,6 +22665,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -22139,7 +22723,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -22237,7 +22821,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -22295,6 +22879,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -22343,7 +22937,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -22433,7 +23027,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -22478,6 +23072,16 @@
               }
             },
             "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
           },
           "401": {
             "content": {
@@ -22527,7 +23131,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -22618,7 +23222,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -22714,7 +23318,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -22772,6 +23376,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -22820,7 +23434,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -22918,7 +23532,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -22976,6 +23590,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -23024,7 +23648,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -23133,7 +23757,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -23178,6 +23802,16 @@
               }
             },
             "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
           },
           "401": {
             "content": {
@@ -23227,7 +23861,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -23318,7 +23952,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -23376,6 +24010,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -23424,7 +24068,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -23570,7 +24214,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -23668,7 +24312,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -23726,6 +24370,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -23774,7 +24428,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -23834,6 +24488,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -23882,7 +24546,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -23942,6 +24606,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -23990,7 +24664,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -24087,7 +24761,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -24215,7 +24889,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -24313,7 +24987,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -24373,6 +25047,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -24421,7 +25105,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -24519,7 +25203,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -24579,6 +25263,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -24627,7 +25321,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -24687,6 +25381,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -24735,7 +25439,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -24795,6 +25499,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -24843,7 +25557,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -25002,7 +25716,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -25049,6 +25763,16 @@
               }
             },
             "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
           },
           "401": {
             "content": {
@@ -25098,7 +25822,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -25196,7 +25920,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -25256,6 +25980,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -25304,7 +26038,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -25364,6 +26098,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -25412,7 +26156,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -25502,7 +26246,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -25547,6 +26291,16 @@
               }
             },
             "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
           },
           "401": {
             "content": {
@@ -25596,7 +26350,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -25687,7 +26441,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -25745,6 +26499,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -25793,7 +26557,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -25891,7 +26655,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -25932,6 +26696,7 @@
             "name": "alt_text",
             "required": true,
             "schema": {
+              "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
               "maxLength": 300,
               "minLength": 1,
               "title": "Alt Text",
@@ -25972,6 +26737,16 @@
               }
             },
             "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
           },
           "401": {
             "content": {
@@ -26041,7 +26816,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -26141,7 +26916,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -26186,6 +26961,16 @@
               }
             },
             "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
           },
           "401": {
             "content": {
@@ -26235,7 +27020,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -26326,7 +27111,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -26384,6 +27169,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -26432,7 +27227,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -26492,6 +27287,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -26540,7 +27345,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -26630,7 +27435,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -26675,6 +27480,16 @@
               }
             },
             "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
           },
           "401": {
             "content": {
@@ -26724,7 +27539,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -26815,7 +27630,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -26873,6 +27688,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -26921,7 +27746,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -27007,7 +27832,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -27052,6 +27877,16 @@
               }
             },
             "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
           },
           "401": {
             "content": {
@@ -27101,7 +27936,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -27239,7 +28074,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -27376,7 +28211,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -27521,7 +28356,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -27619,7 +28454,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -27713,7 +28548,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -27773,6 +28608,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -27821,7 +28666,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -27881,6 +28726,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -27929,7 +28784,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -27989,6 +28844,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -28037,7 +28902,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -28113,7 +28978,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -28242,7 +29107,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -28302,6 +29167,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -28350,7 +29225,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -28420,6 +29295,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -28468,7 +29353,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -28582,7 +29467,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -28635,6 +29520,16 @@
           "204": {
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -28683,7 +29578,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -28773,7 +29668,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -28818,6 +29713,16 @@
               }
             },
             "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
           },
           "401": {
             "content": {
@@ -28867,7 +29772,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -28958,7 +29863,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -29016,6 +29921,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -29064,7 +29979,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -29150,7 +30065,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -29191,6 +30106,16 @@
           "204": {
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -29239,7 +30164,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -29280,6 +30205,16 @@
           "204": {
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -29328,7 +30263,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -29424,7 +30359,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -29465,6 +30400,16 @@
           "204": {
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -29513,7 +30458,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -29554,6 +30499,16 @@
           "204": {
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -29602,7 +30557,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -29643,6 +30598,16 @@
           "204": {
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -29691,7 +30656,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -29781,7 +30746,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -29826,6 +30791,16 @@
               }
             },
             "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
           },
           "401": {
             "content": {
@@ -29875,7 +30850,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -29973,7 +30948,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -30031,6 +31006,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -30079,7 +31064,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -30139,6 +31124,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -30187,7 +31182,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -30278,7 +31273,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -30376,7 +31371,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -30467,7 +31462,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -30568,7 +31563,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -30634,7 +31629,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -30695,15 +31690,25 @@
             },
             "description": "Unauthorized"
           },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
           "422": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -30789,11 +31794,11 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -30860,11 +31865,11 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -30900,15 +31905,25 @@
           "204": {
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "422": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Some values in the request are not valid"
           }
         },
         "summary": "End this session (idempotent)",
@@ -30959,7 +31974,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -31007,6 +32022,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -31035,7 +32060,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -31107,11 +32132,11 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -31167,6 +32192,16 @@
             },
             "description": "Unauthorized"
           },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -31175,7 +32210,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -31242,11 +32277,11 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -31317,7 +32352,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -31353,6 +32388,16 @@
           "204": {
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -31381,7 +32426,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -31422,6 +32467,16 @@
           "204": {
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -31450,7 +32505,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -31498,6 +32553,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -31526,7 +32591,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -31621,7 +32686,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -31726,7 +32791,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -31801,6 +32866,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -31839,7 +32914,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -31916,6 +32991,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -31954,7 +33039,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -32069,7 +33154,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -32154,6 +33239,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -32192,7 +33287,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -32297,7 +33392,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -32467,11 +33562,11 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -32628,7 +33723,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -32699,11 +33794,11 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -32763,11 +33858,11 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -32786,6 +33881,70 @@
         ]
       }
     },
+    "/catalog/resolve": {
+      "get": {
+        "operationId": "resolve_path_catalog_resolve_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "path",
+            "required": true,
+            "schema": {
+              "maxLength": 512,
+              "pattern": "^/[^/\\s?#][^\\s?#]*$",
+              "title": "Path",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PathStatus"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Some values in the request are not valid"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "summary": "Whether a storefront path is a page, has moved or does not exist",
+        "tags": [
+          "catalog"
+        ]
+      }
+    },
     "/catalog/search": {
       "get": {
         "operationId": "search_catalog_search_get",
@@ -32795,6 +33954,7 @@
             "name": "q",
             "required": true,
             "schema": {
+              "description": "Surrounding whitespace is removed; the minimum length and pattern apply to the rest.",
               "maxLength": 100,
               "minLength": 2,
               "title": "Q",
@@ -32839,11 +33999,11 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -32945,11 +34105,11 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -33069,7 +34229,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -33184,7 +34344,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -33271,6 +34431,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -33309,7 +34479,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -33424,7 +34594,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -33501,6 +34671,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -33539,7 +34719,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -33628,7 +34808,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -33730,11 +34910,11 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -33794,11 +34974,11 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -33858,11 +35038,11 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -33964,7 +35144,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -34044,7 +35224,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -34133,7 +35313,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -34198,6 +35378,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -34236,7 +35426,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -34324,7 +35514,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -34417,7 +35607,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -34492,6 +35682,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -34520,7 +35720,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -34615,7 +35815,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -34708,7 +35908,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -34798,7 +35998,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -34860,6 +36060,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -34888,7 +36098,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -34966,7 +36176,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -35050,7 +36260,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -35138,6 +36348,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -35186,7 +36406,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -35284,7 +36504,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -35405,7 +36625,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -35469,7 +36689,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -35533,7 +36753,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -35576,6 +36796,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -35614,7 +36844,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -35731,7 +36961,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -35835,6 +37065,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -35873,7 +37113,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -35977,6 +37217,16 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request body could not be read"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -36015,7 +37265,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -36133,7 +37383,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Some values in the request are not valid"
           },
           "429": {
             "content": {
@@ -36204,6 +37454,16 @@
             },
             "description": "Bad Request"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
           "413": {
             "content": {
               "application/json": {
@@ -36218,11 +37478,21 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Some values in the request are not valid"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
           },
           "503": {
             "content": {

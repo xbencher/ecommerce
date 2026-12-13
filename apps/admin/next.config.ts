@@ -4,7 +4,8 @@ import type { NextConfig } from "next";
 
 const isProduction = process.env.NODE_ENV === "production";
 
-// Baseline headers; the nonce-based Content-Security-Policy is added in CP-11.
+// Headers for every response. The nonce Content-Security-Policy is written per request by
+// src/proxy.ts.
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
@@ -25,6 +26,8 @@ const config: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   typedRoutes: true,
+  // src/proxy.ts redirects `/x/` to `/x` itself, with a Content-Type (ZAP 10019).
+  skipTrailingSlashRedirect: true,
   transpilePackages: ["@repo/api-client", "@repo/auth", "@repo/ui"],
   images: { formats: ["image/avif", "image/webp"] },
   experimental: {
@@ -38,6 +41,17 @@ const config: NextConfig = {
   headers: () =>
     Promise.resolve([
       { source: "/:path*", headers: securityHeaders },
+      // Responses src/proxy.ts never sees are not pages: they may load and frame nothing.
+      ...["/robots.txt", "/api/health"].map((source) => ({
+        source,
+        headers: [
+          {
+            key: "Content-Security-Policy",
+            value:
+              "default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+          },
+        ],
+      })),
       // Admin documents and API responses are never stored by browsers or shared caches.
       {
         source: "/((?!_next/static|_next/image).*)",

@@ -593,7 +593,7 @@ async def test_email_verification_and_password_reset(
     assert (await api.post("/auth/email/verify", json={"token": token})).status_code == 204
     assert (await me.json("GET", "/auth/me"))["email_verified"] is True
     again = await api.post("/auth/email/verify", json={"token": token})
-    assert (again.status_code, again.json()["code"]) == (400, "link_invalid")
+    assert (again.status_code, again.json()["code"]) == (404, "link_invalid")
 
     # Signing up again with the address tells its owner, not the caller.
     assert (await api.post("/auth/signup", json=signup)).status_code == 202

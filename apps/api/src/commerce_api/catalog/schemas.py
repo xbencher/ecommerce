@@ -9,20 +9,21 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_vali
 
 from commerce_api.catalog.text import MAX_SOURCE_LENGTH
 from commerce_api.db.enums import AttributeKind, MediaKind, ProductStatus
+from commerce_api.domain.text import Trimmed
 
 Slug = Annotated[str, StringConstraints(pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$", max_length=120)]
 ProductSlug = Annotated[str, StringConstraints(pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$", max_length=160)]
 Code = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]*$", max_length=64)]
 ValueCode = Annotated[str, StringConstraints(pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$", max_length=64)]
-Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
-ProductName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
-Label = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]
+Name = Annotated[str, Trimmed(min_length=1, max_length=120)]
+ProductName = Annotated[str, Trimmed(min_length=1, max_length=200)]
+Label = Annotated[str, Trimmed(min_length=1, max_length=80)]
 Markdown = Annotated[str, StringConstraints(max_length=MAX_SOURCE_LENGTH)]
-PlainText = Annotated[str, StringConstraints(strip_whitespace=True, max_length=2000)]
+PlainText = Annotated[str, Trimmed(max_length=2000)]
 HexColor = Annotated[str, StringConstraints(pattern=r"^#[0-9A-Fa-f]{6}$")]
 Sku = Annotated[str, StringConstraints(pattern=r"^[A-Z0-9][A-Z0-9-]{1,63}$")]
 Minor = Annotated[int, Field(ge=0, le=100_000_000_00)]
-AltText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=300)]
+AltText = Annotated[str, Trimmed(min_length=1, max_length=300)]
 Position = Annotated[int, Field(ge=0, le=100_000)]
 IdList = Annotated[list[uuid.UUID], Field(max_length=500)]
 
@@ -161,7 +162,7 @@ class ProductCreate(_In):
     category_id: uuid.UUID
     slug: ProductSlug
     name: ProductName
-    subtitle: Annotated[str, StringConstraints(strip_whitespace=True, max_length=200)] | None = None
+    subtitle: Annotated[str, Trimmed(max_length=200)] | None = None
     description: Markdown = ""
     care_instructions: Markdown = ""
     size_guide: Markdown = ""
@@ -192,7 +193,7 @@ class ProductUpdate(Versioned):
     category_id: uuid.UUID | None = None
     slug: ProductSlug | None = None
     name: ProductName | None = None
-    subtitle: Annotated[str, StringConstraints(strip_whitespace=True, max_length=200)] | None = None
+    subtitle: Annotated[str, Trimmed(max_length=200)] | None = None
     description: Markdown | None = None
     care_instructions: Markdown | None = None
     size_guide: Markdown | None = None
@@ -270,7 +271,7 @@ class ProductAttributeIn(_In):
 
     attribute_id: uuid.UUID
     value_ids: Annotated[list[uuid.UUID], Field(max_length=50)] = []
-    text: Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)] | None = None
+    text: Annotated[str, Trimmed(max_length=500)] | None = None
     number: Annotated[float, Field(ge=-1e9, le=1e9, allow_inf_nan=False)] | None = None
     boolean: bool | None = None
 
@@ -313,12 +314,8 @@ class RelatedIn(_In):
 
 
 class SeoIn(_In):
-    meta_title: Annotated[str, StringConstraints(strip_whitespace=True, max_length=120)] | None = (
-        None
-    )
-    meta_description: (
-        Annotated[str, StringConstraints(strip_whitespace=True, max_length=320)] | None
-    ) = None
+    meta_title: Annotated[str, Trimmed(max_length=120)] | None = None
+    meta_description: Annotated[str, Trimmed(max_length=320)] | None = None
     canonical_url: (
         Annotated[str, StringConstraints(pattern=r"^(/[^/\s][^\s]*|/|https://[^\s]+)$")] | None
     ) = None
@@ -398,7 +395,7 @@ StatusFilter = Literal["draft", "scheduled", "published", "archived"]
 class ProductFilters(_In):
     """Query string of the product list."""
 
-    q: Annotated[str, StringConstraints(strip_whitespace=True, max_length=100)] | None = None
+    q: Annotated[str, Trimmed(max_length=100)] | None = None
     category_id: uuid.UUID | None = None
     status: StatusFilter | None = None
     page: Annotated[int, Field(ge=1, le=10_000)] = 1
@@ -426,4 +423,4 @@ class ListingQuery(_In):
     sort: Sort = "newest"
 
 
-SearchText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=100)]
+SearchText = Annotated[str, Trimmed(min_length=2, max_length=100)]

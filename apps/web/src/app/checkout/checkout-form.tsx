@@ -8,7 +8,6 @@ import { useState, useTransition, type ReactNode } from "react";
 import { OrderSummary, bagTotals, type SummaryTotals } from "@/components/order-summary";
 import type { Bag } from "@/lib/bag";
 import { money } from "@/lib/format";
-import { openPaymentSheet } from "@/lib/razorpay-checkout";
 
 import {
   confirmPayment,
@@ -91,6 +90,8 @@ export function CheckoutForm(props: CheckoutFormProps): ReactNode {
   }
 
   async function pay(placed: Placed): Promise<void> {
+    // Loaded on the first Pay press, not with the page: it is only needed to open the sheet.
+    const { openPaymentSheet } = await import("@/lib/razorpay-checkout");
     const opened = await openPaymentSheet(placed.payment, {
       dismissed: () => {
         setUnpaid(placed);

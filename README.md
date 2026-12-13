@@ -1,4 +1,4 @@
-# [BRAND_NAME] — luxury customizable commerce
+# GenGCorners — luxury customizable commerce
 
 Monorepo for the storefront, admin portal, API and background worker.
 

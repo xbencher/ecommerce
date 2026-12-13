@@ -724,6 +724,11 @@ async def public_variants(db: AsyncSession, product: Product) -> list[PublicVari
     ]
 
 
+async def category_exists(db: AsyncSession, slug: str) -> bool:
+    """Whether shoppers can see the category at /<slug>."""
+    return (await _shown(db)).by_slug(slug) is not None
+
+
 async def shown_product(db: AsyncSession, product_id: uuid.UUID) -> tuple[Product, Category]:
     """A product shoppers can see (published, in a reachable active category), or 404."""
     shown = await _shown(db)

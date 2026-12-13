@@ -2,12 +2,13 @@ import uuid
 from datetime import datetime
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field
 
 from commerce_api.auth.schemas import FullName
+from commerce_api.domain.text import Trimmed
 
 Segment = Literal["new", "first_order", "repeat", "high_value", "dormant", "blocked"]
-NoteBody = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)]
+NoteBody = Annotated[str, Trimmed(min_length=1, max_length=2000)]
 Phone = Annotated[str, Field(pattern=r"^\+?[0-9 ]{8,20}$")]
 
 
@@ -17,7 +18,7 @@ class _Strict(BaseModel):
 
 class CustomerFilters(_Strict):
     # Part of a name or email address.
-    q: Annotated[str, StringConstraints(strip_whitespace=True, max_length=120)] | None = None
+    q: Annotated[str, Trimmed(max_length=120)] | None = None
     segment: Segment | None = None
     cursor: Annotated[str, Field(max_length=200)] | None = None
 

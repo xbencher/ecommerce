@@ -107,14 +107,15 @@ async def test_an_invited_admin_sets_password_and_authenticator_together(
         "/admin/auth/invitation/accept",
         json={"token": token, "password": "short", "code": totp_code(secret)},
     )
-    assert weak.json()["code"] == "weak_password"
+    assert weak.json()["code"] == "invalid_request"
+    assert weak.json()["errors"][0]["loc"] == ["body", "password"]
     done = await api.post(
         "/admin/auth/invitation/accept",
         json={"token": token, "password": NEW_PHRASE, "code": totp_code(secret, steps_ago=1)},
     )
     assert done.status_code == 204, done.text
     again = await api.post("/admin/auth/invitation/start", json={"token": token})
-    assert (again.status_code, again.json()["code"]) == (400, "link_invalid")
+    assert (again.status_code, again.json()["code"]) == (404, "link_invalid")
 
     first = await login(api, "/admin/auth/login", address, NEW_PHRASE)
     assert first.json()["status"] == "totp_required"

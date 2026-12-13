@@ -74,3 +74,25 @@ export async function sessionProxy(
   }
   return { response, signedIn: request.cookies.has(names.access) };
 }
+
+/**
+ * A redirect that says what its (empty) body is: browsers ignore it, but a response without a
+ * Content-Type invites sniffing and fails the DAST gate (ZAP 10019, ADR 0006).
+ */
+export function redirectTo(url: URL, status: 301 | 302 | 303 | 307 | 308): NextResponse {
+  const response = NextResponse.redirect(url, status);
+  response.headers.set("Content-Type", "text/plain; charset=utf-8");
+  return response;
+}
+
+/**
+ * One address per page: `/x/` moves to `/x` (query kept). Replaces Next's built-in redirect
+ * (`skipTrailingSlashRedirect` in next.config.ts), which sends no Content-Type.
+ */
+export function trailingSlashRedirect(request: NextRequest): NextResponse | null {
+  const { pathname } = request.nextUrl;
+  if (pathname === "/" || !pathname.endsWith("/")) return null;
+  const target = new URL(request.url);
+  target.pathname = pathname.replace(/\/+$/, "") || "/";
+  return redirectTo(target, 308);
+}

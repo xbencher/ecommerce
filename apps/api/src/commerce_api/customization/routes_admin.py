@@ -103,21 +103,25 @@ async def reorder_options(
     return await builder.reorder_options(ctx, product_id, body.ids)
 
 
-@router.patch("/options/{option_id}", tags=_TAGS, responses=ERRORS, summary="Edit an option")
+@router.patch("/options/{option_id:uuid}", tags=_TAGS, responses=ERRORS, summary="Edit an option")
 async def update_option(
     product_id: uuid.UUID, option_id: uuid.UUID, body: OptionUpdate, ctx: CustomizationManage
 ) -> CustomizationAdminOut:
     return await builder.update_option(ctx, product_id, option_id, body)
 
 
-@router.delete("/options/{option_id}", tags=_TAGS, responses=ERRORS, summary="Remove an option")
+@router.delete(
+    "/options/{option_id:uuid}", tags=_TAGS, responses=ERRORS, summary="Remove an option"
+)
 async def delete_option(
     product_id: uuid.UUID, option_id: uuid.UUID, ctx: CustomizationManage
 ) -> CustomizationAdminOut:
     return await builder.delete_option(ctx, product_id, option_id)
 
 
-@router.post("/options/{option_id}/values", tags=_TAGS, responses=ERRORS, summary="Add a value")
+@router.post(
+    "/options/{option_id:uuid}/values", tags=_TAGS, responses=ERRORS, summary="Add a value"
+)
 async def create_value(
     product_id: uuid.UUID, option_id: uuid.UUID, body: ValueCreate, ctx: CustomizationManage
 ) -> CustomizationAdminOut:
@@ -125,7 +129,7 @@ async def create_value(
 
 
 @router.put(
-    "/options/{option_id}/values/order", tags=_TAGS, responses=ERRORS, summary="Reorder values"
+    "/options/{option_id:uuid}/values/order", tags=_TAGS, responses=ERRORS, summary="Reorder values"
 )
 async def reorder_values(
     product_id: uuid.UUID, option_id: uuid.UUID, body: Reorder, ctx: CustomizationManage

@@ -147,7 +147,10 @@ async def test_signup_does_not_reveal_or_touch_existing_accounts(api: httpx2.Asy
 
 
 @pytest.mark.parametrize(
-    ("password", "code"), [("short", "weak_password"), (BREACHED, "breached_password")]
+    # Under 12 characters fails the documented schema bound (field errors); a breached
+    # passphrase passes it and is refused by policy.
+    ("password", "code"),
+    [("short", "invalid_request"), (BREACHED, "breached_password")],
 )
 async def test_signup_password_rules(api: httpx2.AsyncClient, password: str, code: str) -> None:
     response = await api.post(

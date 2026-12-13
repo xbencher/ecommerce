@@ -2,30 +2,39 @@ import uuid
 from datetime import datetime
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field
 
 from commerce_api.auth.account_tokens import LINK_FORMAT
+from commerce_api.auth.passwords import MAX_LENGTH, MIN_LENGTH
 from commerce_api.auth.sessions import SessionTokens
 from commerce_api.auth.tokens import OPAQUE_ID_REGEX
 from commerce_api.auth.turnstile import MAX_TOKEN_LENGTH
+from commerce_api.domain.text import Trimmed
 
 Email = Annotated[
     str,
-    StringConstraints(
-        strip_whitespace=True,
+    Trimmed(
         to_lower=True,
         min_length=3,
         max_length=254,
-        pattern=r"^[^@\s\x00-\x1f\x7f]+@[^@\s\x00-\x1f\x7f]+\.[^@\s\x00-\x1f\x7f]+$",
+        # C0 and C1 controls listed explicitly: Python's \s covers U+0085 but JSON Schema's
+        # (ECMAScript) does not, and the documented pattern must mean the same in both.
+        pattern=(
+            r"^[^@\s\x00-\x1f\x7f-\x9f]+@[^@\s\x00-\x1f\x7f-\x9f]+"
+            r"\.[^@\s\x00-\x1f\x7f-\x9f]+$"
+        ),
     ),
 ]
 # Bounded input: the policy (12-128) is checked separately to return a helpful message, and
 # the cap stops a megabyte "password" from reaching the hasher.
 PasswordInput = Annotated[str, Field(min_length=1, max_length=256)]
+# A password being chosen: the documented policy bounds (auth/passwords.py checks them again
+# after NFKC normalisation, plus the not-your-email rule).
+NewPassword = Annotated[str, Field(min_length=MIN_LENGTH, max_length=MAX_LENGTH)]
 TurnstileToken = Annotated[str, Field(min_length=1, max_length=MAX_TOKEN_LENGTH)]
 OpaqueToken = Annotated[str, Field(pattern=OPAQUE_ID_REGEX)]
 TotpCode = Annotated[str, Field(pattern=r"^\d{6}$")]
-FullName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
+FullName = Annotated[str, Trimmed(min_length=1, max_length=120)]
 
 
 class _Strict(BaseModel):
@@ -34,7 +43,7 @@ class _Strict(BaseModel):
 
 class SignupRequest(_Strict):
     email: Email
-    password: PasswordInput
+    password: NewPassword
     full_name: FullName
     turnstile_token: TurnstileToken
 
@@ -53,7 +62,7 @@ class RecoveryRequest(_Strict):
 
 class PasswordResetRequest(_Strict):
     token: AccountToken
-    new_password: PasswordInput
+    new_password: NewPassword
 
 
 class InvitationStart(_Strict):
@@ -62,7 +71,7 @@ class InvitationStart(_Strict):
 
 class InvitationAccept(_Strict):
     token: AccountToken
-    password: PasswordInput
+    password: NewPassword
     code: TotpCode
 
 
@@ -100,7 +109,7 @@ class TotpDisableRequest(_Strict):
 
 class PasswordChangeRequest(_Strict):
     current_password: PasswordInput
-    new_password: PasswordInput
+    new_password: NewPassword
 
 
 class AuthenticatedResponse(_Strict):

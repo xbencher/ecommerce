@@ -16,7 +16,7 @@ from commerce_api.customers import routes as customer_routes
 from commerce_api.customization import routes_admin as customization_admin
 from commerce_api.customization import routes_public as customization_public
 from commerce_api.dashboard import routes as dashboard_routes
-from commerce_api.errors import register_error_handlers
+from commerce_api.errors import document_errors, register_error_handlers
 from commerce_api.inventory import routes as inventory_routes
 from commerce_api.logging import configure_logging
 from commerce_api.marketing import routes as marketing_routes
@@ -70,6 +70,9 @@ def build_app(*, expose_docs: bool, lifespan: Lifespan | None = None) -> FastAPI
     app.include_router(account_routes.public)
     app.include_router(account_routes.admin)
     register_error_handlers(app)
+    if expose_docs:
+        # FastAPI caches the generated document: write the one error contract into it once.
+        document_errors(app.openapi())
     return app
 
 

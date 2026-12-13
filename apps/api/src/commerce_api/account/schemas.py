@@ -2,21 +2,18 @@ import uuid
 from datetime import datetime
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field
 
 from commerce_api.catalog.public_schemas import ProductCard
 from commerce_api.checkout.schemas import AddressIn
 from commerce_api.db.enums import OrderStatus, ReviewStatus
+from commerce_api.domain.text import Trimmed
 
-Label = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=40)]
-Instructions = Annotated[
-    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)
-]
+Label = Annotated[str, Trimmed(min_length=1, max_length=40)]
+Instructions = Annotated[str, Trimmed(min_length=1, max_length=500)]
 Rating = Annotated[int, Field(ge=1, le=5)]
-ReviewTitle = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
-ReviewBody = Annotated[
-    str, StringConstraints(strip_whitespace=True, min_length=10, max_length=5000)
-]
+ReviewTitle = Annotated[str, Trimmed(min_length=1, max_length=120)]
+ReviewBody = Annotated[str, Trimmed(min_length=10, max_length=5000)]
 
 
 class _Strict(BaseModel):

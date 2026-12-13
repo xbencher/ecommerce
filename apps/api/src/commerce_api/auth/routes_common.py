@@ -21,6 +21,12 @@ ERRORS_PUBLIC: Final[Responses] = {
     status.HTTP_401_UNAUTHORIZED: ERROR,
     status.HTTP_429_TOO_MANY_REQUESTS: ERROR,
 }
+# Endpoints that take an emailed link's token: an unknown, used or expired one is a 404.
+ERRORS_LINK: Final[Responses] = {
+    **ERRORS_PUBLIC,
+    status.HTTP_404_NOT_FOUND: ERROR,
+    status.HTTP_422_UNPROCESSABLE_CONTENT: ERROR,
+}
 ERRORS_AUTHENTICATED: Final[Responses] = {
     status.HTTP_401_UNAUTHORIZED: ERROR,
     status.HTTP_409_CONFLICT: ERROR,

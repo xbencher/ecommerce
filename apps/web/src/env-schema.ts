@@ -66,3 +66,41 @@ export function parseRuntimeSecrets(
   }
   return result.data;
 }
+
+const localHost = /^(localhost|127\.0\.0\.1)$/;
+
+/**
+ * Hosts the browser loads images from directly, for the Content-Security-Policy (ADR 0019):
+ * the public catalog media bucket and the endpoint presigned upload previews are signed for.
+ * Runtime only, like the secrets: the policy is written per request by proxy.ts.
+ */
+export const browserOriginsSchema = z
+  .object({
+    NODE_ENV: z.enum(["development", "test", "production"]),
+    MEDIA_PUBLIC_BASE_URL: httpUrl,
+    S3_PRESIGN_ENDPOINT_URL: httpUrl,
+  })
+  .superRefine((env, ctx) => {
+    if (env.NODE_ENV !== "production") return;
+    for (const key of [
+      "MEDIA_PUBLIC_BASE_URL",
+      "S3_PRESIGN_ENDPOINT_URL",
+    ] satisfies (keyof typeof env)[]) {
+      const url = new URL(env[key]);
+      if (url.protocol !== "https:" && !localHost.test(url.hostname)) {
+        ctx.addIssue({ code: "custom", path: [key], message: "must use https in production" });
+      }
+    }
+  });
+
+export type BrowserOrigins = z.infer<typeof browserOriginsSchema>;
+
+export function parseBrowserOrigins(
+  source: Readonly<Record<string, string | undefined>>,
+): BrowserOrigins {
+  const result = browserOriginsSchema.safeParse(source);
+  if (!result.success) {
+    throw new Error(`Invalid environment configuration:\n${z.prettifyError(result.error)}`);
+  }
+  return result.data;
+}

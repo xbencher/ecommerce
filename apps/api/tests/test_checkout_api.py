@@ -556,7 +556,7 @@ async def test_webhooks_are_verified_and_applied_once(
     failed = gateway.pay(provider_order, state="failed")
     body, signature = gateway.webhook("payment.failed", failed)
     bad = await api.post(hook, content=body, headers={"X-Razorpay-Signature": "f" * 64})
-    assert bad.status_code == 400
+    assert bad.status_code == 401
     assert bad.json()["code"] == "invalid_signature"
     headers = {
         "X-Razorpay-Signature": signature,

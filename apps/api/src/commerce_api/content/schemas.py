@@ -7,6 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 from commerce_api.catalog.schemas import SeoOut, Slug
 from commerce_api.catalog.text import MAX_SOURCE_LENGTH, RichNode
 from commerce_api.db.enums import PublishStatus
+from commerce_api.domain.text import Trimmed
 
 # One or more lower-case segments: /about, /legal/privacy. Served at /pages<path>.
 PagePath = Annotated[
@@ -15,7 +16,7 @@ PagePath = Annotated[
         pattern=r"^/[a-z0-9]+(-[a-z0-9]+)*(/[a-z0-9]+(-[a-z0-9]+)*)*$", max_length=200
     ),
 ]
-Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
+Title = Annotated[str, Trimmed(min_length=1, max_length=200)]
 Markdown = Annotated[str, Field(max_length=MAX_SOURCE_LENGTH)]
 SitePath = Annotated[str, StringConstraints(pattern=r"^/[^/\s?#][^\s?#]*$", max_length=512)]
 # Same-site path or an https URL; never javascript:, data: or protocol-relative.
@@ -81,7 +82,7 @@ class PageSummary(_Out):
 
 class FaqIn(_Strict):
     topic: Slug
-    question: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=300)]
+    question: Annotated[str, Trimmed(min_length=1, max_length=300)]
     answer: Annotated[str, Field(min_length=1, max_length=MAX_SOURCE_LENGTH)]
     is_published: bool = False
 
@@ -122,7 +123,7 @@ class RedirectRule(_Out):
 
 
 class RedirectFilters(_Strict):
-    q: Annotated[str, StringConstraints(strip_whitespace=True, max_length=200)] | None = None
+    q: Annotated[str, Trimmed(max_length=200)] | None = None
 
 
 # ---------------------------------------------------------------- storefront

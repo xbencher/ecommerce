@@ -1,19 +1,20 @@
 # Production overrides:
 #   docker compose -f infra/docker-compose.yml -f infra/docker-compose.prod.yml --env-file /etc/<brand>/env up -d
 # Secrets come from the host secret store rendered into that env file (mode 0600, root-owned),
-# never from the repository. Public traffic reaches web/admin/api only through the Cloudflare
-# Tunnel connector added in CP-11; no host ports are published.
+# never from the repository. Public traffic reaches web and admin only through the Cloudflare
+# Tunnel connector below (docs/runbooks/cloudflare.md); no host ports are published and the API
+# is never routed to the internet.
 services:
   postgres:
     restart: always
     deploy:
       resources:
-        limits: { cpus: "4", memory: 4g }
+        limits: { cpus: "4", memory: 4g, pids: 512 }
   redis:
     restart: always
     deploy:
       resources:
-        limits: { cpus: "2", memory: 1g }
+        limits: { cpus: "2", memory: 1g, pids: 256 }
   # Images live in Cloudflare R2 (S3_ENDPOINT_URL etc. in the env file); the local stand-in
   # only starts if this profile is requested, which production never does.
   media:
@@ -32,7 +33,7 @@ services:
       WEB_CONCURRENCY: ${API_WORKERS:-4}
     deploy:
       resources:
-        limits: { cpus: "4", memory: 2g }
+        limits: { cpus: "4", memory: 2g, pids: 256 }
   worker:
     restart: always
     environment:
@@ -40,9 +41,49 @@ services:
   web:
     restart: always
     ports: !reset []
+    networks:
+      tunnel: {}
     deploy:
       resources:
-        limits: { cpus: "2", memory: 1g }
+        limits: { cpus: "2", memory: 1g, pids: 256 }
   admin:
     restart: always
     ports: !reset []
+    networks:
+      tunnel: {}
+
+  # Cloudflare Tunnel: an outbound-only connection to Cloudflare's edge, so the host exposes no
+  # inbound port at all. Public hostnames are mapped to http://web:3000 and http://admin:3001 in
+  # the Cloudflare dashboard (docs/runbooks/cloudflare.md). It shares a network with web and
+  # admin only: the API is unreachable from it even if a hostname were misrouted.
+  cloudflared:
+    image: cloudflare/cloudflared:2026.12.0@sha256:cfe98613e211b393c5dd7dfd7adc4d302a16d87d7601b5f193edf343cc1e0254
+    command: ["tunnel", "--no-autoupdate", "--metrics", "127.0.0.1:2000", "run"]
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:?set CLOUDFLARE_TUNNEL_TOKEN in the env file}
+    user: "65532:65532"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    init: true
+    restart: always
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "5" }
+    networks: [tunnel]
+    depends_on:
+      web: { condition: service_healthy }
+      admin: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "cloudflared", "tunnel", "--metrics", "127.0.0.1:2000", "ready"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    deploy:
+      resources:
+        limits: { cpus: "1", memory: 256m, pids: 256 }
+
+networks:
+  # cloudflared <-> web/admin only. Not internal: the connector dials out to Cloudflare.
+  tunnel: {}

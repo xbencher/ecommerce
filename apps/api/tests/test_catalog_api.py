@@ -431,12 +431,15 @@ async def test_publish_checks_then_storefront_and_redirects(
     category_slug = fx.category["slug"]
     page_path = f"/catalog/products/{category_slug}/{ready['slug']}"
     assert (await api.get(page_path)).status_code == 404
+    site_path = f"/{category_slug}/{ready['slug']}"
+    await _resolves(api, {site_path: {"kind": "missing"}, f"/{category_slug}": {"kind": "page"}})
 
     published = await _publish(admin, ready)
     assert published["status"] == "published"
     assert published["published_at"] is not None
     page = await api.get(page_path)
     assert page.status_code == 200, page.text
+    await _resolves(api, {site_path: {"kind": "page"}, f"{site_path}/customize": {"kind": "page"}})
     body = page.json()
     # Markdown arrives as typed nodes; raw HTML in the source is only ever text.
     description = json.dumps(body["description"])
@@ -462,6 +465,18 @@ async def test_publish_checks_then_storefront_and_redirects(
         "/catalog/redirects", params={"path": f"/{category_slug}/{ready['slug']}"}
     )
     assert redirect.json()["to_path"] == f"/{category_slug}/{new_slug}"
+    # The proxy's answer matches: the old URL (and its customizer) moved, with the table's status.
+    await _resolves(
+        api,
+        {
+            f"{site_path}{suffix}": {
+                "kind": "redirect",
+                "location": f"/{category_slug}/{new_slug}{suffix}",
+                "status_code": 301,
+            }
+            for suffix in ("", "/customize")
+        },
+    )
 
     # Deleting a live product redirects its URL to the category; the chain is flattened.
     await admin.call("DELETE", f"/products/{ready['id']}", 204)
@@ -469,6 +484,61 @@ async def test_publish_checks_then_storefront_and_redirects(
         hop = await api.get("/catalog/redirects", params={"path": f"/{category_slug}/{old}"})
         assert hop.json()["to_path"] == f"/{category_slug}"
     assert "catalog.product.status_changed" in await _audit(engine, ready["id"])
+    await _resolves(
+        api,
+        {
+            f"/{category_slug}/{new_slug}": {
+                "kind": "redirect",
+                "location": f"/{category_slug}",
+                "status_code": 301,
+            }
+        },
+    )
+
+
+async def _resolves(api: httpx2.AsyncClient, expected: dict[str, JsonDict]) -> None:
+    """The storefront proxy's answer for each path (absent fields omitted)."""
+    assert {path: await _resolve(api, path) for path in expected} == expected
+
+
+async def _resolve(api: httpx2.AsyncClient, path: str) -> JsonDict:
+    response = await api.get("/catalog/resolve", params={"path": path})
+    assert response.status_code == 200, response.text
+    body: JsonDict = response.json()
+    return {k: v for k, v in body.items() if v is not None}
+
+
+@pytest.mark.parametrize(
+    ("path", "kind"),
+    [
+        ("/account", "page"),  # the site's own routes are never catalog paths
+        ("/journal", "page"),
+        ("/orders/ord_123", "page"),
+        ("/search", "page"),
+        ("/no-such-category", "missing"),
+        ("/Not_A_Slug", "missing"),
+        ("/no-such-category/no-such-product", "missing"),
+        ("/no-such-category/no-such-product/customize", "missing"),
+        ("/a/b/c/d", "page"),  # no such route shape: Next.js answers it
+        ("/some-category/opengraph-image", "page"),
+        ("/journal/no-such-post", "missing"),
+        ("/journal/Bad_Slug", "missing"),
+        ("/collections/no-such-collection", "missing"),
+        ("/pages/no/such/page", "missing"),
+        ("/designs/too-short", "missing"),
+        ("/designs/" + "A" * 43, "missing"),
+    ],
+)
+async def test_resolve_answers_every_route_shape(
+    api: httpx2.AsyncClient, path: str, kind: str
+) -> None:
+    assert await _resolve(api, path) == {"kind": kind}
+
+
+async def test_resolve_refuses_malformed_paths(api: httpx2.AsyncClient) -> None:
+    for bad in ("", "relative", "//evil.example", "/with space", "/" + "a" * 600):
+        response = await api.get("/catalog/resolve", params={"path": bad})
+        assert response.status_code == 422, bad
 
 
 async def test_storefront_cache_is_invalidated_and_revalidation_queued(

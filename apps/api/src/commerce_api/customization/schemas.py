@@ -18,10 +18,11 @@ from commerce_api.domain.customization import (
     TextConfig,
     Zone,
 )
+from commerce_api.domain.text import Trimmed
 
 Code = Annotated[str, StringConstraints(pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$", max_length=64)]
-HelpText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=300)]
-DesignName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
+HelpText = Annotated[str, Trimmed(min_length=1, max_length=300)]
+DesignName = Annotated[str, Trimmed(min_length=1, max_length=120)]
 LeadDays = Annotated[int, Field(ge=0, le=365)]
 # A design option can add at most ₹1,00,000; keeps a typo from pricing a scarf like a car.
 Modifier = Annotated[int, Field(ge=0, le=100_000_00)]

@@ -229,6 +229,37 @@ in the `extensions` schema.
   admin (`reviews:moderate`: Super Admin, Store Manager, Marketing Manager) until someone
   publishes them.
 
+## Security headers, status codes and performance (CP-11)
+
+- **CSP.** The storefront and admin build their policy per request from
+  `MEDIA_PUBLIC_BASE_URL` and `S3_PRESIGN_ENDPOINT_URL`. Both are read by web and admin as
+  well as the API, and must be https when deployed. If an image or upload is blocked, the
+  browser console names the directive; fix the env value, not the policy. Origins live in
+  `packages/auth/src/csp.ts` (ADR 0019).
+- **Unknown URLs** answer 404 on the first request. Catalog, editorial and share paths are
+  checked with the API (`GET /catalog/resolve?path=`). Paths under the site's own sections are
+  checked against `OWN_PAGES` in `apps/web/src/lib/path-status.ts`. **Adding a page** under
+  `/account`, `/checkout`, `/orders` and so on means adding it to `OWN_PAGES`; the unit test
+  fails until you do.
+- **JS budget.** With the stack up and seeded:
+  `sh infra/scripts/js-budget.sh http://127.0.0.1:3000 150 / /bandanas /checkout`. It counts
+  every script a modern browser loads, gzipped; `noModule` polyfills are excluded. `/checkout`
+  redirects visitors without a session, so measure it with a guest cookie, as CI does:
+  `JS_BUDGET_COOKIE=c_guest=<any 43 URL-safe characters>`.
+- **Load test.** With the stack up and seeded:
+
+  ```sh
+  docker run --rm -i --network luxury-ecommerce_edge -e BASE_URL=http://web:3000 \
+    grafana/k6:2.4.0@sha256:d41bb79cd8de5a7ad619b53570e3712633e8bff0937010a5c6c57a4747e7a276 \
+    run - < infra/k6/storefront.js
+  ```
+
+- **API fuzzing** as CI runs it:
+  `uvx --from schemathesis==4.34.4 schemathesis run http://127.0.0.1:8000/openapi.json --checks all --max-examples 50 --generation-allow-x00 false`.
+  The Razorpay routes need a test key id in `.env` (`RAZORPAY_KEY_ID=rzp_test_…`), or the
+  webhook answers 503.
+- **Production edge:** see `docs/runbooks/cloudflare.md`.
+
 ## Integration tests against live services
 
 The database tests **reset** their target, so it must be a dedicated database whose name ends
