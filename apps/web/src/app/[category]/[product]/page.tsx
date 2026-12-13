@@ -69,20 +69,30 @@ function money(amountMinor: number, currency: CurrencyCode): string {
 }
 
 /** The option values the variants come in, grouped by attribute, in first-seen order. */
-function optionGroups(
-  page: ProductPage,
-): { code: string; values: { label: string; hex: string | null }[] }[] {
-  const groups = new Map<string, Map<string, { label: string; hex: string | null }>>();
+function optionGroups(page: ProductPage): {
+  code: string;
+  name: string;
+  values: { label: string; hex: string | null }[];
+}[] {
+  const groups = new Map<
+    string,
+    { name: string; values: Map<string, { label: string; hex: string | null }> }
+  >();
   for (const variant of page.variants) {
     for (const option of variant.options) {
-      const values =
-        groups.get(option.attribute_code) ??
-        new Map<string, { label: string; hex: string | null }>();
-      values.set(option.value_code, { label: option.label, hex: option.hex_color });
-      groups.set(option.attribute_code, values);
+      const group = groups.get(option.attribute_code) ?? {
+        name: option.attribute_name,
+        values: new Map<string, { label: string; hex: string | null }>(),
+      };
+      group.values.set(option.value_code, { label: option.label, hex: option.hex_color });
+      groups.set(option.attribute_code, group);
     }
   }
-  return [...groups].map(([code, values]) => ({ code, values: [...values.values()] }));
+  return [...groups].map(([code, group]) => ({
+    code,
+    name: group.name,
+    values: [...group.values.values()],
+  }));
 }
 
 function Gallery({ page }: { readonly page: ProductPage }): ReactNode {
@@ -172,9 +182,6 @@ export default async function ProductRoute(props: ProductProps): Promise<ReactNo
   const compareAt = page.compare_at_price_minor ?? null;
   const wasPrice = low === high && compareAt !== null && compareAt > low ? compareAt : null;
   const groups = optionGroups(page);
-  const attributeNames = new Map(
-    page.attributes.map((attribute) => [attribute.code, attribute.name]),
-  );
   return (
     <main id="main" className="mx-auto flex max-w-7xl flex-col gap-16 px-6 py-10 sm:py-14">
       <Breadcrumbs
@@ -218,9 +225,7 @@ export default async function ProductRoute(props: ProductProps): Promise<ReactNo
             <dl className="flex flex-col gap-4">
               {groups.map((group) => (
                 <div key={group.code} className="flex flex-col gap-2">
-                  <dt className="label-caps text-fg-muted">
-                    {attributeNames.get(group.code) ?? group.code}
-                  </dt>
+                  <dt className="label-caps text-fg-muted">{group.name}</dt>
                   <dd>
                     <ul className="flex flex-wrap gap-2">
                       {group.values.map((value) => (

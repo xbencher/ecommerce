@@ -14202,6 +14202,10 @@
             "title": "Attribute Id",
             "type": "string"
           },
+          "attribute_name": {
+            "title": "Attribute Name",
+            "type": "string"
+          },
           "hex_color": {
             "anyOf": [
               {
@@ -14230,6 +14234,7 @@
         "required": [
           "attribute_id",
           "attribute_code",
+          "attribute_name",
           "value_id",
           "value_code",
           "label",

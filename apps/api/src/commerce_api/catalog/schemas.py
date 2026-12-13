@@ -248,6 +248,8 @@ class VariantUpdate(Versioned):
 class VariantOptionOut(_Out):
     attribute_id: uuid.UUID
     attribute_code: str
+    # What shoppers read above the choices, e.g. "Colour" or "Size".
+    attribute_name: str
     value_id: uuid.UUID
     value_code: str
     label: str

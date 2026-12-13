@@ -5,11 +5,13 @@ test Redis database is flushed per test (TEST_REDIS_URL must point at a dedicate
 import hashlib
 import io
 import json
+import time
 import uuid
 from collections.abc import AsyncIterator
 from datetime import UTC, datetime, timedelta
 
 import httpx2
+import pyotp
 import pytest
 from redis.asyncio import Redis
 from sqlalchemy import func, select, update
@@ -27,6 +29,7 @@ from tests.support import (
     Running,
     admin_session,
     bearer,
+    fresh_totp_step,
     new_email,
     staff,
     totp_code,
@@ -302,6 +305,7 @@ async def test_password_change_ends_every_session(api: httpx2.AsyncClient) -> No
 
 
 async def test_customer_totp_lifecycle(api: httpx2.AsyncClient, engine: AsyncEngine) -> None:
+    await fresh_totp_step()
     email = new_email()
     tokens = await _signup_and_login(api, email)
     auth = bearer(tokens["access_token"])
@@ -422,14 +426,22 @@ async def test_admin_first_login_enrols_totp(api: httpx2.AsyncClient, engine: As
 async def test_admin_sessions_list_and_revoke(api: httpx2.AsyncClient, engine: AsyncEngine) -> None:
     secret = totp.new_secret()
     email = await staff(engine, "store_manager", with_totp=secret)
-    first = await admin_session(api, email, secret)
-    login = await post_login(api, "/admin/auth/login", email, GOOD_PHRASE)
-    second = (
-        await api.post(
+    # Each code works once, so the two sign-ins use two adjacent time steps taken from one
+    # moment: both stay inside the accepted drift even if a step boundary passes in between.
+    moment = time.time()
+
+    async def sign_in(code: str) -> dict[str, str]:
+        login = await post_login(api, "/admin/auth/login", email, GOOD_PHRASE)
+        verify = await api.post(
             "/admin/auth/totp/verify",
-            json={"pending_token": login.json()["pending_token"], "code": totp_code(secret, 1)},
+            json={"pending_token": login.json()["pending_token"], "code": code},
         )
-    ).json()["tokens"]
+        assert verify.status_code == 200, verify.text
+        tokens: dict[str, str] = verify.json()["tokens"]
+        return tokens
+
+    first = await sign_in(pyotp.TOTP(secret).at(moment))
+    second = await sign_in(pyotp.TOTP(secret).at(moment + 30))
     listing = await api.get("/admin/auth/sessions", headers=bearer(second["access_token"]))
     assert listing.status_code == 200
     sessions = listing.json()
@@ -578,6 +590,7 @@ async def test_permission_cache_is_used(
 
 
 async def test_totp_replay_protection_uses_redis(redis_url: str) -> None:
+    await fresh_totp_step()
     redis = Redis.from_url(redis_url)
     try:
         user, secret = uuid.uuid4(), totp.new_secret()

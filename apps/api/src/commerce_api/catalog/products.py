@@ -214,6 +214,7 @@ async def variants_out(db: AsyncSession, product_id: uuid.UUID) -> list[VariantO
             VariantOptionOut(
                 attribute_id=attribute.id,
                 attribute_code=attribute.code,
+                attribute_name=attribute.name,
                 value_id=value.id,
                 value_code=value.code,
                 label=value.label,

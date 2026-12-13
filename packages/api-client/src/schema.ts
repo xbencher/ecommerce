@@ -8609,6 +8609,8 @@ export interface components {
        * Format: uuid
        */
       attribute_id: string;
+      /** Attribute Name */
+      attribute_name: string;
       /** Hex Color */
       hex_color: string | null;
       /** Label */

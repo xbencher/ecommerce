@@ -1,5 +1,6 @@
 """Helpers shared by the integration suites: run the app in-process and sign staff in."""
 
+import asyncio
 import hashlib
 import hmac
 import io
@@ -90,6 +91,19 @@ def bearer(token: str) -> dict[str, str]:
 
 def totp_code(secret: str, steps_ago: int = 0) -> str:
     return pyotp.TOTP(secret).at(time.time() - 30 * steps_ago)
+
+
+# Long enough for any test that uses several codes; short enough to wait out cheaply.
+_TOTP_HEADROOM_SECONDS = 10
+
+
+async def fresh_totp_step() -> None:
+    """Wait for the next 30-second step if this one is nearly over. A test that uses several
+    codes (each works once) then runs inside one step: "this step", "the one before" and "the
+    one after" stay three distinct codes, all within the accepted drift."""
+    remaining = 30 - time.time() % 30
+    if remaining < _TOTP_HEADROOM_SECONDS:
+        await asyncio.sleep(remaining + 0.1)
 
 
 async def login(

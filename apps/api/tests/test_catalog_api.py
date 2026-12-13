@@ -628,7 +628,10 @@ async def test_variant_rules(api: httpx2.AsyncClient, engine: AsyncEngine) -> No
     assert foreign_value == "variant_axes"
     option = [{"attribute_id": colour, "value_id": fx.colour_value(0)}]
     created = await admin.items("POST", path, 201, json={"sku": sku, "options": option})
-    assert rows(created[0]["options"])[0]["value_code"] == "noir"
+    created_option = rows(created[0]["options"])[0]
+    assert created_option["value_code"] == "noir"
+    # The storefront heads each group of choices with this name, never the internal code.
+    assert created_option["attribute_name"] == "Colour"
     duplicate = await admin.error("POST", path, 409, json={"sku": f"{sku}-B", "options": option})
     assert duplicate == "variant_duplicate"
     reused = await admin.error(
