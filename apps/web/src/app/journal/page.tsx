@@ -53,7 +53,7 @@ async function Posts({
               <time dateTime={post.published_at} className="label-caps text-fg-muted">
                 {longDate(post.published_at)}
               </time>
-              <span className="font-display text-3xl group-hover:underline group-hover:underline-offset-4">
+              <span className="font-display text-3xl uppercase group-hover:underline group-hover:underline-offset-4">
                 {post.title}
               </span>
               {post.excerpt.trim() === "" ? null : (

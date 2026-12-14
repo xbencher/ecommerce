@@ -84,7 +84,7 @@ export default async function AccountPage(): Promise<ReactNode> {
                 href={section.href}
                 className="flex h-full flex-col gap-2 border border-border p-6 text-fg no-underline hover:border-fg"
               >
-                <span className="font-display text-2xl">{section.title}</span>
+                <span className="font-display text-2xl uppercase">{section.title}</span>
                 <span className="text-sm text-fg-muted">{section.text}</span>
               </Link>
             </li>

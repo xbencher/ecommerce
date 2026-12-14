@@ -22,12 +22,16 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: palette.ivory,
+  themeColor: palette.pearl,
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>): ReactNode {
   return (
-    <html lang="en-IN" className={`${displayFont.variable} ${bodyFont.variable}`}>
+    <html
+      lang="en-IN"
+      data-theme="street"
+      className={`${displayFont.variable} ${bodyFont.variable}`}
+    >
       <body className="flex min-h-dvh flex-col">
         <SkipLink />
         <AnnouncementBar />

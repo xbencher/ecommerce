@@ -36,7 +36,9 @@ export default async function AddressesPage(): Promise<ReactNode> {
           {addresses.map((address) => (
             <li key={address.id} className="flex flex-col gap-3 border border-border p-5">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <span className="font-display text-xl">{address.label ?? address.full_name}</span>
+                <span className="font-display text-xl uppercase">
+                  {address.label ?? address.full_name}
+                </span>
                 <span className="label-caps text-fg-muted">
                   {[
                     address.default_shipping ? "Delivery" : null,

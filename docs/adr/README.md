@@ -23,3 +23,4 @@
 | [0019](0019-hardening-and-performance.md)        | Hardening: split CSP (admin nonce, strict storefront), real 404/308 from the proxy, one API error contract, tunnel, JS budget | Accepted |
 | [0020](0020-deferred-features-and-operations.md) | Gift cards as payment, store-sent campaigns, shipping zones, retention sweeps, key rotation, alerting                         | Accepted |
 | [0021](0021-verification-and-release.md)         | Release: browser journeys, backups and restore drill, heartbeat alerts, expand-then-contract migrations                       | Accepted |
+| [0022](0022-storefront-street-look.md)           | Storefront look: street and ink themes, Anton capitals, outline artwork until photos                                          | Accepted |

@@ -4,6 +4,7 @@ import {
   palette,
   semanticRoles,
   themeNames,
+  themeSchemes,
   themes,
   typography,
   type PaletteName,
@@ -19,8 +20,7 @@ function themeBlock(theme: ThemeName): string {
     const paletteName: PaletteName = themes[theme][role];
     return `  --${role}: var(--color-${paletteName});`;
   });
-  const scheme = theme === "noir" ? "dark" : "light";
-  return `${selector} {\n  color-scheme: ${scheme};\n${lines.join("\n")}\n}`;
+  return `${selector} {\n  color-scheme: ${themeSchemes[theme]};\n${lines.join("\n")}\n}`;
 }
 
 /** Renders tokens.css from tokens.ts. Output is Prettier-stable. */

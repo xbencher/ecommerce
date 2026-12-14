@@ -36,8 +36,9 @@ export default async function ProductOgImage({
         display: "flex",
         width: "100%",
         height: "100%",
-        background: palette.ivory,
+        background: palette.pearl,
         color: palette.onyx,
+        borderBottom: `24px solid ${palette.blaze}`,
       }}
     >
       {photo === null ? null : (
@@ -68,14 +69,24 @@ export default async function ProductOgImage({
             style={{
               display: "flex",
               fontSize: 26,
-              color: palette.stone,
+              color: palette.graphite,
               textTransform: "uppercase",
               letterSpacing: 4,
             }}
           >
             {page.category.name}
           </div>
-          <div style={{ display: "flex", fontSize: 64, lineHeight: 1.1 }}>{page.name}</div>
+          <div
+            style={{
+              display: "flex",
+              fontSize: 72,
+              fontWeight: 800,
+              lineHeight: 1,
+              textTransform: "uppercase",
+            }}
+          >
+            {page.name}
+          </div>
           <div style={{ display: "flex", fontSize: 36 }}>
             {prices.length > 1 && Math.max(...prices) !== low ? `From ${price}` : price}
           </div>

@@ -1,1 +1,39 @@
 @import "@repo/ui/styles.css";
+
+/*
+ * Storefront look (ADR 0022): the page runs in the `street` theme (white, black, blaze orange)
+ * with black `ink` bands, and headings set in Anton, a condensed display face, in capitals.
+ * The admin keeps the design system's quiet defaults.
+ */
+@theme {
+  --font-display: var(--font-anton), "Anton", Impact, "Arial Narrow", sans-serif;
+}
+
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    line-height: 0.95;
+    text-transform: uppercase;
+  }
+
+  ::selection {
+    background-color: var(--color-blaze);
+    color: var(--color-onyx);
+  }
+}
+
+/* The scrolling strip: two copies side by side, moved left by one copy's width, forever. It
+   stands still for anyone who asks for reduced motion (the design system's base rule). */
+@keyframes strip-scroll {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@utility animate-strip {
+  animation: strip-scroll 28s linear infinite;
+}

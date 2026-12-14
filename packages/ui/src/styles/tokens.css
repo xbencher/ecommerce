@@ -16,6 +16,13 @@
   --color-error: #8b1e1e;
   --color-success-light: #7fb98d;
   --color-error-light: #d98c8c;
+  --color-blaze: #f04a12;
+  --color-blaze-deep: #c2380a;
+  --color-ash: #f4f4f4;
+  --color-graphite: #5c5c5c;
+  --color-steel: #767676;
+  --color-smoke: #9a9a9a;
+  --color-concrete: #d9d9d9;
 
   --font-display: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
   --font-sans: var(--font-inter), "Inter", ui-sans-serif, system-ui, sans-serif;
@@ -34,6 +41,7 @@
   --color-fg: var(--fg);
   --color-fg-muted: var(--fg-muted);
   --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
   --color-link: var(--link);
   --color-border-strong: var(--border-strong);
   --color-border-subtle: var(--border-subtle);
@@ -57,6 +65,7 @@
   --fg: var(--color-onyx);
   --fg-muted: var(--color-stone);
   --accent: var(--color-champagne);
+  --on-accent: var(--color-onyx);
   --link: var(--color-champagne-deep);
   --border-strong: var(--color-taupe);
   --border-subtle: var(--color-mist);
@@ -79,6 +88,7 @@
   --fg: var(--color-ivory);
   --fg-muted: var(--color-taupe);
   --accent: var(--color-champagne);
+  --on-accent: var(--color-onyx);
   --link: var(--color-champagne);
   --border-strong: var(--color-taupe);
   --border-subtle: var(--color-stone);
@@ -89,6 +99,52 @@
   --on-primary-hover: var(--color-onyx);
   --sale: var(--color-bordeaux);
   --on-sale: var(--color-ivory);
+  --success: var(--color-success-light);
+  --error: var(--color-error-light);
+}
+
+[data-theme="street"] {
+  color-scheme: light;
+  --surface: var(--color-pearl);
+  --surface-raised: var(--color-ash);
+  --field: var(--color-pearl);
+  --fg: var(--color-onyx);
+  --fg-muted: var(--color-graphite);
+  --accent: var(--color-blaze);
+  --on-accent: var(--color-onyx);
+  --link: var(--color-blaze-deep);
+  --border-strong: var(--color-steel);
+  --border-subtle: var(--color-concrete);
+  --focus: var(--color-blaze-deep);
+  --primary: var(--color-onyx);
+  --on-primary: var(--color-pearl);
+  --primary-hover: var(--color-blaze-deep);
+  --on-primary-hover: var(--color-pearl);
+  --sale: var(--color-blaze-deep);
+  --on-sale: var(--color-pearl);
+  --success: var(--color-success);
+  --error: var(--color-error);
+}
+
+[data-theme="ink"] {
+  color-scheme: dark;
+  --surface: var(--color-onyx);
+  --surface-raised: var(--color-onyx);
+  --field: var(--color-onyx);
+  --fg: var(--color-pearl);
+  --fg-muted: var(--color-smoke);
+  --accent: var(--color-blaze);
+  --on-accent: var(--color-onyx);
+  --link: var(--color-blaze);
+  --border-strong: var(--color-smoke);
+  --border-subtle: var(--color-graphite);
+  --focus: var(--color-blaze);
+  --primary: var(--color-blaze);
+  --on-primary: var(--color-onyx);
+  --primary-hover: var(--color-pearl);
+  --on-primary-hover: var(--color-onyx);
+  --sale: var(--color-blaze);
+  --on-sale: var(--color-onyx);
   --success: var(--color-success-light);
   --error: var(--color-error-light);
 }

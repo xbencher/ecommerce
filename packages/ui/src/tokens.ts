@@ -24,6 +24,16 @@ export const palette = {
   // Status tints for the Noir theme: the brand success/error fail AA on onyx (2.6:1 / 2.2:1).
   "success-light": "#7FB98D",
   "error-light": "#D98C8C",
+  // Storefront (street / ink themes). Blaze is the brand orange: large shapes and bands only,
+  // always with onyx text on it (3.7:1 on white is too low for small text). Blaze-deep is the
+  // same hue dark enough for links and small text on white (5.4:1).
+  blaze: "#F04A12",
+  "blaze-deep": "#C2380A",
+  ash: "#F4F4F4",
+  graphite: "#5C5C5C",
+  steel: "#767676",
+  smoke: "#9A9A9A",
+  concrete: "#D9D9D9",
 } as const satisfies Record<string, HexColor>;
 
 export type PaletteName = keyof typeof palette;
@@ -35,6 +45,7 @@ export const semanticRoles = [
   "fg",
   "fg-muted",
   "accent",
+  "on-accent",
   "link",
   "border-strong",
   "border-subtle",
@@ -51,11 +62,23 @@ export const semanticRoles = [
 
 export type SemanticRole = (typeof semanticRoles)[number];
 
-export const themeNames = ["ivory", "noir"] as const;
+/**
+ * Ivory and Noir are the admin's quiet themes. Street (white, black, orange) is the storefront's
+ * page theme and Ink its black bands; the storefront sets `data-theme` on its root.
+ */
+export const themeNames = ["ivory", "noir", "street", "ink"] as const;
 export type ThemeName = (typeof themeNames)[number];
 
-/** Ivory is the default (applied on :root); Noir applies to any `[data-theme="noir"]` subtree. */
+/** Ivory is the default (applied on :root); every theme also applies to a `[data-theme]` subtree. */
 export const defaultTheme: ThemeName = "ivory";
+
+/** For `color-scheme`, so form controls and scrollbars match. */
+export const themeSchemes = {
+  ivory: "light",
+  noir: "dark",
+  street: "light",
+  ink: "dark",
+} satisfies Record<ThemeName, "light" | "dark">;
 
 export const themes = {
   ivory: {
@@ -65,6 +88,7 @@ export const themes = {
     fg: "onyx",
     "fg-muted": "stone",
     accent: "champagne",
+    "on-accent": "onyx",
     link: "champagne-deep",
     "border-strong": "taupe",
     "border-subtle": "mist",
@@ -85,6 +109,7 @@ export const themes = {
     fg: "ivory",
     "fg-muted": "taupe",
     accent: "champagne",
+    "on-accent": "onyx",
     link: "champagne",
     "border-strong": "taupe",
     "border-subtle": "stone",
@@ -95,6 +120,48 @@ export const themes = {
     "on-primary-hover": "onyx",
     sale: "bordeaux",
     "on-sale": "ivory",
+    success: "success-light",
+    error: "error-light",
+  },
+  street: {
+    surface: "pearl",
+    "surface-raised": "ash",
+    field: "pearl",
+    fg: "onyx",
+    "fg-muted": "graphite",
+    accent: "blaze",
+    "on-accent": "onyx",
+    link: "blaze-deep",
+    "border-strong": "steel",
+    "border-subtle": "concrete",
+    focus: "blaze-deep",
+    primary: "onyx",
+    "on-primary": "pearl",
+    "primary-hover": "blaze-deep",
+    "on-primary-hover": "pearl",
+    sale: "blaze-deep",
+    "on-sale": "pearl",
+    success: "success",
+    error: "error",
+  },
+  ink: {
+    surface: "onyx",
+    "surface-raised": "onyx",
+    field: "onyx",
+    fg: "pearl",
+    "fg-muted": "smoke",
+    accent: "blaze",
+    "on-accent": "onyx",
+    link: "blaze",
+    "border-strong": "smoke",
+    "border-subtle": "graphite",
+    focus: "blaze",
+    primary: "blaze",
+    "on-primary": "onyx",
+    "primary-hover": "pearl",
+    "on-primary-hover": "onyx",
+    sale: "blaze",
+    "on-sale": "onyx",
     success: "success-light",
     error: "error-light",
   },
@@ -113,8 +180,9 @@ export interface ContrastRequirement {
 
 /**
  * Every foreground/background pairing components are allowed to render, checked in every theme.
- * `accent` (champagne) and `border-subtle` are decorative only and deliberately absent:
- * they must never carry text or be the only boundary of a control.
+ * `accent` never carries text itself: it is a fill (bands, badges, shapes) with `on-accent`
+ * text on it. `border-subtle` is decorative only and must never be the only boundary of a
+ * control.
  */
 export const contrastRequirements: readonly ContrastRequirement[] = [
   ...(["surface", "surface-raised", "field"] as const).flatMap((bg): ContrastRequirement[] => [
@@ -129,6 +197,7 @@ export const contrastRequirements: readonly ContrastRequirement[] = [
   { fg: "on-primary", bg: "primary", min: AA_TEXT, use: "primary button" },
   { fg: "on-primary-hover", bg: "primary-hover", min: AA_TEXT, use: "primary button hover" },
   { fg: "on-sale", bg: "sale", min: AA_TEXT, use: "sale badge" },
+  { fg: "on-accent", bg: "accent", min: AA_TEXT, use: "text on accent bands and badges" },
 ];
 
 export const typography = {
