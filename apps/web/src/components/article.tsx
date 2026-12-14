@@ -16,7 +16,7 @@ export function Article({
   readonly dated: boolean;
 }): ReactNode {
   return (
-    <main id="main" className="mx-auto flex max-w-3xl flex-col gap-10 px-6 py-10 sm:py-14">
+    <main id="main" className="mx-auto flex max-w-3xl flex-col gap-10 px-6 pt-6 pb-10 sm:pb-14">
       <Breadcrumbs crumbs={crumbs} />
       <article className="flex flex-col gap-8">
         <header className="flex flex-col gap-4">

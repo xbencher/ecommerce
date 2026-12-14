@@ -108,7 +108,7 @@ function ToastItem({
     <li
       ref={itemRef}
       className={cx(
-        "pointer-events-auto flex w-full items-start gap-4 border-l-2 bg-surface-raised p-4 shadow-lg shadow-onyx/10 motion-safe:animate-[ui-toast-in_var(--duration-base)_var(--ease-luxe)]",
+        "pointer-events-auto flex w-full items-start gap-4 border-l-2 bg-surface-raised p-4 shadow-lg shadow-black/10 motion-safe:animate-[ui-toast-in_var(--duration-base)_var(--ease-standard)]",
         toneClasses[toast.tone],
       )}
     >

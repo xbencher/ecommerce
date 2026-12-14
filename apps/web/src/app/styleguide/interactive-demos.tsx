@@ -3,7 +3,6 @@
 import { Button, SwatchGroup, type ThemeName } from "@repo/ui";
 import { Dialog, Drawer } from "@repo/ui/modal";
 import { useToast } from "@repo/ui/toast";
-import { palette } from "@repo/ui/tokens";
 import { useState, type ReactNode } from "react";
 
 /**
@@ -66,9 +65,9 @@ export function InteractiveDemos({ theme }: { readonly theme: ThemeName }): Reac
         value={colour}
         onValueChange={setColour}
         options={[
-          { kind: "color", value: "onyx", label: "Onyx", hex: palette.onyx },
-          { kind: "color", value: "bordeaux", label: "Bordeaux", hex: palette.bordeaux },
-          { kind: "color", value: "champagne", label: "Champagne", hex: palette.champagne },
+          { kind: "color", value: "onyx", label: "Onyx", hex: "#0B0B0C" },
+          { kind: "color", value: "bordeaux", label: "Bordeaux", hex: "#5A1E2B" },
+          { kind: "color", value: "champagne", label: "Champagne", hex: "#C6A15B" },
         ]}
       />
 

@@ -12,17 +12,28 @@ export interface ProductCardImage {
   readonly height: number;
 }
 
+export interface ProductCardOption {
+  readonly name: string;
+  /** "color" axes render as swatch dots; anything else as a short list of labels. */
+  readonly kind: string;
+  readonly values: readonly { readonly label: string; readonly hexColor: string | null }[];
+}
+
 export interface ProductCardProps {
   /** A typed route, or a URL object for paths that come from data (catalog slugs). */
   readonly href: ComponentProps<typeof Link>["href"];
   readonly name: string;
-  /** Small caps line above the name, e.g. the category or collection. */
+  /** Small line above the name, e.g. the material or collection. */
   readonly eyebrow?: string;
   readonly price: Money;
   /** Original price when on sale; must be higher than `price` to render. */
   readonly compareAtPrice?: Money;
   /** Null until the product has photography: a quiet placeholder keeps the grid aligned. */
   readonly image: ProductCardImage | null;
+  /** A second photo that fades in on hover (decorative: the cover carries the alt text). */
+  readonly hoverImage?: ProductCardImage | null;
+  /** Variant axes: colours as dots, sizes as a list. */
+  readonly options?: readonly ProductCardOption[];
   /** The price is the lowest of several ("From ₹…"). */
   readonly priceFrom?: boolean;
   readonly customizable?: boolean;
@@ -33,6 +44,46 @@ export interface ProductCardProps {
 }
 
 const DEFAULT_SIZES = "(min-width: 1280px) 25vw, (min-width: 768px) 33vw, 50vw";
+const MAX_SWATCHES = 5;
+
+function OptionSummary({ options }: { readonly options: readonly ProductCardOption[] }): ReactNode {
+  const colours = options.find((option) => option.kind === "color");
+  const others = options.filter((option) => option !== colours);
+  if (colours === undefined && others.length === 0) return null;
+  const shown = colours?.values.slice(0, MAX_SWATCHES) ?? [];
+  const more = (colours?.values.length ?? 0) - shown.length;
+  return (
+    <div className="mt-1 flex min-w-0 items-center gap-3">
+      {colours === undefined ? null : (
+        <p className="flex shrink-0 items-center gap-1.5">
+          <span className="sr-only">
+            {colours.name}: {colours.values.map((value) => value.label).join(", ")}
+          </span>
+          {shown.map((value) => (
+            <span
+              key={value.label}
+              aria-hidden="true"
+              title={value.label}
+              className="size-3 rounded-full border border-fg-muted/70"
+              style={value.hexColor === null ? undefined : { backgroundColor: value.hexColor }}
+            />
+          ))}
+          {more > 0 ? (
+            <span aria-hidden="true" className="text-xs text-fg-muted">
+              +{more}
+            </span>
+          ) : null}
+        </p>
+      )}
+      {others.map((option) => (
+        <p key={option.name} className="min-w-0 truncate text-xs text-fg-muted">
+          <span className="sr-only">{option.name}: </span>
+          {option.values.map((value) => value.label).join(" · ")}
+        </p>
+      ))}
+    </div>
+  );
+}
 
 export function ProductCard({
   href,
@@ -41,6 +92,8 @@ export function ProductCard({
   price,
   compareAtPrice,
   image,
+  hoverImage = null,
+  options = [],
   priceFrom = false,
   customizable = false,
   priority = false,
@@ -51,9 +104,9 @@ export function ProductCard({
 
   return (
     <article className="group relative flex flex-col gap-4">
-      <div className="relative overflow-hidden bg-surface-raised">
+      <div className="relative overflow-hidden rounded-2xl bg-surface-raised">
         {image === null ? (
-          <div aria-hidden="true" className="aspect-[4/5] w-full bg-surface-raised" />
+          <div aria-hidden="true" className="aspect-[3/4] w-full bg-surface-raised" />
         ) : (
           <Image
             src={image.src}
@@ -63,7 +116,19 @@ export function ProductCard({
             sizes={sizes}
             preload={priority}
             fetchPriority={priority ? "high" : "auto"}
-            className="aspect-[4/5] w-full object-cover transition-transform duration-slow ease-luxe group-hover:scale-[1.03]"
+            className="aspect-[3/4] w-full object-cover transition-transform duration-slow ease-standard motion-safe:group-hover:scale-105"
+          />
+        )}
+        {image === null || hoverImage === null ? null : (
+          <Image
+            src={hoverImage.src}
+            alt=""
+            aria-hidden="true"
+            width={hoverImage.width}
+            height={hoverImage.height}
+            sizes={sizes}
+            loading="lazy"
+            className="absolute inset-0 h-full w-full object-cover opacity-0 transition-[opacity,scale] duration-500 ease-standard group-hover:opacity-100 motion-safe:group-hover:scale-105"
           />
         )}
         {onSale || customizable ? (
@@ -76,19 +141,31 @@ export function ProductCard({
             ) : null}
           </div>
         ) : null}
+        {/* Hover cue only: the whole card is already one link, so this is not a second stop. */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-3 bottom-3 flex min-h-11 items-center justify-center rounded-full bg-surface/95 text-sm font-medium text-fg shadow-sm backdrop-blur-sm transition-[opacity,transform,background-color,color] duration-base ease-decelerate md:translate-y-2 md:opacity-0 md:group-focus-within:translate-y-0 md:group-focus-within:opacity-100 md:group-hover:translate-y-0 md:group-hover:opacity-100 group-hover:bg-primary group-hover:text-on-primary"
+        >
+          View product
+        </span>
       </div>
-      <div className="flex flex-col gap-1">
-        {eyebrow === undefined ? null : <p className="label-caps text-fg-muted">{eyebrow}</p>}
-        <h3 className="text-xl">
-          {/* The stretched link makes the whole card clickable with a single tab stop. */}
-          <Link
-            href={href}
-            className="text-fg no-underline after:absolute after:inset-0 hover:underline"
-          >
-            {name}
-          </Link>
-        </h3>
-        <p className="flex items-baseline gap-2 text-sm">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
+        <div className="flex min-w-0 flex-col gap-1">
+          {eyebrow === undefined ? null : (
+            <p className="truncate text-xs text-fg-muted">{eyebrow}</p>
+          )}
+          <h3 className="line-clamp-2 font-sans text-sm font-medium tracking-normal">
+            {/* The stretched link makes the whole card clickable with a single tab stop. */}
+            <Link
+              href={href}
+              className="text-fg no-underline transition-colors duration-fast ease-standard after:absolute after:inset-0 hover:text-link"
+            >
+              {name}
+            </Link>
+          </h3>
+          <OptionSummary options={options} />
+        </div>
+        <p className="flex shrink-0 flex-col items-end text-sm tabular-nums">
           {onSale ? (
             <>
               <span className="sr-only">Sale price</span>
@@ -97,7 +174,7 @@ export function ProductCard({
                 {formatMoney(price)}
               </span>
               <span className="sr-only">Original price</span>
-              <s className="text-fg-muted">{formatMoney(compareAtPrice)}</s>
+              <s className="text-xs text-fg-muted">{formatMoney(compareAtPrice)}</s>
             </>
           ) : (
             <span className="text-fg">

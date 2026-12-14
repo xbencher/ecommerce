@@ -105,22 +105,45 @@ class _Builder:
             )
         )
 
-    def attributes(self) -> None:
-        for spec in ATTRIBUTES:
-            attribute = Attribute(
-                id=uuid7(),
-                code=spec.code,
-                name=spec.name,
-                kind=spec.kind,
-                is_variant_axis=spec.is_variant_axis,
-                is_filterable=spec.is_filterable,
+    async def load_existing(self, session: AsyncSession) -> set[str]:
+        """Remembers what an earlier run inserted, so a re-run only adds what is missing.
+        Returns the slugs of the categories already there."""
+        for attribute_id, code in await session.execute(select(Attribute.id, Attribute.code)):
+            self.attribute_ids[code] = attribute_id
+        values = await session.execute(
+            select(AttributeValue.id, Attribute.code, AttributeValue.code).join(
+                Attribute, Attribute.id == AttributeValue.attribute_id
             )
-            self.add(attribute)
-            self.attribute_ids[spec.code] = attribute.id
+        )
+        for value_id, attribute_code, value_code in values:
+            self.value_ids[attribute_code, value_code] = value_id
+        for material_id, code in await session.execute(select(RawMaterial.id, RawMaterial.code)):
+            self.raw_material_ids[code] = material_id
+        return set(await session.scalars(select(Category.slug)))
+
+    def attributes(self) -> int:
+        """Adds missing attributes and values; returns how many attributes were new."""
+        added = 0
+        for spec in ATTRIBUTES:
+            attribute_id = self.attribute_ids.get(spec.code)
+            if attribute_id is None:
+                attribute = Attribute(
+                    id=uuid7(),
+                    code=spec.code,
+                    name=spec.name,
+                    kind=spec.kind,
+                    is_variant_axis=spec.is_variant_axis,
+                    is_filterable=spec.is_filterable,
+                )
+                self.add(attribute)
+                attribute_id = self.attribute_ids[spec.code] = attribute.id
+                added += 1
             for position, (code, label, hex_color) in enumerate(spec.values):
+                if (spec.code, code) in self.value_ids:
+                    continue
                 value = AttributeValue(
                     id=uuid7(),
-                    attribute_id=attribute.id,
+                    attribute_id=attribute_id,
                     code=code,
                     label=label,
                     hex_color=hex_color,
@@ -128,9 +151,14 @@ class _Builder:
                 )
                 self.add(value)
                 self.value_ids[spec.code, code] = value.id
+        return added
 
-    def raw_materials(self) -> None:
+    def raw_materials(self) -> int:
+        """Adds missing raw materials with opening stock; returns how many were new."""
+        added = 0
         for spec in RAW_MATERIALS:
+            if spec.code in self.raw_material_ids:
+                continue
             material = RawMaterial(id=uuid7(), code=spec.code, name=spec.name, unit=spec.unit)
             self.add(material)
             self.raw_material_ids[spec.code] = material.id
@@ -141,6 +169,8 @@ class _Builder:
                 low_stock_threshold=spec.low_stock_threshold,
             )
             self.receive_stock(item, spec.on_hand, "Opening stock (seed)")
+            added += 1
+        return added
 
     def category(self, position: int, spec: CategorySeed) -> None:
         category = Category(
@@ -398,17 +428,24 @@ class _Options:
 
 
 async def seed_catalog(session: AsyncSession) -> SeedSummary:
-    """Inserts the demo catalog in the caller's transaction. Skips if it is already there."""
-    first_slug = CATEGORIES[0].slug
-    existing = await session.scalar(select(Category.id).where(Category.slug == first_slug))
-    if existing is not None:
-        return SeedSummary(skipped=True, notes=(f"category '{first_slug}' already exists",))
+    """Inserts whatever part of the demo catalog is missing, in the caller's transaction.
 
+    Categories that already exist are left exactly as they are (admin edits survive), so a
+    re-run on a seeded database only adds categories, attributes or values introduced since.
+    """
     builder = _Builder()
-    builder.attributes()
-    builder.raw_materials()
-    for position, category in enumerate(CATEGORIES):
+    existing = await builder.load_existing(session)
+    attributes = builder.attributes()
+    raw_materials = builder.raw_materials()
+    added = [
+        (position, category)
+        for position, category in enumerate(CATEGORIES)
+        if category.slug not in existing
+    ]
+    for position, category in added:
         builder.category(position, category)
+    if not builder.rows:
+        return SeedSummary(skipped=True, notes=("the demo catalog is already complete",))
     # Insert table by table in foreign-key order: most links here are plain FKs without ORM
     # relationships, so the unit of work cannot infer the order on its own.
     for table in Base.metadata.sorted_tables:
@@ -417,11 +454,11 @@ async def seed_catalog(session: AsyncSession) -> SeedSummary:
             session.add_all(rows)
             await session.flush()
     return SeedSummary(
-        categories=len(CATEGORIES),
-        attributes=len(ATTRIBUTES),
-        products=sum(len(c.products) for c in CATEGORIES),
+        categories=len(added),
+        attributes=attributes,
+        products=sum(len(category.products) for _, category in added),
         variants=builder.variant_count,
         templates=builder.template_count,
-        raw_materials=len(RAW_MATERIALS),
+        raw_materials=raw_materials,
         notes=("product media and mockup images are added with the media pipeline (CP-4)",),
     )

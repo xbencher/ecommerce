@@ -83,7 +83,7 @@ async function CheckoutContent(): Promise<ReactNode> {
 
 export default function CheckoutPage(): ReactNode {
   return (
-    <main id="main" className="mx-auto flex max-w-6xl flex-col gap-10 px-6 py-10 sm:py-14">
+    <main id="main" className="mx-auto flex max-w-6xl flex-col gap-10 px-6 pt-6 pb-10 sm:pb-14">
       <h1 className="text-4xl sm:text-5xl">Checkout</h1>
       <StreamedRegion label="Loading checkout">
         <CheckoutContent />

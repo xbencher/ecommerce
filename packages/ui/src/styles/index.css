@@ -10,19 +10,141 @@
 
 @custom-variant noir (&:where([data-theme="noir"], [data-theme="noir"] *));
 
+/* Small labels, eyebrows and navigation: sentence case, medium weight. */
 @utility label-caps {
   font-family: var(--font-sans);
-  font-size: 0.75rem;
-  line-height: 1rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
   font-weight: 500;
   letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
 }
 
 @keyframes ui-toast-in {
   from {
     opacity: 0;
     transform: translateY(0.5rem);
+  }
+}
+
+/* Menus and popovers: a short fade with a 4px drop. */
+@keyframes ui-fade-in-slide-from-top {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+/* Headline words rise out of their clipped line. */
+@keyframes ui-clip-rise {
+  from {
+    opacity: 0.2;
+    transform: translate3d(0, 110%, 0);
+  }
+}
+
+/* Safety net: if the reveal script never runs, hidden content still appears. */
+@keyframes ui-reveal-fallback {
+  to {
+    opacity: 1;
+    transform: none;
+    clip-path: inset(0);
+  }
+}
+
+/* Collection intro: letters rise, photo panels wipe open while the image settles. */
+@keyframes ui-char-rise {
+  from {
+    transform: translate3d(0, 105%, 0) rotate(8deg);
+  }
+}
+
+@keyframes ui-panel-open {
+  from {
+    clip-path: inset(100% 0 0 0 round 1.5rem);
+  }
+
+  to {
+    clip-path: inset(0 0 0 0 round 1.5rem);
+  }
+}
+
+@keyframes ui-settle {
+  from {
+    transform: scale(1.35);
+  }
+}
+
+/* A product pops in: up from below, overshoots, wobbles once and settles. */
+@keyframes ui-pop {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 18%, 0) scale(0.55) rotate(-10deg);
+  }
+
+  45% {
+    opacity: 1;
+  }
+
+  60% {
+    transform: translate3d(0, -4%, 0) scale(1.08) rotate(3deg);
+  }
+
+  80% {
+    transform: translate3d(0, 1%, 0) scale(0.97) rotate(-1deg);
+  }
+
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* After popping in, the piece hangs in the air. */
+@keyframes ui-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+
+  50% {
+    transform: translate3d(0, -12px, 0) rotate(-1.2deg);
+  }
+}
+
+@keyframes ui-marquee {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes ui-scroll-cue {
+  0% {
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+
+  50% {
+    transform: scaleY(1);
+    transform-origin: top;
+  }
+
+  51% {
+    transform-origin: bottom;
+  }
+
+  100% {
+    transform: scaleY(0);
+    transform-origin: bottom;
+  }
+}
+
+@keyframes ui-drift {
+  from {
+    translate: 0 var(--drift, 10%);
+  }
+
+  to {
+    translate: 0 calc(var(--drift, 10%) * -1);
   }
 }
 
@@ -46,8 +168,9 @@
   h3,
   h4 {
     font-family: var(--font-display);
-    font-weight: 500;
-    letter-spacing: -0.01em;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
     text-wrap: balance;
   }
 
@@ -63,8 +186,8 @@
   }
 
   ::selection {
-    background-color: var(--color-champagne);
-    color: var(--color-onyx);
+    background-color: var(--color-pink);
+    color: var(--color-black);
   }
 
   /* Open modal dialogs lock page scroll without JavaScript. */
@@ -79,6 +202,7 @@
     ::backdrop {
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
+      animation-delay: 0s !important;
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }
@@ -96,8 +220,8 @@
     color: var(--fg);
     opacity: 0;
     transition:
-      opacity var(--duration-base) var(--ease-luxe),
-      transform var(--duration-slow) var(--ease-luxe),
+      opacity var(--duration-base) var(--ease-standard),
+      transform var(--duration-slow) var(--ease-standard),
       overlay var(--duration-base) allow-discrete,
       display var(--duration-base) allow-discrete;
   }
@@ -108,10 +232,10 @@
   }
 
   .ui-modal::backdrop {
-    background-color: color-mix(in srgb, var(--color-onyx) 55%, transparent);
+    background-color: color-mix(in srgb, var(--color-black) 55%, transparent);
     opacity: 0;
     transition:
-      opacity var(--duration-base) var(--ease-luxe),
+      opacity var(--duration-base) var(--ease-standard),
       overlay var(--duration-base) allow-discrete,
       display var(--duration-base) allow-discrete;
   }
@@ -123,6 +247,7 @@
   .ui-modal[data-placement="center"] {
     width: min(36rem, calc(100vw - 2rem));
     margin: auto;
+    border-radius: 1rem;
     transform: translateY(0.5rem);
   }
 
@@ -177,6 +302,257 @@
 
     .ui-modal[open]::backdrop {
       opacity: 0;
+    }
+  }
+
+  /* Dropdown panels (e.g. a <details> menu) drop in when opened. */
+  .ui-dropdown[open] > :not(summary) {
+    animation: ui-fade-in-slide-from-top var(--duration-base) var(--ease-decelerate);
+  }
+
+  /* Headline: each word is wrapped in .ui-line > .ui-word and rises on load. */
+  .ui-line {
+    display: inline-block;
+    overflow: clip;
+    overflow-clip-margin: 0.2em;
+    padding-bottom: 0.08em;
+    vertical-align: top;
+  }
+
+  .ui-word {
+    display: inline-block;
+    animation: ui-clip-rise var(--duration-reveal) var(--ease-reveal) both;
+    animation-delay: 100ms;
+  }
+
+  /* Stagger successive words of a headline. */
+  .ui-line:nth-child(2) > .ui-word {
+    animation-delay: 190ms;
+  }
+
+  .ui-line:nth-child(3) > .ui-word {
+    animation-delay: 280ms;
+  }
+
+  .ui-line:nth-child(4) > .ui-word {
+    animation-delay: 370ms;
+  }
+
+  .ui-line:nth-child(n + 5) > .ui-word {
+    animation-delay: 460ms;
+  }
+
+  .ui-fade-in {
+    animation: ui-fade-in-slide-from-top var(--duration-reveal) var(--ease-reveal) both;
+    animation-delay: var(--fade-delay, 0ms);
+  }
+
+  /*
+   * Collection intro.
+   *   .ui-chars > .ui-char: a display title whose letters rise one after another.
+   *   .ui-panel: a photo panel that wipes open from the bottom while its image settles.
+   *   .ui-drift: drifts against the scroll where scroll-driven animations exist.
+   *   .ui-marquee > .ui-marquee-track: an endless ribbon (two copies of its content).
+   */
+  .ui-chars {
+    display: inline-flex;
+    overflow: clip;
+    overflow-clip-margin: 0.1em;
+    padding-bottom: 0.06em;
+  }
+
+  .ui-char {
+    display: inline-block;
+    white-space: pre;
+    animation: ui-char-rise 900ms var(--ease-reveal) both;
+    animation-delay: calc(150ms + var(--char-delay, 0ms));
+  }
+
+  .ui-char:nth-child(2) {
+    --char-delay: 90ms;
+  }
+
+  .ui-char:nth-child(3) {
+    --char-delay: 135ms;
+  }
+
+  .ui-char:nth-child(4) {
+    --char-delay: 180ms;
+  }
+
+  .ui-char:nth-child(5) {
+    --char-delay: 225ms;
+  }
+
+  .ui-char:nth-child(6) {
+    --char-delay: 270ms;
+  }
+
+  .ui-char:nth-child(7) {
+    --char-delay: 315ms;
+  }
+
+  .ui-char:nth-child(8) {
+    --char-delay: 360ms;
+  }
+
+  .ui-char:nth-child(9) {
+    --char-delay: 405ms;
+  }
+
+  .ui-char:nth-child(10) {
+    --char-delay: 450ms;
+  }
+
+  .ui-char:nth-child(11) {
+    --char-delay: 495ms;
+  }
+
+  .ui-char:nth-child(12) {
+    --char-delay: 540ms;
+  }
+
+  .ui-char:nth-child(13) {
+    --char-delay: 585ms;
+  }
+
+  .ui-char:nth-child(14) {
+    --char-delay: 630ms;
+  }
+
+  .ui-char:nth-child(15) {
+    --char-delay: 675ms;
+  }
+
+  .ui-char:nth-child(16) {
+    --char-delay: 720ms;
+  }
+
+  .ui-char:nth-child(n + 17) {
+    --char-delay: 765ms;
+  }
+
+  /* Pops in, then floats; --panel-delay staggers the panels. */
+  .ui-panel {
+    overflow: clip;
+    border-radius: 1.5rem;
+    animation:
+      ui-pop 1100ms cubic-bezier(0.22, 1, 0.36, 1) backwards,
+      ui-float 6s ease-in-out infinite;
+    animation-delay: calc(500ms + var(--panel-delay, 0ms)), calc(1600ms + var(--panel-delay, 0ms));
+  }
+
+  /* The hero's product pile: pops in, then bobs gently until it is scattered. */
+  .ui-collage-idle {
+    animation:
+      ui-pop 1100ms var(--ease-reveal) backwards,
+      ui-float 6s ease-in-out infinite;
+    animation-delay: 300ms, 1400ms;
+  }
+
+  .ui-panel img {
+    animation: ui-settle 1600ms var(--ease-reveal) both;
+    animation-delay: calc(500ms + var(--panel-delay, 0ms));
+  }
+
+  /* A single product image that pops in on load (the product page's main photo). */
+  .ui-pop-in {
+    animation: ui-pop 1100ms cubic-bezier(0.22, 1, 0.36, 1) 150ms backwards;
+  }
+
+  .ui-panel:nth-child(2) {
+    --panel-delay: 160ms;
+  }
+
+  .ui-panel:nth-child(3) {
+    --panel-delay: 320ms;
+  }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .ui-drift {
+        animation: ui-drift linear both;
+        animation-timeline: view();
+      }
+    }
+  }
+
+  .ui-marquee {
+    overflow: clip;
+  }
+
+  .ui-marquee-track {
+    display: flex;
+    width: max-content;
+    animation: ui-marquee var(--marquee-duration, 30s) linear infinite;
+  }
+
+  .ui-marquee:hover .ui-marquee-track,
+  .ui-marquee:focus-within .ui-marquee-track,
+  .ui-marquee:has(.ui-marquee-pause:checked) .ui-marquee-track {
+    animation-play-state: paused;
+  }
+
+  .ui-scroll-cue {
+    animation: ui-scroll-cue 2.2s var(--ease-standard) infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ui-marquee-track,
+    .ui-collage-idle,
+    .ui-scroll-cue,
+    .ui-panel {
+      animation: none;
+    }
+  }
+
+  /*
+   * Scroll reveals. The reveal script marks <html data-reveal-ready> and sets data-revealed
+   * on each [data-reveal] element as it enters the viewport.
+   *   rise:  fades up from below.
+   *   media: an image opens out of a 25% clip while settling from 1.2x scale.
+   *   pop:   springs up from small, overshoots and settles (product cards).
+   */
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    [data-reveal="rise"] {
+      opacity: 0;
+      transform: translate3d(0, 4rem, 0);
+      transition:
+        opacity var(--duration-reveal) var(--ease-reveal),
+        transform var(--duration-reveal) var(--ease-reveal);
+    }
+
+    [data-reveal="pop"] {
+      opacity: 0;
+      transform: translate3d(0, 3rem, 0) scale(0.8) rotate(-4deg);
+      transition:
+        opacity 500ms var(--ease-decelerate),
+        transform 900ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    [data-reveal="media"] {
+      clip-path: inset(25%);
+      transition: clip-path var(--duration-reveal) var(--ease-reveal);
+    }
+
+    [data-reveal="media"] > * {
+      transform: scale(1.2);
+      transition: transform var(--duration-reveal) var(--ease-reveal);
+    }
+
+    [data-reveal][data-revealed] {
+      opacity: 1;
+      transform: none;
+      clip-path: inset(0);
+    }
+
+    [data-reveal="media"][data-revealed] > * {
+      transform: none;
+    }
+
+    html:not([data-reveal-ready]) [data-reveal],
+    html:not([data-reveal-ready]) [data-reveal="media"] > * {
+      animation: ui-reveal-fallback 0s 2.5s forwards;
     }
   }
 }

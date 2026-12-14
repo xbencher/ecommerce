@@ -962,6 +962,57 @@ async def _storefront(api: httpx2.AsyncClient, path: str, **params: str | list[s
     return body
 
 
+async def test_cards_carry_a_hover_photo_and_variant_options(
+    api: httpx2.AsyncClient, engine: AsyncEngine
+) -> None:
+    admin = await _admin(api, engine)
+    fx = await _fixture(admin)
+    plain, layered = [await _publishable(admin, fx) for _ in range(2)]
+    # The second also comes in ivory and has a second photo, shown when its card is hovered.
+    await admin.call(
+        "POST",
+        f"/products/{layered['id']}/variants",
+        201,
+        json={
+            "sku": f"CAR-{uuid.uuid4().hex[:8].upper()}",
+            "options": [{"attribute_id": fx.colour["id"], "value_id": fx.colour_value(1)}],
+        },
+    )
+    await admin.call(
+        "POST",
+        f"/products/{layered['id']}/media",
+        201,
+        params={"alt_text": "The scarf, worn"},
+        content=image_bytes(),
+        headers={**admin.headers, "Content-Type": "image/png"},
+    )
+    for product in (plain, layered):
+        await _publish(admin, await admin.json("GET", f"/products/{product['id']}"))
+
+    cards = {
+        c["id"]: c
+        for c in rows((await _storefront(api, f"/categories/{fx.category['slug']}"))["products"])
+    }
+    card = cards[layered["id"]]
+    hover = card["hover_image"]
+    assert isinstance(hover, dict)
+    assert hover["alt"] == "The scarf, worn"
+    # Each value once, however many variants share it, in the attribute's order.
+    assert card["options"] == [
+        {
+            "name": "Colour",
+            "kind": "color",
+            "values": [
+                {"label": "Noir", "hex_color": "#111111"},
+                {"label": "Ivory", "hex_color": "#F4EFE6"},
+            ],
+        }
+    ]
+    single = cards[plain["id"]]
+    assert single["hover_image"] is None
+    assert [v["label"] for v in rows(rows(single["options"])[0]["values"])] == ["Noir"]
+
+
 async def test_category_listing_filters_facets_and_sorting(
     api: httpx2.AsyncClient, engine: AsyncEngine
 ) -> None:

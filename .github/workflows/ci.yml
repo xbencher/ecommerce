@@ -40,7 +40,7 @@ jobs:
       - name: Production build (also validates build-time env)
         run: pnpm build
         env:
-          BRAND_NAME: "GenGCorners"
+          BRAND_NAME: "GenzCorners"
           SITE_URL: http://localhost:3000
           ADMIN_URL: http://localhost:3001
           API_INTERNAL_URL: http://localhost:8000

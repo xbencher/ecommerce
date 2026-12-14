@@ -10,11 +10,20 @@ from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engine
 from sqlalchemy.pool import NullPool
 
-from commerce_api.checkout.store import SHIPPING_ZONES_KEY
+from commerce_api.checkout.store import SHIPPING_KEY, SHIPPING_ZONES_KEY
 from commerce_api.db.migrate import alembic_config
 from commerce_api.db.models import Setting
 from commerce_api.seed.commerce import SETTINGS as STORE_SETTINGS
 from commerce_api.settings import Settings, get_settings
+
+# Tests price pieces well under the free-shipping threshold, so they pin their own rates
+# instead of following the demo store's (which a merchant may lower, e.g. to ₹499).
+TEST_SHIPPING = {
+    "flat_rate_minor": 25_000,
+    "free_over_minor": 1_000_000,
+    "transit_days_min": 2,
+    "transit_days_max": 6,
+}
 
 BASE_ENV: dict[str, str] = {
     "ENVIRONMENT": "test",
@@ -113,7 +122,8 @@ async def store_settings(engine: AsyncEngine) -> None:
     no shipping zones: a test that saves zones never changes another test's prices."""
     async with AsyncSession(engine) as session, session.begin():
         await session.execute(delete(Setting).where(Setting.key == SHIPPING_ZONES_KEY))
-        for key, value, description in STORE_SETTINGS:
+        for key, seeded, description in STORE_SETTINGS:
+            value = TEST_SHIPPING if key == SHIPPING_KEY else seeded
             await session.execute(
                 pg_insert(Setting)
                 .values(key=key, value=value, description=description)

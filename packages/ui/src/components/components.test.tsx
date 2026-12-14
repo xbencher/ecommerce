@@ -133,8 +133,50 @@ describe("ProductCard", () => {
   it("keeps its shape without an image and marks starting prices", () => {
     const html = renderToStaticMarkup(<ProductCard {...base} image={null} priceFrom />);
     expect(html).not.toContain("<img");
-    expect(html).toContain('aria-hidden="true" class="aspect-[4/5]');
+    expect(html).toContain('aria-hidden="true" class="aspect-[3/4]');
     expect(html).toContain("From ₹12,500");
+  });
+
+  it("fades in a decorative second photo and summarises colours and sizes", () => {
+    const html = renderToStaticMarkup(
+      <ProductCard
+        {...base}
+        hoverImage={{ src: "/p2.jpg", alt: "Worn", width: 800, height: 1000 }}
+        options={[
+          {
+            name: "Colour",
+            kind: "color",
+            values: ["Noir", "Ivory", "Bordeaux", "Camel", "Forest", "Navy"].map((label) => ({
+              label,
+              hexColor: "#000000",
+            })),
+          },
+          {
+            name: "Size",
+            kind: "select",
+            values: [
+              { label: "S", hexColor: null },
+              { label: "M", hexColor: null },
+            ],
+          },
+        ]}
+      />,
+    );
+    // The hover photo repeats the product: hidden from assistive tech, alt text left empty.
+    expect(html).toMatch(
+      /<img[^>]*alt=""[^>]*aria-hidden="true"|<img[^>]*aria-hidden="true"[^>]*alt=""/u,
+    );
+    expect(html).not.toContain('alt="Worn"');
+    expect(html).toContain("Colour: Noir, Ivory, Bordeaux, Camel, Forest, Navy");
+    expect(html.match(/title="/gu)).toHaveLength(5);
+    expect(html).toContain("+1");
+    expect(html).toContain("S · M");
+  });
+
+  it("has no hover photo or option row by default", () => {
+    const html = renderToStaticMarkup(<ProductCard {...base} />);
+    expect(html.match(/<img/gu)).toHaveLength(1);
+    expect(html).not.toContain(" · ");
   });
 });
 

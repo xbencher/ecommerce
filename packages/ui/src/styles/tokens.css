@@ -3,27 +3,27 @@
 /* Brand palette. Tailwind's default colours are removed so only brand tokens exist. */
 @theme {
   --color-*: initial;
-  --color-onyx: #0b0b0c;
-  --color-ivory: #f7f3ec;
-  --color-pearl: #ffffff;
-  --color-champagne: #c6a15b;
-  --color-champagne-deep: #7a5c24;
-  --color-bordeaux: #5a1e2b;
-  --color-taupe: #8c7b6b;
-  --color-stone: #5e554d;
-  --color-mist: #e8e2d9;
-  --color-success: #2f5d3a;
-  --color-error: #8b1e1e;
-  --color-success-light: #7fb98d;
-  --color-error-light: #d98c8c;
+  --color-black: #000000;
+  --color-white: #ffffff;
+  --color-charcoal: #141414;
+  --color-graphite: #262626;
+  --color-gray: #737373;
+  --color-silver: #a3a3a3;
+  --color-pink: #ff3ea5;
+  --color-pink-soft: #ff7ac2;
+  --color-green: #00b23b;
+  --color-red: #ff6b7d;
 
-  --font-display: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  --font-display: var(--font-inter), "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-inter), "Inter", ui-sans-serif, system-ui, sans-serif;
-  --tracking-label: 0.12em;
-  --ease-luxe: cubic-bezier(0.22, 1, 0.36, 1);
-  --duration-fast: 200ms;
+  --tracking-label: 0em;
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-decelerate: cubic-bezier(0, 0, 0.2, 1);
+  --ease-reveal: cubic-bezier(0.215, 0.61, 0.355, 1);
+  --duration-fast: 150ms;
   --duration-base: 300ms;
   --duration-slow: 400ms;
+  --duration-reveal: 1100ms;
 }
 
 /* Semantic roles resolve per theme at runtime, so utilities follow [data-theme] scopes. */
@@ -50,45 +50,45 @@
 
 :root,
 [data-theme="ivory"] {
-  color-scheme: light;
-  --surface: var(--color-ivory);
-  --surface-raised: var(--color-pearl);
-  --field: var(--color-pearl);
-  --fg: var(--color-onyx);
-  --fg-muted: var(--color-stone);
-  --accent: var(--color-champagne);
-  --link: var(--color-champagne-deep);
-  --border-strong: var(--color-taupe);
-  --border-subtle: var(--color-mist);
-  --focus: var(--color-champagne-deep);
-  --primary: var(--color-onyx);
-  --on-primary: var(--color-ivory);
-  --primary-hover: var(--color-bordeaux);
-  --on-primary-hover: var(--color-ivory);
-  --sale: var(--color-bordeaux);
-  --on-sale: var(--color-ivory);
-  --success: var(--color-success);
-  --error: var(--color-error);
+  color-scheme: dark;
+  --surface: var(--color-black);
+  --surface-raised: var(--color-charcoal);
+  --field: var(--color-charcoal);
+  --fg: var(--color-white);
+  --fg-muted: var(--color-silver);
+  --accent: var(--color-pink);
+  --link: var(--color-pink);
+  --border-strong: var(--color-gray);
+  --border-subtle: var(--color-graphite);
+  --focus: var(--color-pink);
+  --primary: var(--color-pink);
+  --on-primary: var(--color-black);
+  --primary-hover: var(--color-pink-soft);
+  --on-primary-hover: var(--color-black);
+  --sale: var(--color-pink);
+  --on-sale: var(--color-black);
+  --success: var(--color-green);
+  --error: var(--color-red);
 }
 
 [data-theme="noir"] {
   color-scheme: dark;
-  --surface: var(--color-onyx);
-  --surface-raised: var(--color-onyx);
-  --field: var(--color-onyx);
-  --fg: var(--color-ivory);
-  --fg-muted: var(--color-taupe);
-  --accent: var(--color-champagne);
-  --link: var(--color-champagne);
-  --border-strong: var(--color-taupe);
-  --border-subtle: var(--color-stone);
-  --focus: var(--color-champagne);
-  --primary: var(--color-champagne);
-  --on-primary: var(--color-onyx);
-  --primary-hover: var(--color-ivory);
-  --on-primary-hover: var(--color-onyx);
-  --sale: var(--color-bordeaux);
-  --on-sale: var(--color-ivory);
-  --success: var(--color-success-light);
-  --error: var(--color-error-light);
+  --surface: var(--color-black);
+  --surface-raised: var(--color-black);
+  --field: var(--color-black);
+  --fg: var(--color-white);
+  --fg-muted: var(--color-silver);
+  --accent: var(--color-pink);
+  --link: var(--color-pink);
+  --border-strong: var(--color-gray);
+  --border-subtle: var(--color-graphite);
+  --focus: var(--color-pink);
+  --primary: var(--color-pink);
+  --on-primary: var(--color-black);
+  --primary-hover: var(--color-pink-soft);
+  --on-primary-hover: var(--color-black);
+  --sale: var(--color-pink);
+  --on-sale: var(--color-black);
+  --success: var(--color-green);
+  --error: var(--color-red);
 }

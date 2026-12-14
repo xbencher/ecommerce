@@ -63,6 +63,7 @@ def _children_of(parent_id: uuid.UUID | None) -> ColumnElement[bool]:
 # with one of these slugs would be unreachable at /<slug>.
 RESERVED_SLUGS: Final = frozenset(
     {
+        "about",
         "account",
         "accept-invite",
         "admin",

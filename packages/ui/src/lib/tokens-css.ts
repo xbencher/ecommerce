@@ -3,6 +3,7 @@ import {
   motion,
   palette,
   semanticRoles,
+  themeColorSchemes,
   themeNames,
   themes,
   typography,
@@ -19,7 +20,7 @@ function themeBlock(theme: ThemeName): string {
     const paletteName: PaletteName = themes[theme][role];
     return `  --${role}: var(--color-${paletteName});`;
   });
-  const scheme = theme === "noir" ? "dark" : "light";
+  const scheme = themeColorSchemes[theme];
   return `${selector} {\n  color-scheme: ${scheme};\n${lines.join("\n")}\n}`;
 }
 
@@ -37,13 +38,16 @@ export function renderTokensCss(): string {
   --color-*: initial;
 ${paletteLines.join("\n")}
 
-  --font-display: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  --font-display: var(--font-inter), "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-inter), "Inter", ui-sans-serif, system-ui, sans-serif;
   --tracking-label: ${typography.labelTracking};
-  --ease-luxe: ${motion.easeOut};
+  --ease-standard: ${motion.easeStandard};
+  --ease-decelerate: ${motion.easeDecelerate};
+  --ease-reveal: ${motion.easeReveal};
   --duration-fast: ${String(motion.durationFastMs)}ms;
   --duration-base: ${String(motion.durationBaseMs)}ms;
   --duration-slow: ${String(motion.durationSlowMs)}ms;
+  --duration-reveal: ${String(motion.durationRevealMs)}ms;
 }
 
 /* Semantic roles resolve per theme at runtime, so utilities follow [data-theme] scopes. */

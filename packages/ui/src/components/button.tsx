@@ -11,17 +11,21 @@ export interface ButtonStyleOptions {
   readonly fullWidth?: boolean;
 }
 
+// A quick lift on hover and a press on click: enabled filled buttons only, skipped under
+// reduced motion.
+const lift =
+  "motion-safe:not-disabled:not-aria-disabled:hover:scale-105 motion-safe:not-disabled:not-aria-disabled:active:scale-[0.98]";
+
 const variantClasses: Record<ButtonVariant, string> = {
-  primary:
-    "border border-primary bg-primary text-on-primary hover:border-primary-hover hover:bg-primary-hover hover:text-on-primary-hover",
-  secondary: "border border-fg bg-transparent text-fg hover:bg-fg hover:text-surface",
+  primary: `${lift} border border-primary bg-primary text-on-primary hover:border-primary-hover hover:bg-primary-hover hover:text-on-primary-hover`,
+  secondary: `${lift} border border-fg bg-transparent text-fg hover:bg-fg hover:text-surface`,
   ghost: "border border-transparent bg-transparent text-fg underline-offset-4 hover:underline",
 };
 
 // Both sizes keep a ≥ 44px touch target.
 const sizeClasses: Record<ButtonSize, string> = {
-  md: "min-h-11 px-6",
-  lg: "min-h-13 px-10",
+  md: "min-h-11 px-6 text-sm",
+  lg: "min-h-13 px-8 text-base",
 };
 
 /** Button styling for elements that are not <button>, e.g. a Next.js <Link>. */
@@ -31,7 +35,9 @@ export function buttonClassName({
   fullWidth = false,
 }: ButtonStyleOptions = {}): string {
   return cx(
-    "label-caps inline-flex cursor-pointer items-center justify-center gap-2 no-underline transition-colors duration-base ease-luxe",
+    // Pill shape, sentence case.
+    "inline-flex cursor-pointer items-center justify-center gap-2 rounded-full font-medium no-underline",
+    "transition-[color,background-color,border-color,transform] duration-fast ease-standard",
     "disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50",
     variantClasses[variant],
     sizeClasses[size],

@@ -6,7 +6,7 @@ import { getContentSitemap } from "@/lib/content";
 import { absolute } from "@/lib/seo";
 import { urlSet, xmlResponse, type UrlEntry } from "@/lib/sitemap";
 
-const STATIC_PAGES = ["/", "/journal", "/faq", "/newsletter"];
+const STATIC_PAGES = ["/", "/about", "/journal", "/faq", "/newsletter"];
 const PRODUCTS = /^products-([1-9][0-9]{0,4})\.xml$/;
 
 function entries(

@@ -35,7 +35,7 @@ export default async function AccountPage(): Promise<ReactNode> {
   const recent = (await load("/account", api.GET("/account/orders"))).orders.slice(0, 3);
   const csrf = await csrfToken(authConfig);
   return (
-    <main id="main" className="mx-auto flex max-w-4xl flex-col gap-12 px-6 py-16">
+    <main id="main" className="mx-auto flex max-w-4xl flex-col gap-12 px-6 pt-6 pb-16">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-col gap-2">
           <p className="label-caps text-fg-muted">Your account</p>

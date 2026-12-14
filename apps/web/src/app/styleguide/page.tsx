@@ -33,14 +33,14 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-const themeLabel: Record<ThemeName, string> = { ivory: "Ivory", noir: "Noir" };
+const themeLabel: Record<ThemeName, string> = { ivory: "Black", noir: "Flat black" };
 
 const colourSwatches: readonly SwatchOption[] = [
-  { kind: "color", value: "onyx", label: "Onyx", hex: palette.onyx },
-  { kind: "color", value: "ivory", label: "Ivory", hex: palette.ivory },
-  { kind: "color", value: "bordeaux", label: "Bordeaux", hex: palette.bordeaux },
-  { kind: "color", value: "champagne", label: "Champagne", hex: palette.champagne },
-  { kind: "color", value: "taupe", label: "Taupe", hex: palette.taupe, disabled: true },
+  { kind: "color", value: "onyx", label: "Onyx", hex: "#0B0B0C" },
+  { kind: "color", value: "ivory", label: "Ivory", hex: "#F7F3EC" },
+  { kind: "color", value: "bordeaux", label: "Bordeaux", hex: "#5A1E2B" },
+  { kind: "color", value: "champagne", label: "Champagne", hex: "#C6A15B" },
+  { kind: "color", value: "taupe", label: "Taupe", hex: "#8C7B6B", disabled: true },
 ];
 
 const textureSwatches: readonly SwatchOption[] = [
@@ -165,7 +165,10 @@ export default function StyleguidePage(): ReactNode {
   const paletteNames = Object.keys(palette).filter((name): name is PaletteName => name in palette);
 
   return (
-    <main id="main" className="mx-auto flex max-w-7xl flex-col gap-16 px-4 py-16 sm:px-8 lg:py-24">
+    <main
+      id="main"
+      className="mx-auto flex max-w-7xl flex-col gap-16 px-4 pt-6 pb-16 sm:px-8 lg:pb-24"
+    >
       <header className="flex flex-col gap-4">
         <p className="label-caps text-fg-muted">Design system</p>
         <h1 className="text-5xl sm:text-6xl">Styleguide</h1>

@@ -48,8 +48,8 @@ from tests.support import FakeRazorpay, MemoryStorage, Running, customer_headers
 
 pytestmark = pytest.mark.usefixtures("store_settings")
 
-# The seeded store (tests/conftest.py → seed/commerce.py): Maharashtra, ₹250 shipping, free
-# from ₹10,000, gift wrap ₹350 a piece, 30 minutes to pay.
+# The test store (tests/conftest.py, from seed/commerce.py): Maharashtra, ₹250 shipping, free
+# from ₹10,000 (pinned in TEST_SHIPPING), gift wrap ₹350 a piece, 30 minutes to pay.
 SHIPPING = 25_000
 FREE_OVER = 1_000_000
 GIFT_WRAP = 35_000

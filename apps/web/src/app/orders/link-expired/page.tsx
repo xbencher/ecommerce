@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function LinkExpiredPage(): ReactNode {
   return (
-    <main id="main" className="mx-auto flex max-w-xl flex-col gap-6 px-6 py-16">
+    <main id="main" className="mx-auto flex max-w-xl flex-col gap-6 px-6 pt-6 pb-16">
       <h1 className="text-4xl">This link has expired</h1>
       <p className="text-fg-muted">
         Order links in our emails work for 30 days. If you placed the order while signed in, sign in

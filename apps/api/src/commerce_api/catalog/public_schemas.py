@@ -35,6 +35,19 @@ class PublicImage(_Public):
     variant_id: uuid.UUID | None
 
 
+class CardOptionValue(_Public):
+    label: str
+    hex_color: str | None
+
+
+class CardOption(_Public):
+    """A variant axis (colour, size) and the values its available variants come in."""
+
+    name: str
+    kind: str
+    values: list[CardOptionValue]
+
+
 class ProductCard(_Public):
     id: uuid.UUID
     category_id: uuid.UUID
@@ -49,6 +62,10 @@ class ProductCard(_Public):
     compare_at_price_minor: int | None
     is_customizable: bool
     image: PublicImage | None
+    # The next photo after the cover, shown on hover; None when there is only one.
+    hover_image: PublicImage | None
+    # Colour axes first, then the rest; values in their admin order.
+    options: list[CardOption]
 
 
 class FacetValue(_Public):

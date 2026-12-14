@@ -63,7 +63,7 @@ async function Topics(): Promise<ReactNode> {
 
 export default function FaqRoute(): ReactNode {
   return (
-    <main id="main" className="mx-auto flex max-w-3xl flex-col gap-12 px-6 py-10 sm:py-14">
+    <main id="main" className="mx-auto flex max-w-3xl flex-col gap-12 px-6 pt-6 pb-10 sm:pb-14">
       <header className="flex flex-col gap-4">
         <h1 className="text-4xl sm:text-5xl">Questions and answers</h1>
       </header>

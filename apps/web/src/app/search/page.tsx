@@ -88,7 +88,7 @@ function ResultsLoading(): ReactNode {
 
 export default function SearchPage(props: SearchProps): ReactNode {
   return (
-    <main id="main" className="mx-auto flex max-w-7xl flex-col gap-10 px-6 py-10 sm:py-14">
+    <main id="main" className="mx-auto flex max-w-7xl flex-col gap-10 px-6 pt-6 pb-10 sm:pb-14">
       <h1 className="text-4xl sm:text-5xl">Search</h1>
       <search>
         <form action="/search" method="get" className="flex max-w-xl items-end gap-3">

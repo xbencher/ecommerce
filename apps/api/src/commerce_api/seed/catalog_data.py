@@ -1,4 +1,4 @@
-"""Demo catalog for development and staging: the three launch categories, six products each.
+"""Demo catalog for development and staging: four categories, six products each.
 
 Prices are whole rupees here and converted to paise on insert. GST rates are illustrative only:
 confirm HSN codes and rates with a tax adviser; rates become admin-editable in CP-9.
@@ -118,6 +118,7 @@ ATTRIBUTES: tuple[AttributeSeed, ...] = (
             ("forest", "Forest", "#2F4A3A"),
             ("navy", "Navy", "#1F2A44"),
             ("blush", "Blush", "#D8B4A6"),
+            ("fuchsia", "Fuchsia", "#E0218A"),
         ),
     ),
     AttributeSeed(
@@ -149,6 +150,14 @@ ATTRIBUTES: tuple[AttributeSeed, ...] = (
         values=(("mini", "Mini", None), ("small", "Small", None), ("medium", "Medium", None)),
     ),
     AttributeSeed(
+        "tshirt_size",
+        "Size",
+        AttributeKind.SELECT,
+        is_variant_axis=True,
+        is_filterable=True,
+        values=(("s", "S", None), ("m", "M", None), ("l", "L", None), ("xl", "XL", None)),
+    ),
+    AttributeSeed(
         "material",
         "Material",
         AttributeKind.SELECT,
@@ -161,6 +170,7 @@ ATTRIBUTES: tuple[AttributeSeed, ...] = (
             ("merino-wool", "Merino wool", None),
             ("calf-leather", "Calf leather", None),
             ("suede", "Suede", None),
+            ("cotton-jersey", "Cotton jersey", None),
         ),
     ),
     AttributeSeed(
@@ -182,6 +192,12 @@ RAW_MATERIALS: tuple[RawMaterialSeed, ...] = (
     RawMaterialSeed("calf-leather", "Calf leather hide", MaterialUnit.SQUARE_METER, 60, 10),
     RawMaterialSeed("grained-calf", "Grained calf leather hide", MaterialUnit.SQUARE_METER, 20, 5),
     RawMaterialSeed("suede", "Suede hide", MaterialUnit.SQUARE_METER, 30, 8),
+    RawMaterialSeed(
+        "cotton-jersey", "Organic cotton jersey, 180 cm roll", MaterialUnit.METER, 300, 50
+    ),
+    RawMaterialSeed(
+        "heavy-jersey", "Heavyweight cotton jersey, 180 cm roll", MaterialUnit.METER, 120, 25
+    ),
 )
 
 FONTS: tuple[tuple[str, str, str], ...] = (
@@ -197,6 +213,10 @@ _SILK_CARE = (
 _CASHMERE_CARE = (
     "Hand wash cold with a wool detergent, or dry clean. Dry flat in shape. "
     "Rest for a day between wears; use a cashmere comb to lift any pilling."
+)
+_JERSEY_CARE = (
+    "Machine wash cold, inside out, with similar colours. Do not tumble dry; dry flat in the "
+    "shade. Iron on the reverse, never over the print or embroidery."
 )
 _LEATHER_CARE = (
     "Wipe with a soft dry cloth. Keep away from water, oils and perfume. Store stuffed, in "
@@ -551,6 +571,118 @@ CATEGORIES: tuple[CategorySeed, ...] = (
             ),
             monogram_zone="flap",
             monogram_price_inr=2_500,
+        ),
+    ),
+    CategorySeed(
+        slug="t-shirts",
+        name="T-shirts",
+        description="Organic cotton tees, cut, sewn and printed in small runs in our atelier.",
+        sku_prefix="TEE",
+        size_attribute="tshirt_size",
+        size_surcharge_inr={"s": 0, "m": 0, "l": 0, "xl": 200},
+        care_instructions=_JERSEY_CARE,
+        size_guide="Relaxed fit. S: chest 102 cm. M: 108 cm. L: 114 cm. XL: 120 cm.",
+        hsn_code="6109",
+        gst_rate_bps=500,
+        extra_attributes=("material",),
+        products=(
+            ProductSeed(
+                "essential-crew-tee",
+                "ECT",
+                "Essential Crew Tee",
+                "Organic cotton jersey",
+                "The everyday crew neck in soft 180 gsm organic cotton, garment washed for drape.",
+                1_800,
+                "cotton-jersey",
+                ("noir", "ivory", "fuchsia"),
+                ("s", "m", "l", "xl"),
+                customizable=True,
+                lead_time_days=4,
+            ),
+            ProductSeed(
+                "heavyweight-boxy-tee",
+                "HBT",
+                "Heavyweight Boxy Tee",
+                "240 gsm, dropped shoulder",
+                "A boxy cut in dense heavyweight jersey that holds its shape wash after wash.",
+                2_600,
+                "cotton-jersey",
+                ("noir", "camel", "forest"),
+                ("m", "l", "xl"),
+                customizable=True,
+                lead_time_days=5,
+            ),
+            ProductSeed(
+                "monogram-pocket-tee",
+                "MPT",
+                "Monogram Pocket Tee",
+                "Chest pocket, made for your initials",
+                "A patch pocket on the chest with room above it for an embroidered monogram.",
+                2_200,
+                "cotton-jersey",
+                ("ivory", "navy"),
+                ("s", "m", "l"),
+                customizable=True,
+                lead_time_days=6,
+            ),
+            ProductSeed(
+                "pink-signature-tee",
+                "PST",
+                "Pink Signature Tee",
+                "Organic cotton, tonal print",
+                "Our signature fuchsia tee with a tonal GenzCorners print across the chest.",
+                2_400,
+                "cotton-jersey",
+                ("fuchsia", "noir"),
+                ("s", "m", "l", "xl"),
+                customizable=False,
+                compare_at_inr=2_900,
+            ),
+            ProductSeed(
+                "striped-breton-tee",
+                "SBT",
+                "Striped Breton Tee",
+                "Yarn-dyed stripe",
+                "A yarn-dyed stripe in a slim cut, with a slightly longer body and back hem.",
+                2_100,
+                "cotton-jersey",
+                ("navy", "bordeaux"),
+                ("s", "m", "l"),
+                customizable=False,
+            ),
+            ProductSeed(
+                "oversized-graphic-tee",
+                "OGT",
+                "Oversized Graphic Tee",
+                "Screen-printed back graphic",
+                "An oversized tee with a hand-pulled screen print across the back.",
+                2_800,
+                "cotton-jersey",
+                ("noir", "blush"),
+                ("m", "l", "xl"),
+                customizable=True,
+                lead_time_days=6,
+            ),
+        ),
+        customization=CustomizationSeed(
+            zones=(
+                ZoneSeed("chest", "Chest", "front", 0.3, 0.25, 0.4, 0.3, ("print",), 280),
+                ZoneSeed(
+                    "left-chest", "Left chest", "front", 0.58, 0.22, 0.14, 0.1, ("embroidery",), 90
+                ),
+                ZoneSeed("back", "Back", "back", 0.25, 0.2, 0.5, 0.45, ("print",), 340),
+            ),
+            allow_custom_hex=True,
+            base_lead_days=4,
+            materials=(
+                MaterialChoice("cotton-jersey", "Organic cotton jersey", "cotton-jersey", 1),
+                MaterialChoice("heavy-jersey", "Heavyweight jersey", "heavy-jersey", 1, 600, 1),
+            ),
+            monogram_zone="left-chest",
+            monogram_price_inr=500,
+            message_zone="back",
+            image_zone="chest",
+            image_price_inr=800,
         ),
     ),
 )

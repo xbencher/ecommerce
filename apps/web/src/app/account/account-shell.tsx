@@ -17,7 +17,7 @@ export function AccountShell({
   return (
     <main
       id="main"
-      className={`mx-auto flex flex-col gap-10 px-6 py-16 ${wide ? "max-w-6xl" : "max-w-2xl"}`}
+      className={`mx-auto flex flex-col gap-10 px-6 pt-6 pb-16 ${wide ? "max-w-6xl" : "max-w-2xl"}`}
     >
       <header className="flex flex-col gap-2">
         <Link href="/account" className="label-caps text-fg-muted">

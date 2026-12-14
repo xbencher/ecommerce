@@ -20,12 +20,13 @@ export function ProductGrid({
   return (
     <ul
       aria-label={label}
-      className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 xl:grid-cols-4"
+      data-reveal-stagger
+      className="grid grid-cols-2 gap-x-4 gap-y-12 md:grid-cols-3 md:gap-x-6 xl:grid-cols-4"
     >
       {products.map((product, index) => {
         const currency = isCurrencyCode(product.currency) ? product.currency : "INR";
         return (
-          <li key={product.id}>
+          <li key={product.id} data-reveal="pop">
             <ProductCard
               href={storefrontHref(product.path)}
               name={product.name}
@@ -45,6 +46,24 @@ export function ProductGrid({
                       height: product.image.height,
                     }
               }
+              hoverImage={
+                product.hover_image === null
+                  ? null
+                  : {
+                      src: product.hover_image.url,
+                      alt: product.hover_image.alt,
+                      width: product.hover_image.width,
+                      height: product.hover_image.height,
+                    }
+              }
+              options={product.options.map((option) => ({
+                name: option.name,
+                kind: option.kind,
+                values: option.values.map((value) => ({
+                  label: value.label,
+                  hexColor: value.hex_color,
+                })),
+              }))}
               customizable={product.is_customizable}
               priority={priorityFirst && index === 0}
             />

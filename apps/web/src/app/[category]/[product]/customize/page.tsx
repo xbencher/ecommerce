@@ -111,7 +111,7 @@ async function Session({
 export default async function CustomizePage(props: Props): Promise<ReactNode> {
   const { customizer, crumbs } = await load(props);
   return (
-    <main id="main" className="mx-auto flex max-w-7xl flex-col gap-10 px-6 py-10 sm:py-14">
+    <main id="main" className="mx-auto flex max-w-7xl flex-col gap-10 px-6 pt-6 pb-10 sm:pb-14">
       <Breadcrumbs crumbs={crumbs} />
       <header className="flex flex-col gap-3">
         <p className="label-caps text-fg-muted">Personalise</p>

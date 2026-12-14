@@ -106,7 +106,7 @@ export function SwatchGroup(props: SwatchGroupProps): ReactNode {
                 className="peer sr-only"
                 {...checkedProps}
               />
-              <span className="flex size-11 items-center justify-center rounded-full border border-border-strong transition-shadow duration-fast ease-luxe peer-checked:border-fg peer-checked:ring-1 peer-checked:ring-fg peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus">
+              <span className="flex size-11 items-center justify-center rounded-full border border-border-strong transition-shadow duration-fast ease-standard peer-checked:border-fg peer-checked:ring-1 peer-checked:ring-fg peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus">
                 <SwatchFace option={option} />
               </span>
               <span

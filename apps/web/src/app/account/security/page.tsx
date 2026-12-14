@@ -15,7 +15,7 @@ export default async function SecurityPage(): Promise<ReactNode> {
   const customer = await currentCustomer("/account/security");
   const csrf = await csrfToken(authConfig);
   return (
-    <main id="main" className="mx-auto flex max-w-2xl flex-col gap-12 px-6 py-16">
+    <main id="main" className="mx-auto flex max-w-2xl flex-col gap-12 px-6 pt-6 pb-16">
       <header className="flex flex-col gap-2">
         <Link href="/account" className="label-caps text-fg-muted">
           ← Your account

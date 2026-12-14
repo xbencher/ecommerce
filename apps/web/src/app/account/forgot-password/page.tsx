@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Forgotten password", robots: { index
 
 export default async function ForgotPasswordPage(): Promise<ReactNode> {
   return (
-    <main id="main" className="mx-auto flex max-w-md flex-col gap-8 px-6 py-16">
+    <main id="main" className="mx-auto flex max-w-md flex-col gap-8 px-6 pt-6 pb-16">
       <header className="flex flex-col gap-2">
         <p className="label-caps text-fg-muted">Your account</p>
         <h1 className="text-4xl">Forgotten password</h1>

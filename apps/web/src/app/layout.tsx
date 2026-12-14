@@ -4,6 +4,7 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 
 import { AnnouncementBar } from "@/components/announcement-bar";
+import { ScrollReveal } from "@/components/scroll-reveal";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { env } from "@/env";
@@ -22,7 +23,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: palette.ivory,
+  themeColor: palette.black,
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>): ReactNode {
@@ -34,6 +35,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
         <SiteHeader />
         <div className="flex-1">{children}</div>
         <SiteFooter />
+        <ScrollReveal />
       </body>
     </html>
   );

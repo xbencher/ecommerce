@@ -11,8 +11,8 @@ describe("contrastRatio", () => {
   });
 
   it("is symmetric", () => {
-    expect(contrastRatio(palette.onyx, palette.ivory)).toBe(
-      contrastRatio(palette.ivory, palette.onyx),
+    expect(contrastRatio(palette.black, palette.pink)).toBe(
+      contrastRatio(palette.pink, palette.black),
     );
   });
 
@@ -43,9 +43,9 @@ describe.each(themeNames)("WCAG 2.2 AA — %s theme", (theme) => {
 });
 
 describe("brand rules", () => {
-  it("champagne is decorative only: it fails AA as text on the light surfaces", () => {
-    expect(contrastRatio(palette.champagne, palette.ivory)).toBeLessThan(4.5);
-    expect(themes.ivory.link).toBe("champagne-deep");
-    expect(themes.ivory.fg).not.toBe("champagne");
+  it("pink carries action on black, with black type on pink buttons", () => {
+    expect(themes.ivory.primary).toBe("pink");
+    expect(themes.ivory["on-primary"]).toBe("black");
+    expect(themes.ivory.fg).not.toBe("pink");
   });
 });

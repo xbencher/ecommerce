@@ -45,6 +45,8 @@ from commerce_api.catalog.problems import (
 )
 from commerce_api.catalog.products import attributes_out, related_ids, variants_out
 from commerce_api.catalog.public_schemas import (
+    CardOption,
+    CardOptionValue,
     CategoryPage,
     CategoryTile,
     Facet,
@@ -68,7 +70,7 @@ from commerce_api.catalog.public_schemas import (
 from commerce_api.catalog.schemas import ListingQuery, ProductAttributeOut, SeoOut, Sort
 from commerce_api.catalog.seo import get_seo
 from commerce_api.catalog.text import rich_text
-from commerce_api.db.enums import AttributeKind, ReviewStatus, SeoEntityType
+from commerce_api.db.enums import AttributeKind, MediaKind, ReviewStatus, SeoEntityType
 from commerce_api.db.models import (
     Attribute,
     AttributeValue,
@@ -236,6 +238,70 @@ async def _covers(db: AsyncSession, product_ids: list[uuid.UUID]) -> dict[uuid.U
     return covers
 
 
+async def _hover_images(
+    db: AsyncSession, covers: dict[uuid.UUID, ProductMedia]
+) -> dict[uuid.UUID, ProductMedia]:
+    """Each product's first photo after its cover (videos never play on a card)."""
+    hovers: dict[uuid.UUID, ProductMedia] = {}
+    if not covers:
+        return hovers
+    media = await db.scalars(
+        select(ProductMedia)
+        .where(ProductMedia.product_id.in_(covers), ProductMedia.kind == MediaKind.IMAGE)
+        .order_by(ProductMedia.product_id, ProductMedia.position)
+    )
+    for m in media:
+        if m.id != covers[m.product_id].id:
+            hovers.setdefault(m.product_id, m)
+    return hovers
+
+
+async def _card_options(
+    db: AsyncSession, product_ids: list[uuid.UUID]
+) -> dict[uuid.UUID, list[CardOption]]:
+    """The variant axes of each product, with the values its available variants come in."""
+    rows = await db.execute(
+        select(
+            ProductVariant.product_id,
+            Attribute.id,
+            Attribute.name,
+            Attribute.kind,
+            AttributeValue.id,
+            AttributeValue.label,
+            AttributeValue.hex_color,
+        )
+        .join(VariantOption, VariantOption.variant_id == ProductVariant.id)
+        .join(Attribute, Attribute.id == VariantOption.attribute_id)
+        .join(AttributeValue, AttributeValue.id == VariantOption.attribute_value_id)
+        .where(ProductVariant.product_id.in_(product_ids), _live_variant())
+        .order_by(
+            ProductVariant.product_id,
+            # Colour first, then the other axes by name; values in their admin order.
+            Attribute.kind != AttributeKind.COLOR,
+            Attribute.name,
+            Attribute.id,
+            AttributeValue.position,
+            AttributeValue.label,
+        )
+    )
+    # product -> attribute -> (name, kind, values); several variants share a value.
+    axes: dict[uuid.UUID, dict[uuid.UUID, tuple[str, AttributeKind, list[CardOptionValue]]]] = {}
+    seen: set[tuple[uuid.UUID, uuid.UUID]] = set()
+    for product_id, attribute_id, name, kind, value_id, label, hex_color in rows:
+        if (product_id, value_id) in seen:
+            continue
+        seen.add((product_id, value_id))
+        axis = axes.setdefault(product_id, {}).setdefault(attribute_id, (name, kind, []))
+        axis[2].append(CardOptionValue(label=label, hex_color=hex_color))
+    return {
+        product_id: [
+            CardOption(name=name, kind=kind.value, values=values)
+            for name, kind, values in by_attribute.values()
+        ]
+        for product_id, by_attribute in axes.items()
+    }
+
+
 async def _price_ranges(
     db: AsyncSession, products: list[Product]
 ) -> dict[uuid.UUID, tuple[int, int]]:
@@ -260,6 +326,8 @@ async def _cards(
         return []
     ids = [p.id for p in products]
     covers = await _covers(db, ids)
+    hovers = await _hover_images(db, covers)
+    options = await _card_options(db, ids)
     ranges = await _price_ranges(db, products)
     cards: list[ProductCard] = []
     for product in products:
@@ -278,6 +346,8 @@ async def _cards(
                 compare_at_price_minor=product.compare_at_price_minor,
                 is_customizable=product.is_customizable,
                 image=_image(storage, covers.get(product.id)),
+                hover_image=_image(storage, hovers.get(product.id)),
+                options=options.get(product.id, []),
             )
         )
     return cards

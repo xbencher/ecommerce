@@ -16,6 +16,7 @@ import { env } from "@/env";
 import { authConfig } from "@/lib/auth";
 import { getProductPage, getRedirect, type ProductPage } from "@/lib/catalog";
 import { getCustomizer } from "@/lib/customization";
+import { FREE_DELIVERY_OVER_MINOR } from "@/lib/delivery";
 import { localPath, onSite, storefrontHref } from "@/lib/routes";
 import { categoryCrumbs, plainText, productLd, truncate, withSeo } from "@/lib/seo";
 
@@ -111,19 +112,19 @@ function Gallery({ page }: { readonly page: ProductPage }): ReactNode {
         sizes="(min-width: 1024px) 55vw, 100vw"
         preload
         fetchPriority="high"
-        className="aspect-[4/5] w-full bg-surface-raised object-cover"
+        className="ui-pop-in aspect-[4/5] w-full rounded-3xl bg-surface-raised object-cover"
       />
       {rest.length === 0 ? null : (
-        <ul aria-label="More images" className="grid grid-cols-2 gap-4">
+        <ul aria-label="More images" data-reveal-stagger className="grid grid-cols-2 gap-4">
           {rest.map((image) => (
-            <li key={image.url}>
+            <li key={image.url} data-reveal="pop">
               <Image
                 src={image.url}
                 alt={image.alt}
                 width={image.width}
                 height={image.height}
                 sizes="(min-width: 1024px) 27vw, 50vw"
-                className="aspect-[4/5] w-full bg-surface-raised object-cover"
+                className="aspect-[4/5] w-full rounded-3xl bg-surface-raised object-cover"
               />
             </li>
           ))}
@@ -183,7 +184,7 @@ export default async function ProductRoute(props: ProductProps): Promise<ReactNo
   const wasPrice = low === high && compareAt !== null && compareAt > low ? compareAt : null;
   const groups = optionGroups(page);
   return (
-    <main id="main" className="mx-auto flex max-w-7xl flex-col gap-16 px-6 py-10 sm:py-14">
+    <main id="main" className="mx-auto flex max-w-7xl flex-col gap-16 px-6 pt-6 pb-10 sm:pb-14">
       <Breadcrumbs
         crumbs={[...categoryCrumbs(page.breadcrumbs), { name: page.name, path: page.path }]}
       />
@@ -214,6 +215,14 @@ export default async function ProductRoute(props: ProductProps): Promise<ReactNo
               )}
             </p>
             <p className="text-sm text-fg-muted">Inclusive of all taxes.</p>
+            <p className="inline-flex items-center gap-2 self-start rounded-full bg-primary/15 px-3 py-1 text-sm text-fg">
+              <span aria-hidden="true" className="text-primary">
+                ✦
+              </span>
+              {low >= FREE_DELIVERY_OVER_MINOR
+                ? "Free delivery on this piece"
+                : `Free delivery on orders over ${money(FREE_DELIVERY_OVER_MINOR, currency)}`}
+            </p>
             {page.rating === null ? null : (
               <a href="#reviews" className="text-sm">
                 {page.rating.average.toFixed(1)} out of 5 · {page.rating.count}{" "}

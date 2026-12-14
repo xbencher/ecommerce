@@ -7,6 +7,7 @@ colour. Real products get photographed mockups uploaded through the admin builde
 """
 
 import io
+import math
 from collections.abc import Callable
 from typing import Final
 
@@ -64,10 +65,35 @@ def _bag(*, flap: bool) -> Painter:
     return paint
 
 
+def _tee(draw: ImageDraw.ImageDraw, width: int, height: int) -> None:
+    cx, top, scale = width / 2, height * 0.14, width / 1150
+    points = [
+        (-160, 0),
+        (-350, 60),
+        (-540, 300),
+        (-390, 420),
+        (-300, 300),
+        (-300, 1000),
+        (300, 1000),
+        (300, 300),
+        (390, 420),
+        (540, 300),
+        (350, 60),
+        (160, 0),
+    ]
+    neck = [(160 * math.cos(t / 10 * math.pi), 80 * math.sin(t / 10 * math.pi)) for t in range(11)]
+    outline = [(cx + x * scale, top + y * scale) for x, y in (*points, *neck[1:-1])]
+    draw.polygon(outline, _FILL, _EDGE, 6)
+    draw.arc(
+        (cx - 175 * scale, top - 95 * scale, cx + 175 * scale, top + 95 * scale), 0, 180, _SHADE, 14
+    )
+
+
 _PAINTERS: Final[dict[str, tuple[Painter, Painter]]] = {
     "bandanas": (_scarf, _scarf),
     "mufflers": (_muffler, _muffler),
     "handbags": (_bag(flap=True), _bag(flap=False)),
+    "t-shirts": (_tee, _tee),
 }
 
 

@@ -1442,6 +1442,60 @@
         "title": "CampaignSummary",
         "type": "object"
       },
+      "CardOption": {
+        "additionalProperties": false,
+        "description": "A variant axis (colour, size) and the values its available variants come in.",
+        "properties": {
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "values": {
+            "items": {
+              "$ref": "#/components/schemas/CardOptionValue"
+            },
+            "title": "Values",
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "kind",
+          "values"
+        ],
+        "title": "CardOption",
+        "type": "object"
+      },
+      "CardOptionValue": {
+        "additionalProperties": false,
+        "properties": {
+          "hex_color": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hex Color"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "hex_color"
+        ],
+        "title": "CardOptionValue",
+        "type": "object"
+      },
       "CartGiftCardOut": {
         "additionalProperties": false,
         "properties": {
@@ -8141,6 +8195,16 @@
             "title": "Currency",
             "type": "string"
           },
+          "hover_image": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PublicImage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -8163,6 +8227,13 @@
           "name": {
             "title": "Name",
             "type": "string"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/CardOption"
+            },
+            "title": "Options",
+            "type": "array"
           },
           "path": {
             "title": "Path",
@@ -8204,7 +8275,9 @@
           "price_varies",
           "compare_at_price_minor",
           "is_customizable",
-          "image"
+          "image",
+          "hover_image",
+          "options"
         ],
         "title": "ProductCard",
         "type": "object"

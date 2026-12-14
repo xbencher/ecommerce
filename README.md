@@ -1,4 +1,4 @@
-# GenGCorners — luxury customizable commerce
+# GenzCorners — luxury customizable commerce
 
 Monorepo for the storefront, admin portal, API and background worker.
 
@@ -36,7 +36,7 @@ sh infra/scripts/init-env.sh
 This creates `.env` from `.env.example`, filling every password, key and secret with a random
 value. It is never committed. The defaults work locally as they are:
 
-- the brand is `BRAND_NAME=GenGCorners`;
+- the brand is `BRAND_NAME=GenzCorners`;
 - email goes to the bundled Mailpit;
 - the human check (Turnstile) uses Cloudflare's always-pass test keys;
 - payments are off until you add Razorpay test keys (step 6).

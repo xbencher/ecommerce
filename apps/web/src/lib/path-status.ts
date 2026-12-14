@@ -31,6 +31,7 @@ const PAGE: PathAnswer = { kind: "page" };
  * in step with `src/app`.
  */
 export const OWN_ROUTES: ReadonlySet<string> = new Set([
+  "about",
   "account",
   "api",
   "bag",
@@ -54,6 +55,7 @@ const SEGMENT = /^[A-Za-z0-9_-]{1,200}$/;
  * `path-status.test.ts` keeps this list in step with `src/app`.
  */
 export const OWN_PAGES: readonly string[] = [
+  "about",
   "account",
   "account/addresses",
   "account/addresses/[id]",

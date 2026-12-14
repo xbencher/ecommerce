@@ -30,7 +30,7 @@ SETTINGS: Final[tuple[tuple[str, JsonValue, str], ...]] = (
         SHIPPING_KEY,
         {
             "flat_rate_minor": 25_000,
-            "free_over_minor": 1_000_000,
+            "free_over_minor": 49_900,
             "transit_days_min": 2,
             "transit_days_max": 6,
         },

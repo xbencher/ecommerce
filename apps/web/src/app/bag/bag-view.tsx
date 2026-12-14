@@ -312,8 +312,14 @@ export function BagView({
         className="flex flex-col gap-6 lg:sticky lg:top-8 lg:self-start"
       >
         <h2 className="text-2xl">Summary</h2>
-        {gap === null || gap === 0 ? null : (
-          <p className="text-sm">Add {money(gap, totals.currency)} more for free shipping.</p>
+        {gap === null ? (
+          bag.lines.length > 0 && bag.totals.shipping_minor === 0 ? (
+            <p className="rounded-xl bg-primary/15 px-4 py-3 text-sm">Your order ships free.</p>
+          ) : null
+        ) : (
+          <p className="rounded-xl bg-primary/15 px-4 py-3 text-sm">
+            Add {money(gap, totals.currency)} more for free delivery.
+          </p>
         )}
         <OrderSummary
           totals={totals}

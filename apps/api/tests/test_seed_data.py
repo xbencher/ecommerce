@@ -8,8 +8,8 @@ from commerce_api.seed.catalog_data import ATTRIBUTES, CATEGORIES, RAW_MATERIALS
 VALUES = {a.code: {v[0] for v in a.values} for a in ATTRIBUTES}
 
 
-def test_three_launch_categories_with_six_products_each() -> None:
-    assert [c.slug for c in CATEGORIES] == ["bandanas", "mufflers", "handbags"]
+def test_four_categories_with_six_products_each() -> None:
+    assert [c.slug for c in CATEGORIES] == ["bandanas", "mufflers", "handbags", "t-shirts"]
     assert all(len(c.products) == 6 for c in CATEGORIES)
 
 

@@ -136,7 +136,7 @@ async def test_seed_is_idempotent_and_stock_ledger_balances(app_engine: AsyncEng
         first = await seed_catalog(session)
     async with sessions.begin() as session:
         second = await seed_catalog(session)
-    assert (first.skipped, first.categories, first.products) == (False, 3, 18)
+    assert (first.skipped, first.categories, first.products) == (False, 4, 24)
     assert second.skipped
     async with app_engine.connect() as conn:
         assert await _scalar(conn, "SELECT count(*) FROM product_variants") == first.variants

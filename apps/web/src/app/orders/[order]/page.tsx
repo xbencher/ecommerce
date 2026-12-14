@@ -235,7 +235,7 @@ async function OrderContent({ params }: OrderProps): Promise<ReactNode> {
 
 export default function OrderPage(props: OrderProps): ReactNode {
   return (
-    <main id="main" className="mx-auto max-w-4xl px-6 py-10 sm:py-14">
+    <main id="main" className="mx-auto max-w-4xl px-6 pt-6 pb-10 sm:pb-14">
       <StreamedRegion label="Loading your order">
         <div className="flex flex-col gap-10">
           <OrderContent params={props.params} />

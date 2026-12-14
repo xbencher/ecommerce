@@ -3984,6 +3984,25 @@ export interface components {
       /** Subject */
       subject: string;
     };
+    /**
+     * CardOption
+     * @description A variant axis (colour, size) and the values its available variants come in.
+     */
+    CardOption: {
+      /** Kind */
+      kind: string;
+      /** Name */
+      name: string;
+      /** Values */
+      values: components["schemas"]["CardOptionValue"][];
+    };
+    /** CardOptionValue */
+    CardOptionValue: {
+      /** Hex Color */
+      hex_color: string | null;
+      /** Label */
+      label: string;
+    };
     /** CartGiftCardOut */
     CartGiftCardOut: {
       /** Balance Minor */
@@ -6462,6 +6481,7 @@ export interface components {
       compare_at_price_minor: number | null;
       /** Currency */
       currency: string;
+      hover_image: components["schemas"]["PublicImage"] | null;
       /**
        * Id
        * Format: uuid
@@ -6472,6 +6492,8 @@ export interface components {
       is_customizable: boolean;
       /** Name */
       name: string;
+      /** Options */
+      options: components["schemas"]["CardOption"][];
       /** Path */
       path: string;
       /** Price Minor */

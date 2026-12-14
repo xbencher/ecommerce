@@ -10,20 +10,18 @@
 export type HexColor = `#${string}`;
 
 export const palette = {
-  onyx: "#0B0B0C",
-  ivory: "#F7F3EC",
-  pearl: "#FFFFFF",
-  champagne: "#C6A15B",
-  "champagne-deep": "#7A5C24",
-  bordeaux: "#5A1E2B",
-  taupe: "#8C7B6B",
-  stone: "#5E554D",
-  mist: "#E8E2D9",
-  success: "#2F5D3A",
-  error: "#8B1E1E",
-  // Status tints for the Noir theme: the brand success/error fail AA on onyx (2.6:1 / 2.2:1).
-  "success-light": "#7FB98D",
-  "error-light": "#D98C8C",
+  // Black and pink: near-black surfaces, white type, one hot pink for action and accent.
+  black: "#000000",
+  white: "#FFFFFF",
+  charcoal: "#141414",
+  graphite: "#262626",
+  gray: "#737373",
+  silver: "#A3A3A3",
+  pink: "#FF3EA5",
+  "pink-soft": "#FF7AC2",
+  // Status colours, tuned for AA on black.
+  green: "#00B23B",
+  red: "#FF6B7D",
 } as const satisfies Record<string, HexColor>;
 
 export type PaletteName = keyof typeof palette;
@@ -54,50 +52,42 @@ export type SemanticRole = (typeof semanticRoles)[number];
 export const themeNames = ["ivory", "noir"] as const;
 export type ThemeName = (typeof themeNames)[number];
 
-/** Ivory is the default (applied on :root); Noir applies to any `[data-theme="noir"]` subtree. */
+/**
+ * Ivory is the default (applied on :root): black with charcoal cards. Noir applies to any
+ * `[data-theme="noir"]` subtree: flat black throughout. Both are dark, with pink for action.
+ */
 export const defaultTheme: ThemeName = "ivory";
 
+/** The native `color-scheme` (form controls, scrollbars) each theme renders with. */
+export const themeColorSchemes = {
+  ivory: "dark",
+  noir: "dark",
+} as const satisfies Record<ThemeName, "light" | "dark">;
+
+const blackAndPink = {
+  surface: "black",
+  "surface-raised": "charcoal",
+  field: "charcoal",
+  fg: "white",
+  "fg-muted": "silver",
+  accent: "pink",
+  link: "pink",
+  "border-strong": "gray",
+  "border-subtle": "graphite",
+  focus: "pink",
+  primary: "pink",
+  "on-primary": "black",
+  "primary-hover": "pink-soft",
+  "on-primary-hover": "black",
+  sale: "pink",
+  "on-sale": "black",
+  success: "green",
+  error: "red",
+} as const satisfies Record<SemanticRole, PaletteName>;
+
 export const themes = {
-  ivory: {
-    surface: "ivory",
-    "surface-raised": "pearl",
-    field: "pearl",
-    fg: "onyx",
-    "fg-muted": "stone",
-    accent: "champagne",
-    link: "champagne-deep",
-    "border-strong": "taupe",
-    "border-subtle": "mist",
-    focus: "champagne-deep",
-    primary: "onyx",
-    "on-primary": "ivory",
-    "primary-hover": "bordeaux",
-    "on-primary-hover": "ivory",
-    sale: "bordeaux",
-    "on-sale": "ivory",
-    success: "success",
-    error: "error",
-  },
-  noir: {
-    surface: "onyx",
-    "surface-raised": "onyx",
-    field: "onyx",
-    fg: "ivory",
-    "fg-muted": "taupe",
-    accent: "champagne",
-    link: "champagne",
-    "border-strong": "taupe",
-    "border-subtle": "stone",
-    focus: "champagne",
-    primary: "champagne",
-    "on-primary": "onyx",
-    "primary-hover": "ivory",
-    "on-primary-hover": "onyx",
-    sale: "bordeaux",
-    "on-sale": "ivory",
-    success: "success-light",
-    error: "error-light",
-  },
+  ivory: blackAndPink,
+  noir: { ...blackAndPink, "surface-raised": "black", field: "black" },
 } as const satisfies Record<ThemeName, Record<SemanticRole, PaletteName>>;
 
 /** WCAG 2.2 AA minimums: 4.5:1 for text (1.4.3), 3:1 for UI component boundaries (1.4.11). */
@@ -113,7 +103,7 @@ export interface ContrastRequirement {
 
 /**
  * Every foreground/background pairing components are allowed to render, checked in every theme.
- * `accent` (champagne) and `border-subtle` are decorative only and deliberately absent:
+ * `accent` and `border-subtle` are decorative only and deliberately absent:
  * they must never carry text or be the only boundary of a control.
  */
 export const contrastRequirements: readonly ContrastRequirement[] = [
@@ -132,14 +122,23 @@ export const contrastRequirements: readonly ContrastRequirement[] = [
 ];
 
 export const typography = {
-  /** Uppercase tracked labels and navigation. */
-  labelTracking: "0.12em",
+  /** Small labels and navigation: sentence case, untracked. */
+  labelTracking: "0em",
 } as const;
 
-/** Motion: subtle and slow, always ease-out; disabled under `prefers-reduced-motion`. */
+/**
+ * Motion: quick, crisp interface transitions and long, decelerating scroll reveals.
+ * Everything is disabled under `prefers-reduced-motion`.
+ */
 export const motion = {
-  durationFastMs: 200,
+  durationFastMs: 150,
   durationBaseMs: 300,
   durationSlowMs: 400,
-  easeOut: "cubic-bezier(0.22, 1, 0.36, 1)",
+  durationRevealMs: 1100,
+  /** Standard ease for hover, colour and layout changes. */
+  easeStandard: "cubic-bezier(0.4, 0, 0.2, 1)",
+  /** Entering elements: starts fast, settles gently. */
+  easeDecelerate: "cubic-bezier(0, 0, 0.2, 1)",
+  /** Scroll reveals (ease-out cubic). */
+  easeReveal: "cubic-bezier(0.215, 0.61, 0.355, 1)",
 } as const;

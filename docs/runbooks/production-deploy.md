@@ -66,7 +66,7 @@ secret store. They are never in the repository or an image.
 | Setting                                                                     | Production value                                                       |
 | --------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
 | `ENVIRONMENT`                                                               | `production`                                                           |
-| `BRAND_NAME`                                                                | `GenGCorners`                                                          |
+| `BRAND_NAME`                                                                | `GenzCorners`                                                          |
 | `SITE_URL`, `ADMIN_URL`                                                     | `https://shop.example.com`, `https://admin.example.com`                |
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`                                | The real widget's keys                                                 |
 | `S3_ENDPOINT_URL`, `S3_PRESIGN_ENDPOINT_URL`                                | `https://<account-id>.r2.cloudflarestorage.com` (both)                 |

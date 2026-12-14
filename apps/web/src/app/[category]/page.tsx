@@ -5,6 +5,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 
 import { Breadcrumbs } from "@/components/breadcrumbs";
+import { CategoryHero } from "@/components/category-hero";
 import { ActiveFilters, ListingFilters } from "@/components/listing-filters";
 import { Pagination } from "@/components/pagination";
 import { ProductGrid } from "@/components/product-grid";
@@ -83,13 +84,13 @@ async function Listing({
       </aside>
       <section aria-labelledby="results" className="flex flex-col gap-8">
         <div className="flex flex-col gap-4">
-          <h2 id="results" className="label-caps text-fg-muted">
+          <h2 id="results" className="label-caps scroll-mt-28 text-fg-muted">
             {page.total} {page.total === 1 ? "piece" : "pieces"}
           </h2>
           <ActiveFilters page={page} listing={listing} />
         </div>
         {page.products.length === 0 ? (
-          <div className="flex flex-col items-start gap-4 border border-border p-8">
+          <div className="flex flex-col items-start gap-4 rounded-2xl border border-border-subtle p-8">
             <p className="text-lg">
               {refined
                 ? "Nothing matches these filters."
@@ -104,7 +105,7 @@ async function Listing({
             )}
           </div>
         ) : (
-          <ProductGrid products={page.products} label={category.name} priorityFirst />
+          <ProductGrid products={page.products} label={category.name} />
         )}
         <Pagination
           page={listing.page}
@@ -141,13 +142,18 @@ export default async function CategoryRoute(props: CategoryProps): Promise<React
   const page = await load(slug);
   const { category } = page;
   return (
-    <main id="main" className="mx-auto flex max-w-7xl flex-col gap-10 px-6 py-10 sm:py-14">
+    <main
+      id="main"
+      className="mx-auto flex max-w-7xl flex-col gap-12 overflow-x-clip px-6 pt-6 pb-10 sm:gap-16 sm:pb-14"
+    >
       <Breadcrumbs crumbs={categoryCrumbs(page.breadcrumbs)} />
-      <header className="flex max-w-3xl flex-col gap-4">
-        <h1 className="text-4xl sm:text-5xl">{category.name}</h1>
-        {page.description.trim() === "" ? null : (
-          <p className="text-lg text-fg-muted">{page.description}</p>
-        )}
+      <CategoryHero
+        name={category.name}
+        description={page.description}
+        total={page.total}
+        brand={env.BRAND_NAME}
+        products={page.products}
+      >
         {page.children.length === 0 ? null : (
           <nav aria-label={`Within ${category.name}`}>
             <ul className="flex flex-wrap gap-2">
@@ -155,7 +161,7 @@ export default async function CategoryRoute(props: CategoryProps): Promise<React
                 <li key={child.id}>
                   <Link
                     href={storefrontHref(child.path)}
-                    className="label-caps inline-flex min-h-11 items-center border border-border px-4 text-fg no-underline"
+                    className="inline-flex min-h-11 items-center rounded-full border border-border-subtle px-4 text-sm text-fg no-underline transition-colors duration-fast ease-standard hover:border-primary hover:text-link"
                   >
                     {child.name}
                   </Link>
@@ -164,7 +170,7 @@ export default async function CategoryRoute(props: CategoryProps): Promise<React
             </ul>
           </nav>
         )}
-      </header>
+      </CategoryHero>
       <Suspense fallback={<ListingLoading />}>
         <Listing slug={slug} searchParams={props.searchParams} />
       </Suspense>

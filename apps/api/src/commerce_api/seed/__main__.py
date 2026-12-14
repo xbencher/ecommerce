@@ -4,13 +4,16 @@ import asyncio
 import sys
 
 import structlog
+from arq.connections import ArqRedis
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
+from commerce_api.catalog.cache import invalidate
 from commerce_api.logging import configure_logging
 from commerce_api.media.storage import s3_storage
 from commerce_api.seed.catalog import seed_catalog
 from commerce_api.seed.commerce import seed_commerce
 from commerce_api.seed.mockups import store_seed_mockups
+from commerce_api.seed.photos import store_seed_photos
 from commerce_api.settings import get_settings
 
 log = structlog.get_logger(__name__)
@@ -32,6 +35,15 @@ async def _main() -> int:
         # Idempotent: re-running restores any missing demo mockup images.
         async with sessions() as session:
             mockups = await store_seed_mockups(session, s3_storage(settings))
+        # Idempotent: only products with no photo at all get the demo renders.
+        async with sessions() as session:
+            photos, tags = await store_seed_photos(session, s3_storage(settings))
+        if tags:
+            redis = ArqRedis.from_url(settings.REDIS_URL.get_secret_value())
+            try:
+                await invalidate(redis, tags)
+            finally:
+                await redis.aclose()
     finally:
         await engine.dispose()
     log.info(
@@ -43,6 +55,7 @@ async def _main() -> int:
         templates=summary.templates,
         raw_materials=summary.raw_materials,
         mockups=mockups,
+        photos=photos,
         settings_added=added_settings,
         coupons_added=added_coupons,
         notes=list(summary.notes),
