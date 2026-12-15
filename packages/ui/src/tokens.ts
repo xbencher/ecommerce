@@ -22,6 +22,15 @@ export const palette = {
   // Status colours, tuned for AA on black.
   green: "#00B23B",
   red: "#FF6B7D",
+  // Light mode: near-white surfaces, ink type, and deeper pinks and status colours where
+  // they carry text or focus on white (hot pink is 3.2:1 on white, too low for text).
+  mist: "#F6F3F5",
+  fog: "#E4DFE2",
+  ink: "#0A0A0A",
+  slate: "#595959",
+  "pink-deep": "#C2136E",
+  "green-deep": "#137A3A",
+  "red-deep": "#C21E3A",
 } as const satisfies Record<string, HexColor>;
 
 export type PaletteName = keyof typeof palette;
@@ -49,12 +58,13 @@ export const semanticRoles = [
 
 export type SemanticRole = (typeof semanticRoles)[number];
 
-export const themeNames = ["ivory", "noir"] as const;
+export const themeNames = ["ivory", "noir", "light"] as const;
 export type ThemeName = (typeof themeNames)[number];
 
 /**
  * Ivory is the default (applied on :root): black with charcoal cards. Noir applies to any
- * `[data-theme="noir"]` subtree: flat black throughout. Both are dark, with pink for action.
+ * `[data-theme="noir"]` subtree: flat black throughout. Light is the opt-in light mode the
+ * storefront's toggle sets on <html>; dark bands marked noir stay dark inside it.
  */
 export const defaultTheme: ThemeName = "ivory";
 
@@ -62,6 +72,7 @@ export const defaultTheme: ThemeName = "ivory";
 export const themeColorSchemes = {
   ivory: "dark",
   noir: "dark",
+  light: "light",
 } as const satisfies Record<ThemeName, "light" | "dark">;
 
 const blackAndPink = {
@@ -88,6 +99,26 @@ const blackAndPink = {
 export const themes = {
   ivory: blackAndPink,
   noir: { ...blackAndPink, "surface-raised": "black", field: "black" },
+  light: {
+    surface: "white",
+    "surface-raised": "mist",
+    field: "white",
+    fg: "ink",
+    "fg-muted": "slate",
+    accent: "pink",
+    link: "pink-deep",
+    "border-strong": "gray",
+    "border-subtle": "fog",
+    focus: "pink-deep",
+    primary: "pink",
+    "on-primary": "black",
+    "primary-hover": "pink-soft",
+    "on-primary-hover": "black",
+    sale: "pink",
+    "on-sale": "black",
+    success: "green-deep",
+    error: "red-deep",
+  },
 } as const satisfies Record<ThemeName, Record<SemanticRole, PaletteName>>;
 
 /** WCAG 2.2 AA minimums: 4.5:1 for text (1.4.3), 3:1 for UI component boundaries (1.4.11). */

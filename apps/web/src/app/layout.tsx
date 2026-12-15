@@ -7,6 +7,7 @@ import { AnnouncementBar } from "@/components/announcement-bar";
 import { ScrollReveal } from "@/components/scroll-reveal";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { ThemeScript } from "@/components/theme-script";
 import { env } from "@/env";
 
 import { bodyFont, displayFont } from "./fonts.ts";
@@ -28,7 +29,15 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>): ReactNode {
   return (
-    <html lang="en-IN" className={`${displayFont.variable} ${bodyFont.variable}`}>
+    // The head script may set data-theme before React hydrates; that difference is expected.
+    <html
+      lang="en-IN"
+      className={`${displayFont.variable} ${bodyFont.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <ThemeScript />
+      </head>
       <body className="flex min-h-dvh flex-col">
         <SkipLink />
         <AnnouncementBar />

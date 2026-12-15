@@ -9,6 +9,7 @@
 @source "..";
 
 @custom-variant noir (&:where([data-theme="noir"], [data-theme="noir"] *));
+@custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
 
 /* Small labels, eyebrows and navigation: sentence case, medium weight. */
 @utility label-caps {

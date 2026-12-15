@@ -2,6 +2,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense, type ReactNode } from "react";
 
+import { ThemeToggle } from "@/components/theme-toggle";
 import { env } from "@/env";
 import { customerApiOrNull } from "@/lib/account";
 import { bagCount } from "@/lib/bag";
@@ -79,7 +80,7 @@ function ProductsMenu(): ReactNode {
         id="products-menu"
         className="invisible absolute top-full left-1/2 z-40 -translate-x-1/2 translate-y-2 pt-3 opacity-0 transition-[opacity,translate,visibility] duration-base ease-decelerate group-focus-within/products:visible group-focus-within/products:translate-y-0 group-focus-within/products:opacity-100 group-hover/products:visible group-hover/products:translate-y-0 group-hover/products:opacity-100"
       >
-        <ul className="flex w-64 flex-col gap-0.5 rounded-2xl border border-border-subtle bg-surface-raised p-2 text-base tracking-normal shadow-2xl shadow-black/60">
+        <ul className="flex w-64 flex-col gap-0.5 rounded-2xl border border-border-subtle bg-surface-raised p-2 text-base tracking-normal shadow-2xl shadow-black/60 light:shadow-black/15">
           <Suspense fallback={null}>
             <ProductLinks variant="menu" />
           </Suspense>
@@ -199,6 +200,7 @@ export function SiteHeader(): ReactNode {
           <Link href="/account" className={`label-caps ${NAV_LINK}`}>
             Account
           </Link>
+          <ThemeToggle />
           <WishlistLink />
           <Link href="/bag" className={`label-caps ${NAV_LINK}`}>
             Bag

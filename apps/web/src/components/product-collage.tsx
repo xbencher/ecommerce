@@ -83,7 +83,7 @@ export function ProductCollage({
               >
                 <Link
                   href={piece.href}
-                  className="group/piece relative block h-full overflow-hidden rounded-2xl bg-surface-raised text-fg no-underline shadow-2xl shadow-black/60 ring-1 ring-white/10"
+                  className="group/piece relative block h-full overflow-hidden rounded-2xl bg-surface-raised text-fg no-underline shadow-2xl shadow-black/60 ring-1 ring-white/10 light:shadow-black/20 light:ring-black/5"
                 >
                   <Image
                     src={piece.image.url}
@@ -115,7 +115,7 @@ export function ProductCollage({
             }}
             className="group/stack absolute inset-[15%] z-20 flex cursor-pointer items-end justify-center rounded-3xl bg-transparent pb-2"
           >
-            <span className="translate-y-6 rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-on-primary shadow-lg shadow-black/50 transition-transform duration-base ease-standard group-hover/stack:scale-105">
+            <span className="translate-y-6 rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-on-primary shadow-lg shadow-black/50 light:shadow-black/20 transition-transform duration-base ease-standard group-hover/stack:scale-105">
               Tap to explore the pieces
             </span>
           </button>

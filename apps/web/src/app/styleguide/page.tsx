@@ -33,7 +33,11 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-const themeLabel: Record<ThemeName, string> = { ivory: "Black", noir: "Flat black" };
+const themeLabel: Record<ThemeName, string> = {
+  ivory: "Black",
+  noir: "Flat black",
+  light: "Light",
+};
 
 const colourSwatches: readonly SwatchOption[] = [
   { kind: "color", value: "onyx", label: "Onyx", hex: "#0B0B0C" },

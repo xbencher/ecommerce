@@ -13,6 +13,13 @@
   --color-pink-soft: #ff7ac2;
   --color-green: #00b23b;
   --color-red: #ff6b7d;
+  --color-mist: #f6f3f5;
+  --color-fog: #e4dfe2;
+  --color-ink: #0a0a0a;
+  --color-slate: #595959;
+  --color-pink-deep: #c2136e;
+  --color-green-deep: #137a3a;
+  --color-red-deep: #c21e3a;
 
   --font-display: var(--font-inter), "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-inter), "Inter", ui-sans-serif, system-ui, sans-serif;
@@ -91,4 +98,26 @@
   --on-sale: var(--color-black);
   --success: var(--color-green);
   --error: var(--color-red);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --surface: var(--color-white);
+  --surface-raised: var(--color-mist);
+  --field: var(--color-white);
+  --fg: var(--color-ink);
+  --fg-muted: var(--color-slate);
+  --accent: var(--color-pink);
+  --link: var(--color-pink-deep);
+  --border-strong: var(--color-gray);
+  --border-subtle: var(--color-fog);
+  --focus: var(--color-pink-deep);
+  --primary: var(--color-pink);
+  --on-primary: var(--color-black);
+  --primary-hover: var(--color-pink-soft);
+  --on-primary-hover: var(--color-black);
+  --sale: var(--color-pink);
+  --on-sale: var(--color-black);
+  --success: var(--color-green-deep);
+  --error: var(--color-red-deep);
 }
