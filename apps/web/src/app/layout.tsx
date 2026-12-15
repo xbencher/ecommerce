@@ -24,14 +24,15 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: palette.black,
+  themeColor: palette.white,
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>): ReactNode {
   return (
-    // The head script may set data-theme before React hydrates; that difference is expected.
+    // The head script may change data-theme before React hydrates; that difference is expected.
     <html
       lang="en-IN"
+      data-theme="light"
       className={`${displayFont.variable} ${bodyFont.variable}`}
       suppressHydrationWarning
     >

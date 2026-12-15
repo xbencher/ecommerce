@@ -13,11 +13,12 @@
   --color-pink-soft: #ff7ac2;
   --color-green: #00b23b;
   --color-red: #ff6b7d;
-  --color-mist: #f6f3f5;
-  --color-fog: #e4dfe2;
+  --color-blaze: #f04a12;
+  --color-blaze-deep: #c2380a;
+  --color-ash: #f4f4f4;
+  --color-concrete: #d9d9d9;
   --color-ink: #0a0a0a;
   --color-slate: #595959;
-  --color-pink-deep: #c2136e;
   --color-green-deep: #137a3a;
   --color-red-deep: #c21e3a;
 
@@ -80,22 +81,22 @@
 
 [data-theme="noir"] {
   color-scheme: dark;
-  --surface: var(--color-black);
-  --surface-raised: var(--color-black);
-  --field: var(--color-black);
+  --surface: var(--color-ink);
+  --surface-raised: var(--color-charcoal);
+  --field: var(--color-charcoal);
   --fg: var(--color-white);
   --fg-muted: var(--color-silver);
-  --accent: var(--color-pink);
-  --link: var(--color-pink);
+  --accent: var(--color-blaze);
+  --link: var(--color-blaze);
   --border-strong: var(--color-gray);
   --border-subtle: var(--color-graphite);
-  --focus: var(--color-pink);
-  --primary: var(--color-pink);
-  --on-primary: var(--color-black);
-  --primary-hover: var(--color-pink-soft);
-  --on-primary-hover: var(--color-black);
-  --sale: var(--color-pink);
-  --on-sale: var(--color-black);
+  --focus: var(--color-blaze);
+  --primary: var(--color-blaze);
+  --on-primary: var(--color-ink);
+  --primary-hover: var(--color-white);
+  --on-primary-hover: var(--color-ink);
+  --sale: var(--color-blaze);
+  --on-sale: var(--color-ink);
   --success: var(--color-green);
   --error: var(--color-red);
 }
@@ -103,21 +104,21 @@
 [data-theme="light"] {
   color-scheme: light;
   --surface: var(--color-white);
-  --surface-raised: var(--color-mist);
+  --surface-raised: var(--color-ash);
   --field: var(--color-white);
   --fg: var(--color-ink);
   --fg-muted: var(--color-slate);
-  --accent: var(--color-pink);
-  --link: var(--color-pink-deep);
+  --accent: var(--color-blaze);
+  --link: var(--color-blaze-deep);
   --border-strong: var(--color-gray);
-  --border-subtle: var(--color-fog);
-  --focus: var(--color-pink-deep);
-  --primary: var(--color-pink);
-  --on-primary: var(--color-black);
-  --primary-hover: var(--color-pink-soft);
-  --on-primary-hover: var(--color-black);
-  --sale: var(--color-pink);
-  --on-sale: var(--color-black);
+  --border-subtle: var(--color-concrete);
+  --focus: var(--color-blaze-deep);
+  --primary: var(--color-blaze);
+  --on-primary: var(--color-ink);
+  --primary-hover: var(--color-blaze-deep);
+  --on-primary-hover: var(--color-white);
+  --sale: var(--color-blaze-deep);
+  --on-sale: var(--color-white);
   --success: var(--color-green-deep);
   --error: var(--color-red-deep);
 }

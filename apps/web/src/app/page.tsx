@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-/** The category tiles. */
+/** The collections as a large list, beside a photo of each. */
 function Categories({
   home,
   heading,
@@ -30,45 +30,99 @@ function Categories({
   readonly heading: string;
 }): ReactNode {
   if (home.categories.length === 0) return null;
+  const photos = home.categories.filter((tile) => tile.image !== null).slice(0, 4);
   return (
-    <section aria-labelledby="collections" className="flex scroll-mt-24 flex-col gap-10">
-      <h2 id="collections" data-reveal="rise" className="text-4xl sm:text-5xl">
-        {heading}
-      </h2>
-      <ul data-reveal-stagger className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {home.categories.map((tile) => (
-          <li key={tile.category.id} data-reveal="rise" className="flex flex-col gap-3">
-            <Link
-              href={storefrontHref(tile.category.path)}
-              className="group flex flex-col gap-3 text-fg no-underline"
-            >
-              <span
-                data-reveal="media"
-                className="block aspect-[4/5] overflow-hidden rounded-2xl bg-surface-raised"
+    <section
+      aria-labelledby="collections"
+      className={`grid scroll-mt-24 items-center gap-12 ${photos.length === 0 ? "" : "lg:grid-cols-2"}`}
+    >
+      <div className="flex flex-col gap-8">
+        <h2 id="collections" data-reveal="rise" className="text-5xl sm:text-7xl">
+          {heading}
+        </h2>
+        <ul data-reveal-stagger className="flex flex-col border-t-2 border-fg">
+          {home.categories.map((tile) => (
+            <li key={tile.category.id} data-reveal="rise" className="border-b-2 border-fg">
+              <Link
+                href={storefrontHref(tile.category.path)}
+                className="group flex min-h-20 items-center justify-between gap-4 py-4 text-fg no-underline"
               >
-                {tile.image === null ? null : (
-                  // Decorative: the link text names the collection.
-                  <Image
-                    src={tile.image.url}
-                    alt=""
-                    width={tile.image.width}
-                    height={tile.image.height}
-                    sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                    className="h-full w-full object-cover motion-safe:transition-[scale] motion-safe:duration-slow motion-safe:ease-standard motion-safe:group-hover:scale-105"
-                  />
-                )}
-              </span>
-              <span className="text-2xl font-semibold tracking-tight transition-colors duration-fast ease-standard group-hover:text-link">
-                {tile.category.name}
-              </span>
-              <span className="text-sm text-fg-muted">
-                {tile.product_count} {tile.product_count === 1 ? "piece" : "pieces"}
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+                <span className="font-display text-4xl transition-colors duration-fast ease-standard group-hover:text-link sm:text-5xl">
+                  {tile.category.name}
+                </span>
+                <span className="flex shrink-0 items-center gap-4">
+                  <span className="text-sm text-fg-muted">
+                    {tile.product_count} {tile.product_count === 1 ? "piece" : "pieces"}
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className="inline-flex size-11 items-center justify-center rounded-full border-2 border-fg text-xl transition-colors duration-fast ease-standard group-hover:border-primary group-hover:bg-primary group-hover:text-on-primary"
+                  >
+                    →
+                  </span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+      {photos.length === 0 ? null : (
+        // Decorative: the list beside it names and links every collection.
+        <ul aria-hidden="true" className="grid grid-cols-2 gap-4 sm:gap-6">
+          {photos.map(({ category, image }) =>
+            image === null ? null : (
+              <li
+                key={category.id}
+                data-reveal="media"
+                className="aspect-[4/5] overflow-hidden rounded-2xl bg-surface-raised"
+              >
+                <Image
+                  src={image.url}
+                  alt=""
+                  width={image.width}
+                  height={image.height}
+                  sizes="(min-width: 1024px) 25vw, 50vw"
+                  className="h-full w-full object-cover"
+                />
+              </li>
+            ),
+          )}
+        </ul>
+      )}
     </section>
+  );
+}
+
+const STRIP_WORDS = ["New drop just landed", "Personalise it", "Made to order"];
+
+/**
+ * The tilted orange strip under the hero. Decorative, so hidden from screen readers; the outer
+ * box spans the window and clips the tilted corners, so the page never scrolls sideways.
+ */
+function Strip(): ReactNode {
+  return (
+    <div aria-hidden="true" className="mx-[calc(50%-50vw)] overflow-clip py-8">
+      <div className="ui-marquee -mx-8 -rotate-2 bg-primary py-4 text-on-primary">
+        <div className="ui-marquee-track">
+          {/* Two identical halves make the loop seamless; each is wider than a large screen. */}
+          {[0, 1].map((half) => (
+            <ul key={half} className="flex shrink-0 items-center">
+              {[0, 1, 2].flatMap((round) =>
+                STRIP_WORDS.map((word) => (
+                  <li
+                    key={`${String(round)}-${word}`}
+                    className="flex items-center gap-8 pr-8 font-display text-4xl sm:text-6xl"
+                  >
+                    {word}
+                    <span>✱</span>
+                  </li>
+                )),
+              )}
+            </ul>
+          ))}
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -119,7 +173,7 @@ function Section({
       );
     }
     case "categories":
-      return <Categories home={home} heading={section.heading ?? "Collections"} />;
+      return <Categories home={home} heading={section.heading ?? "Find your style"} />;
     case "new_arrivals":
       return <NewArrivals home={home} heading={section.heading ?? "New arrivals"} />;
     case "featured_collection": {
@@ -192,16 +246,21 @@ export default function HomePage(): ReactNode {
   return (
     <main
       id="main"
-      className="mx-auto flex max-w-7xl flex-col gap-28 px-6 pt-6 pb-16 sm:gap-36 sm:pb-28"
+      className="mx-auto flex max-w-7xl flex-col gap-16 px-6 pt-6 pb-16 sm:gap-24 sm:pb-28"
     >
       <section
         aria-labelledby="hero"
-        className="grid items-start gap-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]"
+        className="grid items-center gap-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]"
       >
         <div className="flex flex-col gap-8">
           <p className="ui-fade-in label-caps text-fg-muted">Ready to wear · Made to order</p>
-          <h1 id="hero" className="text-6xl font-semibold tracking-tighter sm:text-8xl">
-            <RisingWords text={env.BRAND_NAME} />
+          <h1 id="hero" className="text-[clamp(4rem,11vw,9.5rem)] leading-[0.95]">
+            <span className="block">
+              <RisingWords text="Wear it" />
+            </span>
+            <span className="block text-primary">
+              <RisingWords text="your way" />
+            </span>
           </h1>
           <p className="ui-fade-in max-w-2xl text-xl text-fg-muted [--fade-delay:350ms] sm:text-2xl">
             Silk bandanas, cashmere mufflers, leather handbags and cotton tees — chosen from our
@@ -222,6 +281,7 @@ export default function HomePage(): ReactNode {
           <HeroCollage />
         </Suspense>
       </section>
+      <Strip />
       <Suspense fallback={<CollectionsLoading />}>
         <Collections />
       </Suspense>

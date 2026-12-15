@@ -73,7 +73,7 @@ export default function AboutPage(): ReactNode {
               data-reveal="rise"
               className="flex flex-col gap-3 border-t border-border-subtle pt-6"
             >
-              <span aria-hidden="true" className="text-sm text-primary tabular-nums">
+              <span aria-hidden="true" className="text-sm text-link tabular-nums">
                 {String(index + 1).padStart(2, "0")}
               </span>
               <h3 className="text-2xl">{value.title}</h3>

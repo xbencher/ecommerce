@@ -36,8 +36,9 @@ export default async function ProductOgImage({
         display: "flex",
         width: "100%",
         height: "100%",
-        background: palette.black,
-        color: palette.white,
+        background: palette.white,
+        color: palette.ink,
+        borderBottom: `24px solid ${palette.blaze}`,
       }}
     >
       {photo === null ? null : (
@@ -68,7 +69,7 @@ export default async function ProductOgImage({
             style={{
               display: "flex",
               fontSize: 26,
-              color: palette.pink,
+              color: palette["blaze-deep"],
               textTransform: "uppercase",
               letterSpacing: 4,
             }}

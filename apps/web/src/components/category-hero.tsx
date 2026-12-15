@@ -144,7 +144,7 @@ export function CategoryHero({
               {ribbon.map((word) => (
                 <li
                   key={word}
-                  className="flex items-center gap-8 pr-8 text-lg font-semibold tracking-tight uppercase sm:text-2xl"
+                  className="flex items-center gap-8 pr-8 font-display text-xl sm:text-3xl"
                 >
                   {word}
                   <span className="text-base">✦</span>

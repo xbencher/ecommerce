@@ -19,17 +19,16 @@ function subscribe(onChange: () => void): () => void {
 }
 
 /**
- * Switches the whole page between the default dark theme and light mode, and remembers the
+ * Switches the whole page between the default light theme and dark mode, and remembers the
  * choice in this browser. The icons follow `[data-theme]` through CSS, so the server render
  * and the first client render always match.
  */
 export function ThemeToggle(): ReactNode {
-  const light = useSyncExternalStore(subscribe, isLight, () => false);
+  const light = useSyncExternalStore(subscribe, isLight, () => true);
 
   function toggle(): void {
     const next = !isLight();
-    if (next) document.documentElement.setAttribute("data-theme", "light");
-    else document.documentElement.removeAttribute("data-theme");
+    document.documentElement.setAttribute("data-theme", next ? "light" : "noir");
     try {
       localStorage.setItem(THEME_KEY, next ? "light" : "dark");
     } catch {

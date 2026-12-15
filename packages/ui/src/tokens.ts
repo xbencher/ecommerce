@@ -22,13 +22,14 @@ export const palette = {
   // Status colours, tuned for AA on black.
   green: "#00B23B",
   red: "#FF6B7D",
-  // Light mode: near-white surfaces, ink type, and deeper pinks and status colours where
-  // they carry text or focus on white (hot pink is 3.2:1 on white, too low for text).
-  mist: "#F6F3F5",
-  fog: "#E4DFE2",
+  // Storefront: white and ink with a bright orange. Blaze is 3.7:1 on white, so there it is
+  // for fills and large display type only; blaze-deep carries small text, links and focus.
+  blaze: "#F04A12",
+  "blaze-deep": "#C2380A",
+  ash: "#F4F4F4",
+  concrete: "#D9D9D9",
   ink: "#0A0A0A",
   slate: "#595959",
-  "pink-deep": "#C2136E",
   "green-deep": "#137A3A",
   "red-deep": "#C21E3A",
 } as const satisfies Record<string, HexColor>;
@@ -62,9 +63,9 @@ export const themeNames = ["ivory", "noir", "light"] as const;
 export type ThemeName = (typeof themeNames)[number];
 
 /**
- * Ivory is the default (applied on :root): black with charcoal cards. Noir applies to any
- * `[data-theme="noir"]` subtree: flat black throughout. Light is the opt-in light mode the
- * storefront's toggle sets on <html>; dark bands marked noir stay dark inside it.
+ * Ivory is the default (applied on :root) and the admin's look: black and pink. The storefront
+ * sets its own theme on <html>: light (white, ink and orange) unless the shopper switches to
+ * noir (ink and orange).
  */
 export const defaultTheme: ThemeName = "ivory";
 
@@ -98,24 +99,36 @@ const blackAndPink = {
 
 export const themes = {
   ivory: blackAndPink,
-  noir: { ...blackAndPink, "surface-raised": "black", field: "black" },
+  noir: {
+    ...blackAndPink,
+    surface: "ink",
+    accent: "blaze",
+    link: "blaze",
+    focus: "blaze",
+    primary: "blaze",
+    "on-primary": "ink",
+    "primary-hover": "white",
+    "on-primary-hover": "ink",
+    sale: "blaze",
+    "on-sale": "ink",
+  },
   light: {
     surface: "white",
-    "surface-raised": "mist",
+    "surface-raised": "ash",
     field: "white",
     fg: "ink",
     "fg-muted": "slate",
-    accent: "pink",
-    link: "pink-deep",
+    accent: "blaze",
+    link: "blaze-deep",
     "border-strong": "gray",
-    "border-subtle": "fog",
-    focus: "pink-deep",
-    primary: "pink",
-    "on-primary": "black",
-    "primary-hover": "pink-soft",
-    "on-primary-hover": "black",
-    sale: "pink",
-    "on-sale": "black",
+    "border-subtle": "concrete",
+    focus: "blaze-deep",
+    primary: "blaze",
+    "on-primary": "ink",
+    "primary-hover": "blaze-deep",
+    "on-primary-hover": "white",
+    sale: "blaze-deep",
+    "on-sale": "white",
     success: "green-deep",
     error: "red-deep",
   },

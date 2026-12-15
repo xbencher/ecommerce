@@ -2,6 +2,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense, type ReactNode } from "react";
 
+import { MenuCloser } from "@/components/menu-closer";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { env } from "@/env";
 import { customerApiOrNull } from "@/lib/account";
@@ -56,12 +57,12 @@ async function ProductLinks({
 }
 
 /**
- * Hover or keyboard focus opens the menu (no JavaScript): the button takes focus, so
+ * Hover or keyboard focus opens the menu (no JavaScript; MenuCloser shuts it on a choice): the button takes focus, so
  * `focus-within` keeps the panel open while tabbing through its links.
  */
 function ProductsMenu(): ReactNode {
   return (
-    <li className="group/products relative">
+    <li data-menu className="group/products relative">
       <button
         type="button"
         className={`${NAV_LINK} cursor-pointer gap-1.5 bg-transparent`}
@@ -78,7 +79,7 @@ function ProductsMenu(): ReactNode {
       </button>
       <div
         id="products-menu"
-        className="invisible absolute top-full left-1/2 z-40 -translate-x-1/2 translate-y-2 pt-3 opacity-0 transition-[opacity,translate,visibility] duration-base ease-decelerate group-focus-within/products:visible group-focus-within/products:translate-y-0 group-focus-within/products:opacity-100 group-hover/products:visible group-hover/products:translate-y-0 group-hover/products:opacity-100"
+        className="invisible absolute top-full left-1/2 z-40 -translate-x-1/2 translate-y-2 pt-3 opacity-0 transition-[opacity,translate,visibility] duration-base ease-decelerate group-focus-within/products:visible group-focus-within/products:translate-y-0 group-focus-within/products:opacity-100 group-hover/products:visible group-hover/products:translate-y-0 group-hover/products:opacity-100 group-data-closed/products:invisible! group-data-closed/products:opacity-0!"
       >
         <ul className="flex w-64 flex-col gap-0.5 rounded-2xl border border-border-subtle bg-surface-raised p-2 text-base tracking-normal shadow-2xl shadow-black/60 light:shadow-black/15">
           <Suspense fallback={null}>
@@ -174,11 +175,11 @@ function SearchForm({ id }: { readonly id: string }): ReactNode {
 export function SiteHeader(): ReactNode {
   return (
     <header className="sticky top-0 z-30 border-b border-border-subtle bg-surface/85 backdrop-blur-md backdrop-saturate-150">
-      <div className="mx-auto flex max-w-5xl items-center justify-between gap-6 px-6">
-        <Link href="/" className="text-lg font-semibold tracking-tight text-fg no-underline">
+      <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 sm:gap-6 sm:px-6">
+        <Link href="/" className="font-display text-2xl text-fg no-underline">
           {env.BRAND_NAME}
         </Link>
-        <nav aria-label="Main" className="hidden md:block">
+        <nav aria-label="Main" className="hidden lg:block">
           <ul className="label-caps flex items-center gap-6">
             <li>
               <Link href="/" className={NAV_LINK}>
@@ -193,13 +194,16 @@ export function SiteHeader(): ReactNode {
             </li>
           </ul>
         </nav>
-        <div className="flex items-center gap-4">
-          <div className="hidden sm:block">
+        <div className="flex items-center gap-2 sm:gap-4">
+          <div className="hidden lg:block">
             <SearchForm id="site-search" />
           </div>
-          <Link href="/account" className={`label-caps ${NAV_LINK}`}>
-            Account
-          </Link>
+          {/* On small screens Account moves into the menu, so the bar fits a narrow phone. */}
+          <div className="hidden sm:block">
+            <Link href="/account" className={`label-caps ${NAV_LINK}`}>
+              Account
+            </Link>
+          </div>
           <ThemeToggle />
           <WishlistLink />
           <Link href="/bag" className={`label-caps ${NAV_LINK}`}>
@@ -208,8 +212,8 @@ export function SiteHeader(): ReactNode {
               <BagCount />
             </Suspense>
           </Link>
-          {/* Small screens: a native disclosure, no JavaScript needed. */}
-          <details className="ui-dropdown relative md:hidden">
+          {/* Small screens: a native disclosure, opened without JavaScript. */}
+          <details data-menu className="ui-dropdown relative lg:hidden">
             <summary className="label-caps inline-flex min-h-9 cursor-pointer items-center">
               Menu
             </summary>
@@ -235,12 +239,21 @@ export function SiteHeader(): ReactNode {
                       About us
                     </Link>
                   </li>
+                  <li>
+                    <Link
+                      href="/account"
+                      className="flex min-h-11 items-center text-fg no-underline"
+                    >
+                      Account
+                    </Link>
+                  </li>
                 </ul>
               </nav>
             </div>
           </details>
         </div>
       </div>
+      <MenuCloser />
     </header>
   );
 }

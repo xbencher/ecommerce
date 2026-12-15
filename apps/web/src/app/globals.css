@@ -1,1 +1,27 @@
 @import "@repo/ui/styles.css";
+
+/* Storefront look: Anton capitals for headings and wordmarks, Inter for everything else. */
+@theme {
+  --font-display: var(--font-anton), "Anton", Impact, "Arial Narrow", sans-serif;
+}
+
+@layer base {
+  ::selection {
+    background-color: var(--color-blaze);
+    color: var(--color-ink);
+  }
+}
+
+/*
+ * Outside the layers on purpose: Anton has a single weight and tight spacing of its own, so it
+ * must not pick up the semibold (faked by the browser) and negative tracking utilities.
+ */
+h1,
+h2,
+h3,
+h4,
+.font-display {
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}

@@ -149,12 +149,13 @@ export function ProductCard({
           View product
         </span>
       </div>
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
+      {/* Two cards fit across a phone, so there the price goes under the name. */}
+      <div className="grid items-start gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-3">
         <div className="flex min-w-0 flex-col gap-1">
           {eyebrow === undefined ? null : (
             <p className="truncate text-xs text-fg-muted">{eyebrow}</p>
           )}
-          <h3 className="line-clamp-2 font-sans text-sm font-medium tracking-normal">
+          <h3 className="line-clamp-2 text-lg leading-tight">
             {/* The stretched link makes the whole card clickable with a single tab stop. */}
             <Link
               href={href}
@@ -165,7 +166,7 @@ export function ProductCard({
           </h3>
           <OptionSummary options={options} />
         </div>
-        <p className="flex shrink-0 flex-col items-end text-sm tabular-nums">
+        <p className="flex shrink-0 items-baseline gap-2 text-sm tabular-nums sm:flex-col sm:items-end sm:gap-0">
           {onSale ? (
             <>
               <span className="sr-only">Sale price</span>

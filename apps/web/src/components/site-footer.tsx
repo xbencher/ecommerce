@@ -65,7 +65,7 @@ export function SiteFooter(): ReactNode {
 
         <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
           <div className="flex max-w-xs flex-col gap-4">
-            <Link href="/" className="text-2xl font-semibold tracking-tight text-fg no-underline">
+            <Link href="/" className="font-display text-3xl text-fg no-underline">
               {env.BRAND_NAME}
               <span className="text-primary">.</span>
             </Link>
@@ -128,7 +128,7 @@ export function SiteFooter(): ReactNode {
         {/* Decorative wordmark: the brand name is already the link above. */}
         <p
           aria-hidden="true"
-          className="-mb-4 text-center text-[clamp(3rem,13.5vw,12rem)] leading-none font-semibold tracking-[-0.06em] text-fg/10 select-none"
+          className="-mb-4 text-center text-[clamp(3rem,13.5vw,12rem)] font-display leading-none text-fg/10 select-none"
         >
           {env.BRAND_NAME}
         </p>
